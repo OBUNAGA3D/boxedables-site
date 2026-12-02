@@ -6608,7 +6608,7 @@ var DECO = (function () {
         .then(function (t) { FCACHE.put(id, t); return t; });
     });
   }
-  var THUMB_V = 3, SEEN0 = null;
+  var THUMB_V = 4, SEEN0 = null;   // 4: matte eyes in the pictures
   function seenThumb(id, sig) {   // the picture this browser made last visit for the same file and colors
     if (!SEEN0) SEEN0 = libCacheRead();
     var c = SEEN0.filter(function (x) { return x.id === id && x.asset === sig && x.tv === THUMB_V && x.thumb; })[0];
@@ -11455,7 +11455,10 @@ var DECO = (function () {
       parts.forEach(function (p) {
         var c = BX.classify(p.name); if (c.group === 'support') return;
         if (seen[c.group] === undefined) seen[c.group] = BX.defaultColor(c.group, idx++);
-        grp.add(new THREE.Mesh(p.geom, new THREE.MeshPhysicalMaterial({ color: softWhite(new THREE.Color(p.filColor || seen[c.group]).convertSRGBToLinear()), roughness: 0.48, clearcoat: 0.6, clearcoatRoughness: 0.25, envMapIntensity: 0.28 * L })));
+        // irises and pupils are matte here: from this camera angle a glossy dome catches the studio light and the eye looks white (Capybara)
+        var matte = /^(eyes?|pupils?|iris(es)?)$/.test(c.group);
+        grp.add(new THREE.Mesh(p.geom, new THREE.MeshPhysicalMaterial(matte ? { color: new THREE.Color(p.filColor || seen[c.group]).convertSRGBToLinear(), roughness: 0.85, clearcoat: 0, envMapIntensity: 0.1 * L }
+          : { color: softWhite(new THREE.Color(p.filColor || seen[c.group]).convertSRGBToLinear()), roughness: 0.48, clearcoat: 0.6, clearcoatRoughness: 0.25, envMapIntensity: 0.28 * L })));
       });
       grp.updateMatrixWorld(true);
       if (AO && AO.group) try {   // soft shading in the creases, worked out on copies of the shapes
