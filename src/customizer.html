@@ -4285,7 +4285,7 @@ var DECO = (function () {
       var eg = null;
       if (ES.kind && ES.groups && ES.groups.length) {
         eg = concat(ES.faces.map(function (fn) {
-          var fe = info.faces[fn], eu2 = Math.max(0, (fe.width - ES.size) / 2 - 1), ev2 = Math.max(0, (fe.height - ES.size) / 2 - 1);
+          var fe = info.faces[fn], eu2 = Math.max(0, (fe.width - ES.size) / 2 - 1 - (info.r || 0)), ev2 = Math.max(0, (fe.height - ES.size) / 2 - 1);
           return liftOn(DECO.onFace(DECO.groupsToShapes(ES.groups, ES.gw, ES.gh, ES.size, Math.max(-eu2, Math.min(eu2, ES.u)), Math.max(-ev2, Math.min(ev2, ES.v))), fe, ES.raise), fe, fn);
         }));
       }
