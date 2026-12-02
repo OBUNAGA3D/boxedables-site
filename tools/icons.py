@@ -285,13 +285,20 @@ def shape():
     return shadow(rx=40) + bxbox(2, 8, 60, 50, TEAL) + bxbox(38, 44, 60, 50, YEL)
 
 @icon
-def ring():   # the keychain hook: a split ring with a little box charm
-    o = shadow(rx=24)
-    o += '<circle cx="50" cy="26" r="20" fill="none" stroke="%s" stroke-width="16"/>' % INK
-    o += '<circle cx="50" cy="26" r="20" fill="none" stroke="%s" stroke-width="8"/>' % GOLD[0]
-    o += '<path d="M34 18 A18 18 0 0 1 52 8" fill="none" stroke="%s" stroke-width="2.6" stroke-linecap="round"/>' % GOLD[2]
-    o += '<path d="M62 40 A20 20 0 0 1 36 40" fill="none" stroke="%s" stroke-width="3" stroke-linecap="round"/>' % GOLD[1]
-    return o + bxbox(28, 44, 46, 50, TEAL, tag=False)
+def ring():   # keychain hook: the loop on the back of the box, a key ring through it, a key hanging off
+    o = shadow(cx=46, rx=40)
+    tab = P('M30 46 V24 Q30 12 42 12 Q54 12 54 24 V46 Z')
+    o += back(tab) + part(tab, MINT, 34, gl(33, 16, 4, 9)) + dot(42, 25, 5.5, '#0B4A46', INK, 3)
+    o += bxbox(4, 36, 70, 58, TEAL, front=False)
+    # key ring: comes out of the hole to the right
+    o += '<path d="M44 25 A13 13 0 1 1 58 38" fill="none" stroke="%s" stroke-width="11" stroke-linecap="round"/>' % INK
+    o += '<path d="M44 25 A13 13 0 1 1 58 38" fill="none" stroke="%s" stroke-width="5" stroke-linecap="round"/>' % GOLD[0]
+    # the key, hanging from the ring
+    k = '<g transform="rotate(-24 72 46)">'
+    bow = CI(72, 46, 10); shaft = R(68.5, 52, 7, 34, 3); t1 = R(75, 72, 8, 5, 1.5); t2 = R(75, 79, 6, 5, 1.5)
+    k += back(t1, t2, shaft, bow) + part(t1, GOLD, 76) + part(t2, GOLD, 83) + part(shaft, GOLD, 74) + part(bow, GOLD, 50, gl(66, 40, 4, 5, rot=30)) + dot(72, 45, 3.6, '#FFFFFF', INK, 2.6)
+    o += k + '</g>'
+    return o
 
 @icon
 def lock():   # the latch: a roll of black tape with its end hanging down
