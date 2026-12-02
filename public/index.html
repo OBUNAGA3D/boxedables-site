@@ -1991,6 +1991,7 @@ button.mtag { cursor: pointer; }
 @media (max-width: 560px) { .coderow { grid-template-columns: 1fr; } }
 /* print plan summary: same teal and dots as the license card */
 .pp-sum { background: radial-gradient(circle, rgba(255,255,255,.11) 2.6px, rgba(255,255,255,0) 3.1px) 0 0 / 42px 42px, radial-gradient(circle, rgba(255,255,255,.11) 2.6px, rgba(255,255,255,0) 3.1px) 21px 21px / 42px 42px, linear-gradient(180deg, #5EE0D4 0%, #01A096 50%, #017E77 100%); }
+.stage canvas.mainview { filter: saturate(1.15); }
 .bxe { display: inline-flex; vertical-align: middle; } .emi { width: 1.3em; height: 1.3em; vertical-align: -0.3em; display: inline-block; flex: none; }
 .bxe .emi { vertical-align: 0; } .chatempty i .bxi { width: 60px; height: 60px; display: block; margin: 0 auto; } .badge b .bdi { width: 34px; height: 34px; display: block; margin: 0 auto; }
 </style>
@@ -3177,6 +3178,7 @@ var DECO = (function () {
   renderer.toneMapping = SOFT_TONE;
   renderer.physicallyCorrectLights = false;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.domElement.classList.add('mainview');   // shown 15% more saturated (CSS); downloads and pictures are unchanged
   stage.prepend(renderer.domElement);
   var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.5, 3000);
   var controls = new THREE.OrbitControls(camera, renderer.domElement);
