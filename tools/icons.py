@@ -85,29 +85,42 @@ WHITE = ('#FFFFFF', '#DCE5E8', '#FFFFFF')
 SKY = ('#6EC6FF', '#2E8FE0', '#C2E8FF')
 MINT = ('#64D6B3', '#2FA886', '#B5F0DD')
 BRIGHT = [RED, YEL, GREEN, TEAL, BLUE, PURP, ORNG, PINK]
+INSIDE_C = {TEAL[0]: '#0A5F59', YEL[0]: '#9A6A00', PINK[0]: '#9C2A58'}
 
 I = {}
 def icon(f):
     I[f.__name__.rstrip('_')] = svg(f()); return f
 
 # ---------- shared drawings ----------
-def bxbox(x, y, w, h, col, tag=True, front=True):
-    """The Boxedables box in a 3/4 view: front with the open window, top and right side."""
-    d = w * 0.2; fy = y + d * 0.8; fw = w - d * 0.75; fh = h - d * 0.8
-    top = P('M%s %s L%s %s H%s L%s %s Z' % (x, fy, x + d * 0.75, y, x + w, x + fw, fy))
-    side = P('M%s %s L%s %s V%s L%s %s Z' % (x + fw, fy, x + w, y, y + fh, x + fw, y + h))
-    fr = R(x, fy, fw, fh, 3)
+def bxbox(x, y, w, h, col, tag=True, front=True, plate=False):
+    """The Boxedables box: an open-top tray seen from above-front, the latch on the front top edge, the white name strip on the front."""
+    d = w * 0.2; t = h * 0.44; fw = w - d
+    A, Bp, Cp, D = (x, y + t), (x + d, y), (x + w, y), (x + fw, y + t)
+    pts = lambda P_: ' '.join('%.1f,%.1f' % p for p in P_)
+    top = '<polygon points="%s"/>' % pts((A, Bp, Cp, D))
+    side = '<polygon points="%s"/>' % pts((D, Cp, (x + w, y + h - t), (x + fw, y + h)))
+    fr = R(x, y + t, fw, h - t, 2.5)
     o = back(top, side, fr)
-    o += part(side, col, y, None) if False else ''
-    base, dark, light = col
-    o += C(side, dark, 3) + C(top, light, 3)
-    o += part(fr, col, fy + fh * 0.8, gl(x + fw * 0.08, fy + fh * 0.07, fw * 0.3, fh * 0.06))
-    if front:
-        ix, iy, iw, ih = x + fw * 0.14, fy + fh * 0.16, fw * 0.72, fh * 0.52
-        o += C(R(ix, iy, iw, ih, fw * 0.08), '#0E5F5A', 3)
-        o += '<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="#0B4A46"/>' % (ix + 2, iy + 2, iw - 4, ih * 0.3, fw * 0.05)
-    if tag:
-        o += C(R(x + fw * 0.2, fy + fh * 0.76, fw * 0.6, fh * 0.11, fh * 0.05), '#FFFFFF', 2.6)
+    o += C(side, col[1], 3)
+    o += C(top, col[2], 3)
+    # the opening: inner walls, then the floor
+    cx, cy = x + w / 2, y + t / 2
+    k = 0.78; inner = [(cx + (px - cx) * k, cy + (py - cy) * k) for px, py in (A, Bp, Cp, D)]
+    ip = '<polygon points="%s"/>' % pts(inner)
+    i_ = nid()
+    o += '<clipPath id="%s">%s</clipPath>' % (i_, ip)
+    o += fill(ip, 'fill="%s"' % col[1])
+    o += '<g clip-path="url(#%s)"><g transform="translate(%.1f %.1f)">%s</g></g>' % (i_, -w * 0.03, t * 0.38, fill(ip, 'fill="%s"' % INSIDE_C.get(col[0], '#0B4A46')))
+    o += fill(ip, 'fill="none" stroke="%s" stroke-width="2.6" stroke-linejoin="round"' % INK)
+    o += part(fr, col, y + t + (h - t) * 0.72, gl(x + fw * 0.06, y + t + (h - t) * 0.12, fw * 0.28, (h - t) * 0.09))
+    if plate:
+        o += C(R(x + fw * 0.2, y + t + (h - t) * 0.28, fw * 0.6, (h - t) * 0.42, 3), '#FFFFFF', 2.6)
+        o += C(R(x + fw * 0.27, y + t + (h - t) * 0.38, fw * 0.18, (h - t) * 0.22, 1.5), YEL[0], 2) + line(x + fw * 0.5, y + t + (h - t) * 0.44, x + fw * 0.72, y + t + (h - t) * 0.44, 2.4, TEAL[1]) + line(x + fw * 0.5, y + t + (h - t) * 0.56, x + fw * 0.66, y + t + (h - t) * 0.56, 2.4, TEAL[1])
+    elif tag:
+        o += C(R(x + fw * 0.14, y + t + (h - t) * 0.5, fw * 0.62, (h - t) * 0.16, (h - t) * 0.08), '#FFFFFF', 2.6)
+    if front and not plate:   # the latch
+        lw = fw * 0.15
+        o += C(R(x + fw * 0.2, y + t - (h - t) * 0.08, lw, (h - t) * 0.3, 2), DARK[1], 2.6)
     return o
 
 def slash():
@@ -217,15 +230,20 @@ def woodShelf():
     return bookcase(s)
 
 @icon
-def commShelf():
-    s = ''
-    for row, y in enumerate((30, 66)):
-        for i, x in enumerate((27, 43, 59)):
-            b = R(x, y, 13, 13, 3, 'rotate(%s %s %s)' % ((i - 1) * 8, x + 6.5, y + 6.5)); c = BRIGHT[(row * 3 + i) % 8]
-            s += back(b, w=6) + part(b, c, y + 9)
-    heart = P('M76 34 C60 24 60 8 70 8 C74 8 76 11 76 13 C76 11 78 8 82 8 C92 8 92 24 76 34 Z')
-    s += back(heart) + part(heart, RED, 24, gl(65, 11, 3, 6, rot=-20))
-    return bookcase(s)
+def commShelf():   # Community: two members in front of a shelf of boxes
+    o = shadow(rx=40)
+    case = R(34, 6, 60, 62, 6)
+    o += back(case) + part(case, WOOD, 54)
+    for y in (13, 40):
+        o += C(R(41, y, 46, 21, 3), '#7A4A1E', 3)
+    for i, (x, y) in enumerate(((44, 20), (56, 20), (68, 20), (44, 47), (56, 47), (68, 47))):
+        bx = R(x, y, 10, 10, 2.5); o += back(bx, w=5) + part(bx, BRIGHT[(i + 2) % 8], y + 7)
+    for cx, col, s_ in ((24, PINK, 0.95), (52, TEAL, 1.05)):
+        head = CI(cx, 52 - 4 * s_, 11 * s_); body = P('M%.1f 94 C%.1f 74 %.1f 66 %.1f 66 C%.1f 66 %.1f 74 %.1f 94 Z' % (cx - 19 * s_, cx - 19 * s_, cx - 10 * s_, cx, cx + 10 * s_, cx + 19 * s_, cx + 19 * s_))
+        o += back(body, head) + part(body, col, 84, gl(cx - 11 * s_, 72, 3.5, 10)) + part(head, YEL, 52, gl(cx - 6 * s_, 40, 4, 5, rot=30))
+    heart = P('M84 30 C70 21 70 7 79 7 C82 7 84 10 84 12 C84 10 86 7 89 7 C98 7 98 21 84 30 Z')
+    o += back(heart) + part(heart, RED, 22)
+    return o
 
 @icon
 def tapKey():
@@ -264,7 +282,7 @@ def sparkle():
 
 @icon
 def shape():
-    return shadow(rx=38) + bxbox(8, 10, 54, 54, TEAL) + bxbox(46, 40, 46, 46, YEL)
+    return shadow(rx=40) + bxbox(2, 8, 60, 50, TEAL) + bxbox(38, 44, 60, 50, YEL)
 
 @icon
 def ring():   # the keychain hook: a split ring with a little box charm
@@ -398,7 +416,7 @@ def ruler():
 
 @icon
 def liftOut():
-    return shadow(rx=30) + bxbox(18, 48, 64, 46, TEAL) + arrow_up(50, 2, 44, 46, GREEN)
+    return shadow(rx=36) + bxbox(8, 46, 84, 48, TEAL) + arrow_up(46, 0, 44, 50, GREEN)
 
 @icon
 def eye():
@@ -418,18 +436,15 @@ def hideHead():
 
 @icon
 def cube():
-    return shadow(rx=32) + bxbox(16, 14, 68, 74, TEAL)
+    return shadow(rx=38) + bxbox(6, 18, 88, 72, TEAL)
 
 @icon
 def hideBox():
-    return shadow(rx=32) + bxbox(16, 14, 68, 74, TEAL) + slash()
+    return shadow(rx=38) + bxbox(6, 18, 88, 72, TEAL) + slash()
 
 @icon
-def logoPlate():   # the back of the box with its logo plate
-    box = R(14, 12, 72, 78, 9); tag = R(24, 36, 52, 22, 6)
-    o = shadow(rx=32) + back(box) + part(box, TEAL, 70, gl(18, 16, 22, 3.5))
-    o += C(tag, '#FFFFFF') + C(R(30, 42, 16, 10, 3), YEL[0], 2.4) + line(52, 44, 68, 44, 3, TEAL[1]) + line(52, 50, 64, 50, 3, TEAL[1])
-    return o
+def logoPlate():   # the box with its logo plate
+    return shadow(rx=36) + bxbox(8, 16, 84, 74, TEAL, plate=True)
 
 @icon
 def resetCam():
