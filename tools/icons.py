@@ -123,6 +123,43 @@ def bxbox(x, y, w, h, col, tag=True, front=True, plate=False):
         o += C(R(x + fw * 0.2, y + t - (h - t) * 0.08, lw, (h - t) * 0.3, 2), DARK[1], 2.6)
     return o
 
+def bxbox_round(x, y, w, h, col, tag=True, front=True):
+    """The rounded Boxedables box: same view as bxbox, but soft corners (front curves into the side, rounded rim)."""
+    r = w * 0.085
+    X, Y, W, H = x + r, y + r, w - 2 * r, h - 2 * r
+    d = W * 0.2; t = H * 0.44; fw = W - d
+    pts = lambda P_: ' '.join('%.1f,%.1f' % p for p in P_)
+    sil = pts(((X, Y + t), (X + d, Y), (X + W, Y), (X + W, Y + H - t), (X + fw, Y + H), (X, Y + H)))
+    rj = lambda c, sw: 'fill="%s" stroke="%s" stroke-width="%.1f" stroke-linejoin="round"' % (c, c, sw)
+    gid, cid, tid = nid(), nid(), nid()
+    o = '<polygon points="%s" fill="%s" stroke="%s" stroke-width="%.1f" stroke-linejoin="round"/>' % (sil, INK, INK, 2 * r + 10)
+    # body: front color turning softly into the darker side around the rounded corner
+    o += '<linearGradient id="%s" gradientUnits="userSpaceOnUse" x1="%.1f" y1="0" x2="%.1f" y2="0"><stop offset="0" stop-color="%s"/><stop offset=".45" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>' % (gid, X + fw - r * 1.6, X + fw + r * 1.4, col[0], col[0], col[1])
+    o += '<polygon points="%s" %s/>' % (sil, rj('url(#%s)' % gid, 2 * r))
+    o += '<clipPath id="%s"><polygon points="%s" stroke="#000" stroke-width="%.1f" stroke-linejoin="round"/></clipPath>' % (cid, sil, 2 * r)
+    o += '<g clip-path="url(#%s)"><rect x="-10" y="%.1f" width="130" height="60" fill="%s" opacity=".45"/></g>' % (cid, Y + t + (H - t) * 0.78 + r, col[1])
+    # top rim, clipped to above the front and side top edges
+    o += '<clipPath id="%s"><polygon points="%s"/></clipPath>' % (tid, pts(((-10, -10), (120, -10), (120, Y), (X + W, Y), (X + fw, Y + t), (-10, Y + t))))
+    o += '<g clip-path="url(#%s)"><polygon points="%s" %s/></g>' % (tid, pts(((X, Y + t), (X + d, Y), (X + W, Y), (X + fw, Y + t))), rj(col[2], 2 * r))
+    # the opening
+    cx, cy = X + W / 2 + r * 0.1, Y + t / 2
+    k = 0.74; inner = pts([(cx + (px - cx) * k, cy + (py - cy) * k) for px, py in ((X, Y + t), (X + d, Y), (X + W, Y), (X + fw, Y + t))])
+    i_ = nid()
+    o += '<clipPath id="%s"><polygon points="%s" stroke="#000" stroke-width="%.1f" stroke-linejoin="round"/></clipPath>' % (i_, inner, r * 1.2)
+    o += '<polygon points="%s" %s/>' % (inner, rj(col[1], r * 1.2))
+    o += '<g clip-path="url(#%s)"><polygon points="%s" transform="translate(%.1f %.1f)" %s/></g>' % (i_, inner, -w * 0.03, t * 0.38, rj(INSIDE_C.get(col[0], '#0B4A46'), r * 1.2))
+    o += '<polygon points="%s" fill="none" stroke="%s" stroke-width="%.1f" stroke-linejoin="round" opacity="0"/>' % (inner, INK, r * 1.2 + 2.6)
+    o += '<polygon points="%s" fill="none" stroke="%s" stroke-width="2.6" stroke-linejoin="round" transform="translate(0 0)"/>' % (pts([(cx + (px - cx) * (k + 0.05), cy + (py - cy) * (k + 0.07)) for px, py in ((X, Y + t), (X + d, Y), (X + W, Y), (X + fw, Y + t))]), INK)
+    # rim line along the front top edge, curving round the corner
+    o += '<path d="M%.1f %.1f H%.1f Q%.1f %.1f %.1f %.1f L%.1f %.1f" fill="none" stroke="%s" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' % (
+        X - r * 0.6, Y + t + r * 0.15, X + fw - r * 0.4, X + fw + r * 0.9, Y + t + r * 0.15, X + fw + r * 1.3, Y + t - r * 0.75, X + W + r * 0.3, Y + r * 0.2, INK)
+    o += gl(X + fw * 0.02, Y + t + r * 0.9, fw * 0.3, (H - t) * 0.08)
+    if tag:
+        o += C(R(X + fw * 0.12, Y + t + (H - t) * 0.5, fw * 0.62, (H - t) * 0.17, (H - t) * 0.085), '#FFFFFF', 2.6)
+    if front:
+        o += C(R(X + fw * 0.18, Y + t - (H - t) * 0.06, fw * 0.16, (H - t) * 0.32, 2.5), DARK[1], 2.6)
+    return o
+
 def slash():
     return tube('M18 18 L82 82', RED, 15, 8)
 
@@ -282,7 +319,7 @@ def sparkle():
 
 @icon
 def shape():
-    return shadow(rx=40) + bxbox(2, 8, 60, 50, TEAL) + bxbox(38, 44, 60, 50, YEL)
+    return shadow(rx=40) + bxbox(2, 8, 60, 50, TEAL) + bxbox_round(36, 40, 64, 56, YEL)
 
 @icon
 def ring():   # keychain hook: the loop on the back of the box, a key ring through it, a key hanging off
@@ -461,6 +498,10 @@ def hideHead():
 @icon
 def cube():
     return shadow(rx=38) + bxbox(6, 18, 88, 72, TEAL)
+
+@icon
+def cubeRound():
+    return shadow(rx=38) + bxbox_round(4, 14, 92, 80, TEAL)
 
 @icon
 def hideBox():
