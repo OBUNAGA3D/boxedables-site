@@ -322,12 +322,29 @@ def showcase():
     o += part(lid, MINT, 26, gl(16, 17, 22, 3.5))
     return o
 
+def mystery(x, y, w, h, col=PURP, q=True, lidc=PINK):
+    """A closed mystery box with a lid and a big ? on the front (blind box)."""
+    d = w * 0.18; t = h * 0.2; fw = w - d
+    pts = lambda P_: ' '.join('%.1f,%.1f' % p for p in P_)
+    side = '<polygon points="%s"/>' % pts(((x + fw, y + t), (x + w, y + t - d * 0.7), (x + w, y + h - d * 0.7), (x + fw, y + h)))
+    fr = R(x, y + t, fw, h - t, 3)
+    lidtop = '<polygon points="%s"/>' % pts(((x - w * 0.04, y + t * 0.5), (x + d - w * 0.02, y - d * 0.7 + t * 0.5), (x + w + w * 0.04, y - d * 0.7 + t * 0.5), (x + fw + w * 0.04, y + t * 0.5)))
+    lidfr = R(x - w * 0.04, y + t * 0.5, fw + w * 0.08, t * 0.95, 3)
+    lidside = '<polygon points="%s"/>' % pts(((x + fw + w * 0.04, y + t * 0.5), (x + w + w * 0.04, y - d * 0.7 + t * 0.5), (x + w + w * 0.04, y - d * 0.7 + t * 1.45), (x + fw + w * 0.04, y + t * 1.45)))
+    o = back(side, fr, lidtop, lidfr, lidside)
+    o += C(side, col[1], 3) + part(fr, col, y + t + (h - t) * 0.75, gl(x + fw * 0.07, y + t * 1.7, fw * 0.08, (h - t) * 0.4))
+    o += C(lidside, lidc[1], 3) + C(lidtop, lidc[2], 3) + part(lidfr, lidc, y + t * 1.2, gl(x + fw * 0.05, y + t * 0.7, fw * 0.3, t * 0.2))
+    if q:
+        qx, qy, qs = x + fw / 2, y + t * 1.45 + (h - t * 1.45) * 0.5, (h - t * 1.45) / 60.0
+        o += '<g transform="translate(%.1f %.1f) scale(%.3f)">' % (qx, qy, qs)
+        o += tube('M-11 -10 Q-11 -22 0 -22 Q11 -22 11 -11 Q11 -3 0 1 V7', WHITE, 16, 9, hi=False)
+        o += dot(0, 20, 6.5, '#FFFFFF', INK, 4) + '</g>'
+    return o
+
 @icon
-def carton():
-    side = P('M74 34 L88 26 V80 L74 90 Z'); roof = P('M24 36 L50 12 L76 36 Z'); fin = R(40, 6, 20, 9, 2); front = R(24, 34, 52, 56, 3)
-    o = shadow(rx=34) + back(side, roof, fin, front)
-    o += part(side, GREY, 70) + part(fin, WHITE, 12) + part(roof, WHITE, 30) + part(front, WHITE, 78, gl(28, 40, 4, 20))
-    o += tube('M42 52 Q42 42 50 42 Q58 42 58 50 Q58 56 50 59 V64', PINK, 12, 6, hi=False) + dot(50, 74, 4.5, PINK[0], INK, 3)
+def carton():   # the blind box icon: a mystery box
+    o = shadow(rx=36) + mystery(12, 22, 74, 70)
+    o += C(star(86, 14, 11, 4, 4), YEL[0], 2.6) + C(star(10, 30, 7, 2.5, 4), '#FFFFFF', 2.4)
     return o
 
 @icon
@@ -580,12 +597,12 @@ def dice():
 
 @icon
 def tray():   # the seller tray full of blind boxes
-    t = R(4, 56, 92, 30, 6)
+    t = R(4, 64, 92, 24, 6)
     o = shadow(rx=42)
-    for x in (12, 38, 64):
-        f = R(x, 26, 24, 34, 3); r = P('M%s 26 L%s 12 L%s 26 Z' % (x, x + 12, x + 24))
-        o += back(f, r) + part(r, WHITE, 22) + part(f, WHITE, 50) + '<text x="%s" y="50" font-family="Arial Black,Arial" font-weight="900" font-size="15" text-anchor="middle" fill="%s">?</text>' % (x + 12, PINK[1])
-    o += back(t) + part(t, TEAL, 76, gl(8, 59, 26, 4))
+    for x, c, lc in ((7, PURP, PINK), (36, TEAL, YEL), (65, PINK, PURP)):
+        o += mystery(x, 18, 28, 50, c, q=False, lidc=lc)
+        o += '<text x="%s" y="52" font-family="Arial Black,Arial" font-weight="900" font-size="15" text-anchor="middle" fill="#FFFFFF" stroke="%s" stroke-width="3" paint-order="stroke">?</text>' % (x + 11.5, INK)
+    o += back(t) + part(t, TEAL, 80, gl(8, 67, 26, 4))
     return o
 
 @icon
