@@ -705,6 +705,29 @@ def infinity():
     d = 'M50 50 C40 34 14 30 14 50 C14 70 40 66 50 50 C60 34 86 30 86 50 C86 70 60 66 50 50 Z'
     return shadow(rx=36) + tube(d, TEAL, 20, 11)
 
+
+@icon
+def codeTicket():   # a code: a gold ticket with a code printed on it
+    t = P('M10 26 H90 V42 A8 8 0 0 0 90 58 V74 H10 V58 A8 8 0 0 0 10 42 Z')
+    o = shadow(rx=40) + '<g transform="rotate(-8 50 50)">' + back(t) + part(t, GOLD, 62, gl(16, 30, 24, 3.5))
+    o += '<line x1="34" y1="31" x2="34" y2="69" stroke="%s" stroke-width="3" stroke-dasharray="4 4" stroke-linecap="round" opacity=".7"/>' % INK
+    o += C(star(22, 50, 8, 3.5), '#FFFFFF', 2.4)
+    o += '<text x="63" y="58" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="22" text-anchor="middle" fill="%s">BX</text>' % INK
+    o += line(46, 64, 80, 64, 3, GOLD[1])
+    return o + '</g>'
+
+@icon
+def license():   # check a license: the seller's card with a green check
+    card = R(6, 18, 78, 54, 7, 'rotate(-8 45 45)')
+    o = shadow(rx=40) + back(card) + part(card, TEAL, 60)
+    o += '<g transform="rotate(-8 45 45)">' + C(R(13, 32, 64, 32, 4), '#FFFFFF', 2.6) + C(R(14, 22, 22, 6, 3), YEL[0], 2)
+    o += line(19, 41, 46, 41, 4, INK) + line(19, 50, 40, 50, 3, '#4A6B86') + line(19, 57, 44, 57, 3, '#4A6B86')
+    o += C(R(54, 37, 17, 17, 2), '#FFFFFF', 2.4) + F(R(57, 40, 5, 5, 0.5), INK) + F(R(63, 46, 5, 5, 0.5), INK) + F(R(57, 47, 4, 4, 0.5), INK) + '</g>'
+    b = CI(74, 72, 18)
+    o += back(b) + part(b, GREEN, 78, gl(64, 60, 5, 7, rot=35))
+    o += '<path d="M65 72 L71 78 L83 65" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'
+    return o
+
 # ---------- output ----------
 if __name__ == '__main__':
     out = os.path.dirname(os.path.abspath(__file__))
