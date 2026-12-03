@@ -1991,7 +1991,6 @@ button.mtag { cursor: pointer; }
 @media (max-width: 560px) { .coderow { grid-template-columns: 1fr; } }
 /* print plan summary: same teal and dots as the license card */
 .pp-sum { background: radial-gradient(circle, rgba(255,255,255,.11) 2.6px, rgba(255,255,255,0) 3.1px) 0 0 / 42px 42px, radial-gradient(circle, rgba(255,255,255,.11) 2.6px, rgba(255,255,255,0) 3.1px) 21px 21px / 42px 42px, linear-gradient(180deg, #5EE0D4 0%, #01A096 50%, #017E77 100%); }
-.stage canvas.mainview { filter: saturate(1.15); }
 /* card reveal */
 .cfx { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; font-family: "Figtree", sans-serif; }
 .cfx-dim { position: absolute; inset: 0; background: radial-gradient(70% 60% at 50% 45%, rgba(12, 60, 70, .78), rgba(2, 16, 22, .92)); opacity: 0; transition: opacity .35s; }
@@ -3242,7 +3241,11 @@ var DECO = (function () {
   if (THREE.ShaderChunk && THREE.CustomToneMapping) THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(
     'vec3 CustomToneMapping( vec3 color ) { return color; }',
     'vec3 CustomToneMapping( vec3 color ) { color *= toneMappingExposure; float L = dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ); float k = 0.7; float Lm = L <= k ? L : k + ( 1.0 - k ) * ( 1.0 - exp( -( L - k ) / ( 1.0 - k ) ) ); vec3 c = color * ( Lm / max( L, 1e-5 ) ); float m = max( max( c.r, c.g ), c.b ); if ( m > 1.0 ) c = mix( c / m, vec3( 1.0 ), clamp( ( m - 1.0 ) * 0.5, 0.0, 0.5 ) ); return c; }');
-  var SOFT_TONE = THREE.CustomToneMapping || THREE.NoToneMapping;
+  var SOFT_TONE = THREE.CustomToneMapping || THREE.NoToneMapping, SAT_TONE = SOFT_TONE;
+  if (THREE.ShaderChunk && THREE.CustomToneMapping && THREE.CineonToneMapping) {   // main preview only: soft tone + 15% more saturation (was a CSS filter, which cost a full extra pass every frame)
+    var tpf = THREE.ShaderChunk.tonemapping_pars_fragment, tpf2 = tpf.replace(/vec3 OptimizedCineonToneMapping\( vec3 color \) \{[\s\S]*?\n\}/, 'vec3 CustomToneMapping( vec3 color );\nvec3 OptimizedCineonToneMapping( vec3 color ) { vec3 c = CustomToneMapping( color ); vec3 g = pow( max( c, vec3( 0.0 ) ), vec3( 1.0 / 2.2 ) ); float L = dot( g, vec3( 0.2126, 0.7152, 0.0722 ) ); g = clamp( mix( vec3( L ), g, 1.15 ), 0.0, 1.0 ); return pow( g, vec3( 2.2 ) ); }');
+    if (tpf2 !== tpf) { THREE.ShaderChunk.tonemapping_pars_fragment = tpf2; SAT_TONE = THREE.CineonToneMapping; }
+  }
   if (THREE.ShaderChunk) {   // ambient occlusion stored on the shapes (see AO below)
     THREE.ShaderChunk.color_pars_vertex += '\n#ifdef USE_OCCL\nattribute float occl;\nvarying float vOccl;\n#endif\n';
     THREE.ShaderChunk.color_vertex += '\n#ifdef USE_OCCL\nvOccl = occl;\n#endif\n';
@@ -3254,7 +3257,7 @@ var DECO = (function () {
   var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputEncoding = THREE.sRGBEncoding;
-  renderer.toneMapping = SOFT_TONE;
+  renderer.toneMapping = SAT_TONE;
   renderer.physicallyCorrectLights = false;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.domElement.classList.add('mainview');   // shown 15% more saturated (CSS); downloads and pictures are unchanged
@@ -3479,8 +3482,17 @@ var DECO = (function () {
     if (Math.abs(plateMat.opacity - op) > 0.005) { plateMat.opacity = op; plateMat.depthWrite = op > 0.95; }
     ground.material.opacity = 0.16 * k;
   }
+  var PR = { cap: Math.min(window.devicePixelRatio || 1, 2), t0: 0, n: 0, slow: 0 }; PR.cur = PR.cap;
+  function prTick(now) {   // average frame time over 2 s; two slow windows in a row: a quarter step sharper image less
+    if (document.hidden || PR.cur <= 1) return;
+    if (!PR.t0) { PR.t0 = now; PR.n = 0; return; }
+    PR.n++; if (now - PR.t0 < 2000) return;
+    var avg = (now - PR.t0) / PR.n; PR.t0 = now; PR.n = 0;
+    if (avg > 26) { if (++PR.slow >= 2) { PR.slow = 0; PR.cur = Math.max(1, PR.cur - 0.25); renderer.setPixelRatio(PR.cur); } } else PR.slow = 0;
+  }
   (function loop() {
-    if (SHELF.open) { requestAnimationFrame(loop); return; }   // the shelf draws with the same renderer while it's open
+    if (SHELF.open) { requestAnimationFrame(loop); return; }
+    prTick(performance.now());   // the shelf draws with the same renderer while it's open
     if (AO) AO.tick();
     if (CLAW && CLAW.on) CLAW.tick(performance.now());
     applyHide(); fadePlate(); tapAnim(performance.now()); rigTick(performance.now()); placeBubble(); if (placeChar.need !== S.parts) { placeChar.need = S.parts; placeChar(); }
