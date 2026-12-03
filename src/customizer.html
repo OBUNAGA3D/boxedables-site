@@ -2132,7 +2132,7 @@ button.mtag { cursor: pointer; }
       <button type="button" class="topbtn" id="btnShare"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M13 4.5l8 7-8 7v-4.2c-5.5 0-8.8 1.6-11 5.2.6-6 4.2-10.4 11-11.2V4.5z"/></svg><span>Share</span></button>
       <button type="button" class="topbtn" id="btnGallery"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Gallery</span></button>
       <button type="button" class="topbtn adm" id="btnAdmin" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg><span>Admin</span></button>
-      <button type="button" class="topbtn lic" id="btnLicense" title="Check a seller’s license" aria-label="Check a license"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M8 12l2.6 2.6L16 9.2"/></svg><span>Check license</span></button>
+      <button type="button" class="topbtn lic" id="btnLicense" title="Check a seller’s license" aria-label="Check a license"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M8 12l2.6 2.6L16 9.2"/></svg><span>Check a license</span></button>
       <button type="button" class="topbtn fb" id="feedbackBtn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M4 4h16v12H8l-4 4z"/></svg><span>Feedback</span></button>
       <button type="button" class="topbtn snd" id="btnMusic" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 17V5l10-2v12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="17" r="2.5" fill="currentColor"/><circle cx="17" cy="15" r="2.5" fill="currentColor"/></svg></button>
       <button type="button" class="topbtn snd" id="btnSound" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/></svg></button>
@@ -8288,7 +8288,7 @@ var DECO = (function () {
     var card = el('div', 'accard memcard'); card.appendChild(el('b', 'actitle', 'Membership'));
     var st = el('div', 'memstate'), lic = el('div', 'memlic'); lic.hidden = true; card.appendChild(st); card.appendChild(lic);
     var hint = el('small', 'memhint', ''), form = el('div', 'acctsec'), inp = el('input'), go = el('button', 'acbtn pri', 'Redeem');
-    inp.type = 'text'; inp.placeholder = 'Your code, like BX-7K4Q-92MD'; inp.setAttribute('aria-label', 'Your code'); inp.autocomplete = 'off'; inp.spellcheck = false; go.type = 'button';
+    inp.type = 'text'; inp.placeholder = 'Your pass code, like BX-7K4Q-92MD'; inp.setAttribute('aria-label', 'Your code'); inp.autocomplete = 'off'; inp.spellcheck = false; go.type = 'button';
     form.appendChild(inp); form.appendChild(go);
     var ok = el('label', 'check memok'), cb = el('input'); cb.type = 'checkbox';
     ok.appendChild(cb); ok.appendChild(el('span', '', 'I want access right away, and I understand I can’t get a refund once I download a file.'));
@@ -8304,7 +8304,7 @@ var DECO = (function () {
         st.appendChild(el('p', '', d.cancelled ? 'This pass was cancelled.' : on ? 'Valid until ' + fmtDay(d.end) + ' (' + left + ' day' + (left === 1 ? '' : 's') + ' left).' : 'Ended on ' + fmtDay(d.end) + '. Redeem a new code to keep downloading.'));
         if (on) st.appendChild(el('small', '', 'Every character you download stays yours to keep after your pass ends.'));
       }
-      hint.textContent = on ? 'Got another code? Redeem it to add another year.' : 'Got a code from the campaign? Type it here.';
+      hint.textContent = on ? 'Got another code? Redeem it to add another year.' : 'Got a pass code from the campaign? Type it here.';
       paintLic();
       var who = document.querySelector('#modal .acctop > div');   // the Founder badge next to your name at the top
       if (who) { var old = who.querySelector('.fbadge'); if (old) old.remove(); if (d && d.founder) who.insertBefore(founderTag(), who.children[1] || null); }
