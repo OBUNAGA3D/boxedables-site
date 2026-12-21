@@ -3284,9 +3284,11 @@ var DECO = (function () {
   bxFill(document);
   try { document.documentElement.style.setProperty('--bxi-search', 'url("' + icoUrl('search') + '")'); document.documentElement.style.setProperty('--bxi-padlock', 'url("' + icoUrl('padlock') + '")'); } catch (e) {}
   var fonts = { joy: new THREE.Font(FONT_DATA.joy), sans: new THREE.Font(FONT_DATA.sans), serif: new THREE.Font(FONT_DATA.serif) };
-  var SWATCHES = [['White', '#F4F4F2'], ['Black', '#2A2A2E'], ['Grey', '#8C8C94'], ['Bubblegum', '#FF6FAE'], ['Sky', '#6EC6FF'],
-    ['Mint', '#64D6B3'], ['Leaf', '#3BAA5C'], ['Butter', '#FFD45C'], ['Lilac', '#B79CFF'], ['Tangerine', '#FF9147']];
-  var PKG_SWATCHES = SWATCHES.concat([['Red', '#E5484D']]);   // packaging (blind, display, storage boxes) also comes in red
+  var SWATCHES = [['White', '#F4F4F2'], ['Cream', '#F7E3BF'], ['Grey', '#8C8C94'], ['Black', '#2A2A2E'], ['Chocolate', '#6B4430'], ['Caramel', '#C98A4B'],
+    ['Red', '#E5484D'], ['Tangerine', '#FF9147'], ['Peach', '#FFB59E'], ['Butter', '#FFD45C'], ['Lime', '#A6D93B'], ['Leaf', '#3BAA5C'], ['Mint', '#64D6B3'], ['Teal', '#12908A'],
+    ['Sky', '#6EC6FF'], ['Royal Blue', '#2F62DB'], ['Navy', '#22345E'], ['Grape', '#7A4CC9'], ['Lilac', '#B79CFF'], ['Bubblegum', '#FF6FAE']];
+  var PKG_SWATCHES = SWATCHES;   // packaging uses the same list
+  var START_BOX = ['Bubblegum', 'Sky', 'Mint', 'Leaf', 'Butter', 'Lilac', 'Tangerine'];   // random starting box colors unless Admin picks others
   var ORIENTS = [new THREE.Euler(-Math.PI / 2, 0, 0), new THREE.Euler(0, 0, 0), new THREE.Euler(Math.PI / 2, 0, 0), new THREE.Euler(Math.PI, 0, 0)];
   var S = { title: '', parts: [], groups: {}, groupOrder: [], optional: {}, picks: {}, orient: 0,
     name: '', font: 'joy', size: 4.8, raise: 0.4, lift: 0, push: 0, nameMesh: null };
@@ -3833,7 +3835,7 @@ var DECO = (function () {
       SWATCHES.filter(function (sw) { return !pal || pal.indexOf(sw[0]) >= 0; }).forEach(function (sw) {
         var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.style.background = sw[1];
         b.title = sw[0]; b.setAttribute('aria-label', sw[0]); b.setAttribute('aria-pressed', String(G.color.toUpperCase() === sw[1]));
-        b.addEventListener('click', function (e) { setColor(g, sw[1]); renderColors(); colorPop(e, sw[1], g); });
+        b.addEventListener('click', function (e) { setColor(g, sw[1]); renderColors(); updateHints(); colorPop(e, sw[1], g); });
         chips.appendChild(b);
       });
       if (pal) { row.appendChild(chips); host.appendChild(row); return; }   // limited palette: no free color picker
@@ -3841,7 +3843,7 @@ var DECO = (function () {
       var ci = document.createElement('input'); ci.type = 'color'; ci.value = G.color.toLowerCase(); ci.setAttribute('aria-label', G.label + ': pick any color');
       ci.addEventListener('input', function () { setColor(g, ci.value); dot.style.background = ci.value; hx.textContent = ci.value.toUpperCase(); });
       ci.addEventListener('change', function () { colorPop({ target: ci }, ci.value, g); });
-      ci.addEventListener('change', renderColors);
+      ci.addEventListener('change', function () { renderColors(); updateHints(); });
       cw.appendChild(ci); chips.appendChild(cw); row.appendChild(chips); host.appendChild(row);
     });
     paintColReset();
@@ -9090,7 +9092,7 @@ var DECO = (function () {
     var mu = check('Music on by default (starts on their first tap)', st.musicDefault !== 'off', 'admMusic');
     body.appendChild(el('label', 'field', 'Random box colors (ticked colors can be picked; takes effect from each visitor\u2019s next visit)'));
     var pool = st.boxPool || [], sw = el('div', 'admgroups');
-    SWATCHES.forEach(function (s) { var l = el('label', 'check'), c = el('input'); c.type = 'checkbox'; c.value = s[1]; c.checked = pool.length ? pool.indexOf(s[1]) >= 0 : (s[0] !== 'Black' && s[0] !== 'Grey' && s[0] !== 'White'); var dot = el('i', 'swdot'); dot.style.background = s[1]; l.appendChild(c); l.appendChild(dot); l.appendChild(document.createTextNode(' ' + s[0])); sw.appendChild(l); });
+    SWATCHES.forEach(function (s) { var l = el('label', 'check'), c = el('input'); c.type = 'checkbox'; c.value = s[1]; c.checked = pool.length ? pool.indexOf(s[1]) >= 0 : START_BOX.indexOf(s[0]) >= 0; var dot = el('i', 'swdot'); dot.style.background = s[1]; l.appendChild(c); l.appendChild(dot); l.appendChild(document.createTextNode(' ' + s[0])); sw.appendChild(l); });
     body.appendChild(sw);
     var sv = el('button', 'go', 'Save settings'); sv.type = 'button'; sv.style.marginTop = '14px'; var msg = el('p', 'note'); body.appendChild(sv); body.appendChild(msg);
     sv.addEventListener('click', function () {
@@ -11654,7 +11656,7 @@ var DECO = (function () {
     if (!libSel) return;
     var st = captureState(), pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
     var curBox = String(st.colors.box || '').toUpperCase(), box = pick(SWATCHES.filter(function (s) { return s[1] !== curBox; }))[1];
-    var others = SWATCHES.filter(function (s) { return s[1] !== box; }), light = ['#F4F4F2', '#FFD45C', '#64D6B3', '#6EC6FF'].indexOf(box) >= 0;
+    var others = SWATCHES.filter(function (s) { return s[1] !== box; }), light = ['#F4F4F2', '#FFD45C', '#64D6B3', '#6EC6FF', '#F7E3BF', '#FFB59E', '#A6D93B'].indexOf(box) >= 0;
     st.colors.box = box; if (HOOK.follow) st.colors.hook = box;
     st.texture = Object.assign({}, st.texture, { on: Math.random() < 0.35, kind: pick(TEXTURES)[0], depth: pick(Object.keys(TX_DEPTH)) });
     var nameOnFront = partsIn('name').length && S.name.trim() && !S.nameOff;   // keep a random pattern off the front while the name is there
@@ -12010,7 +12012,7 @@ var DECO = (function () {
     renderThemes(); renderLib();
     KONG.boot = function () {   // runs once Gorilla's file has arrived from the database
       selectChar('kingkong'); setTimeout(hideSplash, 200);
-    var pool = SWATCHES.filter(function (s) { return s[0] !== 'Black' && s[0] !== 'Grey' && s[0] !== 'White'; });   // black latch and white name stay readable
+    var pool = SWATCHES.filter(function (s) { return START_BOX.indexOf(s[0]) >= 0; });   // black latch and white name stay readable
     try { var ap = JSON.parse(localStorage.getItem('bx-boxpool') || 'null'); if (ap && ap.length) { var fromAdmin = SWATCHES.filter(function (s) { return ap.indexOf(s[1]) >= 0; }); if (fromAdmin.length) pool = fromAdmin; } } catch (e) {}
     var lastBox = ''; try { lastBox = localStorage.getItem('bx-lastbox') || ''; } catch (e) {}
     var fresh = pool.filter(function (s) { return s[1].toUpperCase() !== lastBox.toUpperCase(); }); if (fresh.length) pool = fresh;   // a different color from the last visit
