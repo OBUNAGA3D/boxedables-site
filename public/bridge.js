@@ -12,6 +12,7 @@
   // ---------- sign-in: every feature waits until the visitor is signed in ----------
   var signedIn, whenSignedIn = new Promise(function (r) { signedIn = r; });
   var ADMIN = null;   // promise of true/false
+  var OWNER = false;  // true when this admin's document has owner: true (only the owner can add or remove admins)
   var PROFILE = {};   // this member's own profile (name and picture they chose)
   function joinedOf(u) { return Date.parse((u.metadata && u.metadata.creationTime) || '') || Date.now(); }
   auth.onAuthStateChanged(function (u) {
@@ -23,7 +24,7 @@
       PROFILE = { name: u.displayName || (u.email ? u.email.split('@')[0] : 'Member'), avatarUrl: u.photoURL || null, joined: joinedOf(u) };
       return ref.set(Object.assign({ updated: Date.now() }, PROFILE), { merge: true });
     }).catch(function () {}).then(function () {
-      ADMIN = fs.collection('admins').doc(u.uid).get().then(function (d) { debug(u, d.exists ? 'yes' : 'no (no admins document with this user ID)'); return d.exists; },
+      ADMIN = fs.collection('admins').doc(u.uid).get().then(function (d) { OWNER = !!(d.exists && d.data() && d.data().owner === true); debug(u, OWNER ? 'yes, owner' : d.exists ? 'yes' : 'no (no admins document with this user ID)'); return d.exists; },
         function (e) { debug(u, 'no (database refused: ' + ((e && e.code) || e) + ')'); return false; });
       fs.collection('characters').doc('_admin').get().then(function () { debugDb('ok'); }, function (e) { debugDb('refused: ' + ((e && e.code) || e)); });
       if (/[?&]check\b/.test(location.search)) {   // where Gorilla comes from, checked a few times while the page starts
@@ -74,6 +75,16 @@
         return Promise.all(['chat', 'stats', 'feedback', 'profiles', 'badges', 'members'].map(function (c) { return fs.collection(c).doc(id).delete().catch(function () {}); }));
       }).then(function () { return u.delete(); }).then(function () { setTimeout(function () { location.reload(); }, 1500); });
     }
+  };
+
+  // ---------- admin list (Admin > Admins). The database rules check all of this again. ----------
+  window.BX_ADMINS = {
+    role: function () { return whenSignedIn.then(function () { return ADMIN; }).then(function (a) { return a ? (OWNER ? 'owner' : 'admin') : ''; }); },
+    list: function () { return fs.collection('admins').get().then(function (s) { return s.docs.map(function (d) { return Object.assign({}, d.data(), { uid: d.id }); }); }); },
+    add: function (uid, name, email) {
+      return fs.collection('admins').doc(uid).set({ by: auth.currentUser.uid, t: Date.now(), name: String(name || 'Member').slice(0, 80), email: String(email || '').slice(0, 200) });
+    },
+    remove: function (uid) { return fs.collection('admins').doc(uid).delete(); }
   };
 
   // ---------- check panel: open the site with ?check at the end of the address ----------

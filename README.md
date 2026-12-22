@@ -17,9 +17,10 @@ Test site for the Boxedables customizer: https://boxedables.com (also https://bo
 2. Run `python3 tools/build.py`.
 3. Commit and push.
 
-## Making someone an admin
+## Admins
 
-Firebase → Firestore → Data → start a collection `admins`, add a document whose ID is their user ID (Authentication → Users → User UID). Any field is fine, for example `ok: true`.
+- **Owner:** Firebase → Firestore → Data → collection `admins` → the document whose ID is the owner's user ID → field `owner`, boolean, `true`. Only possible in the Firebase console.
+- **Other admins:** the owner adds and removes them on the site, in Admin → Admins. They must have signed in once.
 
 ## Differences from the claude.ai page
 
