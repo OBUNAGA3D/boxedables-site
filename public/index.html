@@ -1488,6 +1488,20 @@ html::-webkit-scrollbar-thumb:hover { background: linear-gradient(90deg, #7CEDE3
 .cwt.no { background: #C7A23A; } .cwt.no img { filter: brightness(0); opacity: .38; } .cwt.now { background: #FFFFFF; animation: clawTile .6s .35s cubic-bezier(.2,1.8,.4,1) backwards; }
 @keyframes clawTile { from { transform: scale(0) rotate(-40deg); } }
 body.clawon .stage .tools, body.clawon #modelName, body.clawon .stage .quickbar { visibility: hidden; }
+.clawlb.rush { background: linear-gradient(180deg, #7FF0B0, #22B85A); } .clawlb.rush.stop { background: linear-gradient(180deg, #FF9A9A, #E5484D); color: #FFFFFF; }
+body.clawrush #clawGot, body.clawrush #clawLb { display: none; }
+.clawhud { position: absolute; z-index: 9; top: 14px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 4px solid var(--ink-dark); border-radius: 20px; background: linear-gradient(180deg, #E8EEF0, #AEB9BC); box-shadow: inset 0 3px 0 rgba(255,255,255,.6), 0 5px 0 var(--ink-dark); pointer-events: none; }
+.clawhud[hidden], .clawend[hidden], .clawcount[hidden] { display: none; }
+.wrap.floatui:not(.panelhid) .clawhud, .wrap.floatui:not(.panelhid) .clawcount, .wrap.floatui:not(.panelhid) .clawend { left: calc((100% - 432px) / 2); }
+.chtime { position: relative; width: 190px; height: 44px; border: 3px solid var(--ink-dark); border-radius: 13px; background: #0B3B38; overflow: hidden; } .chtime i { position: absolute; inset: 0; transform-origin: 0 50%; background: linear-gradient(180deg, #FFF09A, #FFD23A 45%, #F0A800); }
+.chtime b { position: absolute; inset: 0; display: grid; place-items: center; font: 400 28px "Lilita One", sans-serif; color: #FFFFFF; -webkit-text-stroke: 5px var(--ink-dark); paint-order: stroke fill; }
+.clawhud.low .chtime i { background: linear-gradient(180deg, #FF9A9A, #E5484D); } .clawhud.low .chtime b { animation: chBeat 1s infinite; } @keyframes chBeat { 0% { transform: scale(1.25); } 40% { transform: none; } }
+.chn { display: grid; justify-items: center; min-width: 54px; } .chn b { font: 400 30px/1 "Lilita One", sans-serif; color: #FFD84A; -webkit-text-stroke: 5px var(--ink-dark); paint-order: stroke fill; } .chn small { font: 800 11px "Figtree", sans-serif; color: var(--ink-dark); } .chn.bump b { animation: clawTile .4s cubic-bezier(.2,1.8,.4,1); }
+.clawcount { position: absolute; z-index: 9; left: 50%; top: 38%; transform: translate(-50%, -50%); font: 400 120px "Lilita One", sans-serif; color: #FFE14D; -webkit-text-stroke: 18px var(--ink-dark); paint-order: stroke fill; pointer-events: none; } .clawcount.pop { animation: clawPop2 .45s cubic-bezier(.2,1.6,.4,1); } @keyframes clawPop2 { from { transform: translate(-50%, -50%) scale(2); opacity: 0; } }
+.clawend { position: absolute; z-index: 10; left: 50%; top: 45%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 6px; width: min(360px, calc(100% - 28px)); box-sizing: border-box; padding: 22px 18px 18px; border: 4px solid var(--ink-dark); border-radius: 24px; background: linear-gradient(180deg, #FFF09A 0%, #FFD84A 47%, #F7B500 53%, #E99E00 100%); box-shadow: inset 0 3px 0 rgba(255,255,255,.55), 0 7px 0 var(--ink-dark), 0 26px 40px -12px rgba(0,0,0,.65); text-align: center; color: var(--ink-dark); }
+.clawend > small { font: 400 20px "Lilita One", sans-serif; } .clawend > b { font: 400 38px/1.05 "Lilita One", sans-serif; color: #FFFFFF; -webkit-text-stroke: 7px var(--ink-dark); paint-order: stroke fill; } .clawend > span { font: 700 15px "Figtree", sans-serif; }
+.cebtns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; } .cebtns .go { flex: 1 0 100%; margin: 0; } .cebtns .clawlb { padding: 7px 14px; font-size: 14px; }
+@media (max-width: 640px) { .chtime { width: 140px; height: 38px; } .clawcount { font-size: 90px; } .clawlb { padding: 3px 7px; } .cgw { display: none !important; } .clawbtns { gap: 5px !important; } .lb2game { padding: 6px !important; gap: 6px !important; } .lb2game i { width: 30px !important; height: 30px !important; } .lb2game b { font-size: 15px !important; } }
 .clawbtns { display: flex; flex-wrap: nowrap !important; } .clawbtns u { text-decoration: none; } .clawlb { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .cgot { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; margin-top: 12px; }
 .cgt { position: relative; display: grid; justify-items: center; gap: 2px; padding: 8px 6px 9px; border: 3px solid var(--ink-dark); border-radius: 16px; background: linear-gradient(180deg, #D6F1FF, #8FD3FF); box-shadow: 0 4px 0 var(--ink-dark); color: var(--ink-dark); text-align: center; }
@@ -1576,7 +1590,7 @@ body.clawon .stage .clawstart, .stage:has(.sizecard:not([hidden])) .clawstart { 
 /* the leaderboard */
 .mpanel.lbpanel { width: min(600px, 100%); }
 .lb2 { display: grid; gap: 12px; color: var(--ink-dark); }
-.lb2games { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lb2games { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .lb2game { display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border: 3px solid var(--ink-dark); border-radius: 16px; background: linear-gradient(180deg, #FFFFFF, #E3E8EA); box-shadow: inset 0 2px 0 #FFFFFF, 0 4px 0 var(--ink-dark); color: var(--ink-dark); text-align: left; cursor: pointer; transition: transform .08s; }
 .lb2game i { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 2.5px solid var(--ink-dark); border-radius: 12px; background: #E3E8EA; font-size: 21px; font-style: normal; }
 .lb2game span { display: grid; line-height: 1.1; min-width: 0; }
@@ -2243,10 +2257,13 @@ button.mtag { cursor: pointer; }
     <button type="button" class="clawstart" id="clawBtn" aria-pressed="false" aria-label="Play the claw game"><i class="csic"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6"/><rect x="8.5" y="8" width="7" height="3.5" rx="1.2"/><path d="M9.5 11.5 6 15.5l2.5 4M14.5 11.5l3.5 4-2.5 4M12 11.5v8"/></svg></i><span><b>Claw game</b><small>Win a catch!</small></span></button>
     <div class="clawui" id="clawUi" hidden>
       <div class="clawjoy" id="clawJoy" role="application" aria-label="Claw joystick: drag to move the claw (or use the arrow keys)"><i></i></div>
-      <div class="clawmid"><b id="clawMsg">Move the claw, then GRAB!</b><span>Catches <em id="clawScore">0</em></span><span class="clawbtns"><button type="button" class="clawlb" id="clawGot"><span class="bxe" data-bxi="charHead" aria-hidden="true"></span> Caught <u id="clawGotN">0</u></button><button type="button" class="clawlb" id="clawLb" aria-label="Leaderboard" title="Leaderboard"><span class="bxe" data-bxi="trophy" aria-hidden="true"></span></button></span></div>
+      <div class="clawmid"><b id="clawMsg">Move the claw, then GRAB!</b><span>Catches <em id="clawScore">0</em></span><span class="clawbtns"><button type="button" class="clawlb rush" id="clawRush" aria-label="60-second challenge" title="60-second challenge"><span class="bxe" data-bxi="stopwatch" aria-hidden="true"></span> <u>60 s</u></button><button type="button" class="clawlb" id="clawGot"><span class="bxe" data-bxi="charHead" aria-hidden="true"></span> <span class="cgw">Caught</span> <u id="clawGotN">0</u></button><button type="button" class="clawlb" id="clawLb" aria-label="Leaderboard" title="Leaderboard"><span class="bxe" data-bxi="trophy" aria-hidden="true"></span></button></span></div>
       <button type="button" class="clawgo" id="clawGo" aria-label="Grab (Space)">GRAB</button>
       <button type="button" class="clawx" id="clawOff" aria-label="Turn the claw off">✕</button>
     </div>
+    <div class="clawhud" id="clawHud" hidden><span class="chtime"><i id="clawHudBar"></i><b id="clawHudT">60</b></span><span class="chn"><b id="clawHudN">0</b><small>caught</small></span></div>
+    <div class="clawcount" id="clawCount" hidden aria-live="assertive"></div>
+    <div class="clawend" id="clawEnd" hidden role="dialog" aria-label="60-second challenge result"><i class="cwtag" id="clawEndTag"></i><small>Time’s up!</small><b id="clawEndN"></b><span id="clawEndT"></span><div class="cebtns"><button type="button" class="go" id="clawAgain">Play again</button><button type="button" class="clawlb" id="clawEndLb"><span class="bxe" data-bxi="trophy" aria-hidden="true"></span> Leaderboard</button><button type="button" class="clawlb" id="clawDone">Done</button></div></div>
     <div class="clawwin" id="clawWin" hidden role="status"><i class="cwtag" id="clawWinTag"></i><b id="clawWinName"></b><span id="clawWinTxt"></span><div class="cwtiles" id="clawWinTiles" aria-hidden="true"></div></div>
     <div class="lightpop" id="lightPop" hidden>
       <b>Studio light</b>
@@ -4933,7 +4950,7 @@ var DECO = (function () {
   // ---------- leaderboard: claw catches (this week, all time) and clicks (today, all time) ----------
   function openLeaderboard(start) {
     if (needAccount('Leaderboard')) return;
-    var state = { game: start === 'clicks' ? 'clicks' : 'claw', when: start === 'clicks' ? 'today' : 'week' };
+    var state = { game: start === 'clicks' || start === 'rush' ? start : 'claw', when: start === 'clicks' ? 'today' : 'week' };
     openModal('Leaderboard', function (body) {
       var panel = body.closest('.mpanel'); panel.classList.add('gpanel', 'lbpanel');
       var wrap = el('div', 'lb2'); body.appendChild(wrap);
@@ -4942,11 +4959,11 @@ var DECO = (function () {
       bar.appendChild(whens); bar.appendChild(reset);
       [games, bar, pod, list, me].forEach(function (x) { wrap.appendChild(x); });
       var rows = null, ps = {};
-      var GAMES = { claw: { ic: '\u{1F579}️', t: 'Claw game', s: 'Catches', one: 'catch', many: 'catches' }, clicks: { ic: '\u{1F446}', t: 'Clicks', s: 'Character presses', one: 'click', many: 'clicks' } };
+      var GAMES = { claw: { ic: '\u{1F579}️', t: 'Claw game', s: 'Catches', one: 'catch', many: 'catches' }, rush: { ic: '\u23F1\uFE0F', t: '60 seconds', s: 'Best score', one: 'catch', many: 'catches' }, clicks: { ic: '\u{1F446}', t: 'Clicks', s: 'Character presses', one: 'click', many: 'clicks' } };
       Object.keys(GAMES).forEach(function (k) {
         var g = GAMES[k], bt = el('button', 'lb2game lb2g-' + k); bt.type = 'button'; bt.dataset.g = k;
         bt.appendChild(el('i', '', g.ic)); var tx = el('span'); tx.appendChild(el('b', '', g.t)); tx.appendChild(el('small', '', g.s)); bt.appendChild(tx);
-        bt.addEventListener('click', function () { state.game = k; state.when = k === 'claw' ? 'week' : 'today'; draw(); });
+        bt.addEventListener('click', function () { state.game = k; state.when = k !== 'clicks' ? 'week' : 'today'; draw(); });
         games.appendChild(bt);
       });
       function left(ms) { var h = Math.max(0, Math.floor(ms / 36e5)), d = Math.floor(h / 24), m = Math.max(0, Math.floor(ms / 6e4) % 60); return d ? d + 'd ' + (h % 24) + 'h' : h ? h + 'h ' + m + 'm' : m + 'm'; }
@@ -4967,7 +4984,7 @@ var DECO = (function () {
       function draw() {
         games.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.g === state.game)); });
         whens.textContent = '';
-        (state.game === 'claw' ? [['week', 'This week'], ['all', 'All time']] : [['today', 'Today'], ['all', 'All time']]).forEach(function (w) {
+        (state.game !== 'clicks' ? [['week', 'This week'], ['all', 'All time']] : [['today', 'Today'], ['all', 'All time']]).forEach(function (w) {
           var x = el('button', '', w[1]); x.type = 'button'; x.setAttribute('aria-pressed', String(state.when === w[0]));
           x.addEventListener('click', function () { state.when = w[0]; draw(); }); whens.appendChild(x);
         });
@@ -4978,6 +4995,7 @@ var DECO = (function () {
         var scored = rows.map(function (r) {
           var v = 0;
           if (state.game === 'claw') v = state.when === 'week' ? (r.claw && r.claw.wk === wk ? +r.claw.wn || 0 : 0) : (r.claw ? +r.claw.total || 0 : 0);
+          else if (state.game === 'rush') v = !r.claw ? 0 : state.when === 'week' ? (r.claw.rw === wk ? +r.claw.rwn || 0 : 0) : +r.claw.rb || 0;
           else v = state.when === 'today' ? (r.clicks && r.clicks.d === dk ? +r.clicks.n || 0 : 0) : (r.clicks ? +r.clicks.total || 0 : 0);
           return { id: r.id, v: Math.max(0, Math.min(1e7, v)) };
         }).filter(function (r) { return r.v > 0; }).sort(function (x, y) { return y.v - x.v; });
@@ -5015,10 +5033,10 @@ var DECO = (function () {
         var tip;
         if (meAt === 0) tip = scored.length > 1 ? 'You’re on top! ' + (mine - scored[1].v + 1).toLocaleString('en-US') + ' ahead of ' + nm(scored[1].id) + '.' : 'You’re on top. Keep it that way!';
         else if (meAt > 0) { var need = scored[meAt - 1].v - mine + 1; tip = need.toLocaleString('en-US') + ' more ' + unit(need) + ' to pass ' + nm(scored[meAt - 1].id) + '.'; }
-        else tip = state.game === 'claw' ? 'Drop a Boxedable in the hole to join.' : 'Press the character to join.';
+        else tip = state.game === 'rush' ? 'Play the 60-second challenge to join.' : state.game === 'claw' ? 'Drop a Boxedable in the hole to join.' : 'Press the character to join.';
         mt.appendChild(el('small', '', tip)); me.appendChild(mt);
         var sc = el('em', 'lb2myval'); sc.appendChild(el('b', '', mine.toLocaleString('en-US'))); sc.appendChild(el('small', '', unit(mine))); me.appendChild(sc);
-        if (state.game === 'claw') {
+        if (state.game !== 'clicks') {
           var play = el('button', 'lb2play', CLAW && CLAW.on ? 'Keep playing' : '\u{1F579}️ Play'); play.type = 'button';
           play.addEventListener('click', function () { closeModal(); var cb = document.getElementById('clawBtn'); if (cb && !(CLAW && CLAW.on)) cb.click(); });
           me.appendChild(play);
@@ -5029,7 +5047,7 @@ var DECO = (function () {
       DBX.collection('chat').get().then(function (snap) {
         var rs = []; snap.docs.forEach(function (d) { if (d.id === '_meta') return; var x = d.data() || {}; if (x.clicks || x.claw) rs.push({ id: d.id, clicks: x.clicks, claw: x.claw }); });
         if (UID && !rs.some(function (r) { return r.id === UID; })) rs.push({ id: UID });
-        rs.forEach(function (r) { if (r.id === UID) { r.clicks = { d: CLK.day.d, n: todayMine(), total: CLK.mine }; r.claw = { total: CLAWS.total, wk: CLAWS.wk, wn: CLAWS.wk === weekKey() ? CLAWS.wn : 0 }; } });
+        rs.forEach(function (r) { if (r.id === UID) { r.clicks = { d: CLK.day.d, n: todayMine(), total: CLK.mine }; r.claw = { total: CLAWS.total, wk: CLAWS.wk, wn: CLAWS.wk === weekKey() ? CLAWS.wn : 0, rb: +CLAWS.rb || 0, rw: CLAWS.rw || '', rwn: +CLAWS.rwn || 0 }; } });
         return names(rs.map(function (r) { return r.id; })).then(function (p) { ps = p || {}; rows = rs; draw(); });
       }).catch(function () { list.textContent = ''; list.appendChild(el('p', 'lb2empty', 'Couldn’t load the leaderboard right now.')); });
     });
@@ -5059,17 +5077,27 @@ var DECO = (function () {
     // ---- the claw
     var rig = new THREE.Group(); rig.visible = false; scene.add(rig);
     var cable = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 1, 10), chromeM); rig.add(cable);
-    var hub = new THREE.Mesh(new THREE.CylinderGeometry(7, 8, 7, 28), goldM); hub.position.y = 3.5; rig.add(hub);
-    var cap = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 5, 4, 20), inkM); cap.position.y = 9; rig.add(cap);
-    var band = new THREE.Mesh(new THREE.TorusGeometry(7.6, 1, 10, 32), greenM); band.rotation.x = Math.PI / 2; band.position.y = 3.5; rig.add(band);
-    var prongs = [], armG = new THREE.BoxGeometry(2.4, 15, 2.4), tipG = new THREE.BoxGeometry(2.4, 10, 2.4), ballG = new THREE.SphereGeometry(1.9, 14, 10);
-    armG.translate(0, -7.5, 0); tipG.translate(0, -5, 0);
+    // chrome like the claw in the campaign picture: it mirrors a small painted sky, so it shines the same in any light
+    var steelM = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, metalness: 1, roughness: 0.13 }), steel2M = new THREE.MeshStandardMaterial({ color: col('#AEBBCB'), metalness: 1, roughness: 0.24 });
+    (function () {
+      var c = document.createElement('canvas'); c.width = 256; c.height = 128; var x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 128);
+      [[0, '#FFFFFF'], [0.2, '#F4FAFF'], [0.36, '#B9D3EA'], [0.47, '#7F98B4'], [0.51, '#2B3B52'], [0.57, '#5E7590'], [0.72, '#C3D3E2'], [1, '#F1F6FA']].forEach(function (q) { g.addColorStop(q[0], q[1]); });
+      x.fillStyle = g; x.fillRect(0, 0, 256, 128); x.fillStyle = 'rgba(255,255,255,.95)'; x.fillRect(38, 14, 34, 40); x.fillRect(158, 18, 22, 34); x.fillStyle = 'rgba(30,44,66,.55)'; x.fillRect(104, 40, 26, 46); x.fillRect(214, 36, 18, 50);
+      var t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping; t.encoding = THREE.sRGBEncoding;
+      try { var pm = new THREE.PMREMGenerator(renderer), env = pm.fromEquirectangular(t).texture; steelM.envMap = steel2M.envMap = env; steelM.envMapIntensity = 1.15; steel2M.envMapIntensity = 1; pm.dispose(); } catch (e) {}
+      t.dispose();
+    })();
+    function part(geo, mat, y) { var m = new THREE.Mesh(geo, mat); m.position.y = y; rig.add(m); return m; }
+    part(new THREE.CylinderGeometry(6.6, 7.6, 3.4, 36), steelM, 1.2); part(new THREE.CylinderGeometry(7.9, 7.9, 1.5, 36), steel2M, 3.6); part(new THREE.CylinderGeometry(5.6, 6.4, 4.6, 36), steelM, 6.6);
+    part(new THREE.TorusGeometry(6.7, 0.42, 10, 40).rotateX(Math.PI / 2), inkM, 4.55); part(new THREE.CylinderGeometry(4.4, 4.4, 1.2, 32), inkM, 9.4); part(new THREE.CylinderGeometry(2.6, 3.8, 5, 28), steelM, 12.4); part(new THREE.SphereGeometry(3, 24, 12), steel2M, -0.6);
+    var prongs = [], armG = new THREE.CylinderGeometry(1.75, 1.35, 15, 18), tipG = new THREE.CylinderGeometry(1.35, 0.42, 10.4, 18), ballG = new THREE.SphereGeometry(1.95, 20, 14), pinG = new THREE.CylinderGeometry(1.05, 1.05, 4.5, 16);
+    armG.scale(1, 1, 1.3); tipG.scale(1, 1, 1.3); armG.translate(0, -7.5, 0); tipG.translate(0, -5, 0); pinG.rotateX(Math.PI / 2);
     for (var i = 0; i < 3; i++) {
       var a = i * Math.PI * 2 / 3 + Math.PI / 6, pv = new THREE.Group();
       pv.position.set(Math.cos(a) * 5.5, 0.5, Math.sin(a) * 5.5); pv.rotation.set(0, -a, 0.5, 'YXZ');
-      var arm = new THREE.Mesh(armG, greenM); pv.add(arm);
-      var el2 = new THREE.Mesh(ballG, goldM); el2.position.y = -15; pv.add(el2);
-      var tip = new THREE.Group(); tip.position.y = -15; tip.rotation.z = -0.95; tip.add(new THREE.Mesh(tipG, greenM)); pv.add(tip);
+      pv.add(new THREE.Mesh(armG, steelM)); pv.add(new THREE.Mesh(ballG, steel2M));
+      var el2 = new THREE.Mesh(ballG, steel2M); el2.position.y = -15; pv.add(el2); var pin = new THREE.Mesh(pinG, inkM); pin.position.y = -15; pv.add(pin);
+      var tip = new THREE.Group(); tip.position.y = -15; tip.rotation.z = -0.95; tip.add(new THREE.Mesh(tipG, steelM)); pv.add(tip);
       rig.add(pv); prongs.push(pv);
     }
     rig.traverse(function (m) { if (m.isMesh) m.castShadow = true; });
@@ -5253,7 +5281,7 @@ var DECO = (function () {
     }
     function dropPrize(q) { PRIZES.list = PRIZES.list.filter(function (x) { return x !== q; }); PRIZES.lastId = q.e.id; scene.remove(q.g); q.mats.forEach(function (m) { m.dispose(); }); q.tex.dispose(); q.tagG.dispose(); }
     function prizeTick(now) {   // fill the plate one at a time (making a light copy takes a moment), and let new ones pop up
-      if (!PRIZES.busy && now - PRIZES.t > 420 && !(body && body.show) && PRIZES.list.length < PRIZES.want()) {
+      if (!PRIZES.busy && now - PRIZES.t > (fast() ? 60 : 420) && !(body && body.show) && PRIZES.list.length < PRIZES.want()) {
         PRIZES.busy = true; setTimeout(function () { PRIZES.busy = false; PRIZES.t = performance.now(); if (C.on) try { addPrize(); } catch (e) { PRIZES.t = 1e15; if (window.console) console.warn('claw prize', e); } }, 0);
       }
       PRIZES.list.forEach(function (q) {
@@ -5365,7 +5393,7 @@ var DECO = (function () {
       for (k = 0; k < 10; k++) { var q = k / 10 * Math.PI * 2; P.push(new V3(CH.x + Math.cos(q) * (CH.R + 2), CH.rim + 2, CH.z + Math.sin(q) * (CH.R + 2))); P.push(new V3(CH.x + Math.cos(q) * (CH.R + 2), CH.ground, CH.z + Math.sin(q) * (CH.R + 2))); }
       P.push(new V3(0, hoverY + 12 * SCL, 0)); P.push(new V3(CH.x, hoverY + 12 * SCL, CH.z));
       var bb = new THREE.Box3().setFromPoints(P), tgt = bb.getCenter(new V3());
-      var se = stageEl(), uiH = ui.offsetHeight || 110, lo = Math.min(0.1, -1 + 2 * (uiH + 34) / Math.max(200, se ? se.clientHeight : 600)), hi = 0.84, lx = -0.86, rx = 0.86, wr = document.querySelector('.wrap.floatui');
+      var se = stageEl(), uiH = ui.offsetHeight || 110, lo = Math.min(0.1, -1 + 2 * (uiH + 34) / Math.max(200, se ? se.clientHeight : 600)), hi = 0.72, lx = -0.86, rx = 0.86, wr = document.querySelector('.wrap.floatui');
       if (wr && !wr.classList.contains('panelhid') && se) rx = Math.max(-0.2, Math.min(rx, 1 - 2 * 440 / Math.max(300, se.clientWidth)));   // the floating panel covers the right side
       var cam = camera.clone(), d = 40, i, mn, mx, pr = new V3();
       function look() { cam.position.copy(tgt).addScaledVector(dir, d); cam.lookAt(tgt); cam.updateMatrixWorld(); mn = [9, 9]; mx = [-9, -9]; P.forEach(function (p) { pr.copy(p).project(cam); mn[0] = Math.min(mn[0], pr.x); mn[1] = Math.min(mn[1], pr.y); mx[0] = Math.max(mx[0], pr.x); mx[1] = Math.max(mx[1], pr.y); }); }
@@ -5393,7 +5421,7 @@ var DECO = (function () {
         frameCam();
         btn.setAttribute('aria-pressed', 'true'); hideBubble(); SFX.play('pop');
       } else {
-        C.on = false; st = 'off'; if (C.maxD) controls.maxDistance = C.maxD; dropBody(); PRIZES.list.slice().forEach(dropPrize); shrinkPlate(); chute.visible = false; rig.visible = false; aim.visible = false; ui.hidden = true; winEl.hidden = true;
+        rushOff(); endEl.hidden = true; C.on = false; st = 'off'; if (C.maxD) controls.maxDistance = C.maxD; dropBody(); PRIZES.list.slice().forEach(dropPrize); shrinkPlate(); chute.visible = false; rig.visible = false; aim.visible = false; ui.hidden = true; winEl.hidden = true;
         stageEl().classList.remove('clawon'); document.body.classList.remove('clawon'); renderer.domElement.classList.remove('overchar', 'spinning'); renderer.domElement.style.cursor = ''; btn.setAttribute('aria-pressed', 'false');
         if (camSave) camAnim = { p0: camera.position.clone(), t0: controls.target.clone(), p1: camSave.p, t1: camSave.t, s: performance.now() };
         placeChar();
@@ -5404,6 +5432,7 @@ var DECO = (function () {
     function contactAngle(halfW) { var a = OPEN; while (a > 0.05 && reachAt(a) * SCL > halfW + 0.8) a -= 0.01; return a; }   // where the prongs touch the box sides
     function stageEl() { return document.getElementById('stage'); }
     function grab() {
+      if (RUSH.phase === 'count' || RUSH.phase === 'last' || !endEl.hidden) return;
       if (body && body.show) { endRound(); return; }
       if (st === 'idle' && !body) {
         var gnd = groundAt(pos.x, pos.z), pz = gnd.tgt && gnd.tgt !== 'mine' ? gnd.tgt : null, bx = pz ? pz.boxB : boxBox(), mb = pz ? pz.bb : charBox(); hitChar = gnd.char; plan = null;
@@ -5424,9 +5453,50 @@ var DECO = (function () {
       angGoal = OPEN; st = st === 'lift' ? 'lift' : 'idle'; grip = null;   // after a slip on the way up, the empty claw keeps rising
       msg(slipped ? 'Oh no, it slipped!' : 'Dropped…'); if (slipped) SFX.play('tap');
     }
+    // ---- 60-second challenge: a faster claw, a hole that stays put, no pause after a catch
+    var RUSH = { phase: '', left: 0, n: 0, cd: 0, last: -1 }, hud = document.getElementById('clawHud'), hudT = document.getElementById('clawHudT'), hudB = document.getElementById('clawHudBar'), hudN = document.getElementById('clawHudN'), cntEl = document.getElementById('clawCount'), endEl = document.getElementById('clawEnd'), rushB = document.getElementById('clawRush');
+    function fast() { return RUSH.phase === 'run' || RUSH.phase === 'last'; }
+    function rushPaint() { var t = Math.max(0, Math.ceil(RUSH.left)); hudT.textContent = t; hudB.style.transform = 'scaleX(' + Math.max(0, RUSH.left / 60).toFixed(4) + ')'; hud.classList.toggle('low', RUSH.phase === 'run' && t <= 10); hudN.textContent = RUSH.n; }
+    function count(t) { cntEl.textContent = t; cntEl.hidden = false; cntEl.classList.remove('pop'); void cntEl.offsetWidth; cntEl.classList.add('pop'); }
+    function rushStart() {
+      endEl.hidden = true; if (body && body.show) endRound(); else if (body) { dropBody(); placeChar(); }
+      grip = null; plan = null; angGoal = OPEN; homing = false; st = 'enter';
+      RUSH.phase = 'count'; RUSH.cd = 3.2; RUSH.last = 4; RUSH.left = 60; RUSH.n = 0; hud.hidden = false; rushPaint(); document.body.classList.add('clawrush');
+      rushB.classList.add('stop'); rushB.querySelector('u').textContent = 'Stop'; rushB.setAttribute('aria-label', 'Stop the challenge'); msg('Get ready…'); rushB.blur();
+    }
+    function rushOff() {
+      RUSH.phase = ''; hud.hidden = true; cntEl.hidden = true; document.body.classList.remove('clawrush');
+      rushB.classList.remove('stop'); rushB.querySelector('u').textContent = '60 s'; rushB.setAttribute('aria-label', '60-second challenge');
+    }
+    function rushEnd() {
+      var n = RUSH.n, old = +CLAWS.rb || 0, best = n > old, wk = weekKey(); rushOff(); if (body) { dropBody(); placeChar(); } grip = null; angGoal = OPEN; if (st !== 'idle') st = 'enter';
+      if (CLAWS.rw !== wk) { CLAWS.rw = wk; CLAWS.rwn = 0; } CLAWS.rwn = Math.max(+CLAWS.rwn || 0, n); if (best) CLAWS.rb = n; clawStore(); CLK.dirty = true; clkSave();
+      document.getElementById('clawEndTag').textContent = best ? 'NEW BEST!' : ''; document.getElementById('clawEndN').textContent = 'You caught ' + n + '!';
+      document.getElementById('clawEndT').textContent = best ? (old ? 'Your old best was ' + old + '.' : 'Your first score. Can you beat it?') : n === old && n ? 'Same as your best. One more to beat it!' : 'Your best is ' + old + '. ' + (n ? 'Try again!' : 'Aim for the middle of the box.');
+      endEl.hidden = false; endEl.classList.remove('pop'); document.getElementById('clawAgain').focus(); if (best) confetti(); SFX.play(best ? 'reward' : 'pop'); msg('Move the claw, then GRAB!');
+    }
+    function rushTick(dt) {   // counts game time, so a slow computer doesn't lose seconds
+      if (!RUSH.phase) return;
+      if (RUSH.phase === 'count') {
+        RUSH.cd -= dt; var k = Math.ceil(RUSH.cd); if (k !== RUSH.last && k > 0 && k <= 3) { RUSH.last = k; count(k); SFX.play('click'); }
+        if (RUSH.cd <= 0) { RUSH.phase = 'run'; RUSH.last = 99; count('GO!'); SFX.play('sparkle'); msg('Catch as many as you can!'); setTimeout(function () { if (RUSH.phase !== 'count') cntEl.hidden = true; }, 650); }
+        return;
+      }
+      if (RUSH.phase === 'run') {
+        RUSH.left -= dt; var s2 = Math.ceil(RUSH.left); if (s2 !== RUSH.last) { RUSH.last = s2; if (s2 <= 5 && s2 > 0) SFX.play('tap'); } rushPaint();
+        if (RUSH.left <= 0) { RUSH.left = 0; RUSH.phase = 'last'; RUSH.cd = 1.4; rushPaint(); msg('Time’s up!'); }
+      } else { RUSH.cd -= dt; if (RUSH.cd <= 0 || !body || !(body.free || body.won)) rushEnd(); }   // a box already falling still counts
+    }
+    function rushCatch() {   // straight on to the next one
+      dropBody(); placeChar(); mbC = null; PRIZES.t = 0; if (RUSH.phase === 'run') msg('Next one!');
+    }
+    rushB.addEventListener('click', function () { if (RUSH.phase) { rushOff(); if (body) { dropBody(); placeChar(); } grip = null; angGoal = OPEN; st = 'enter'; msg('Move the claw, then GRAB!'); } else rushStart(); });
+    document.getElementById('clawAgain').addEventListener('click', rushStart);
+    document.getElementById('clawDone').addEventListener('click', function () { endEl.hidden = true; });
+    document.getElementById('clawEndLb').addEventListener('click', function () { openLeaderboard('rush'); });
     function win() {
       body.won = true; var now = Date.now(), q = body.prize, P = pool(), e = q ? q.e : P.filter(function (x) { return x.id === libSel; })[0], pts = q && q.gold ? 5 : 1, isNew = !!(e && !CLAWS.got[e.id]);
-      if (now - (CLAWS.last || 0) > 2500) {   // one prize per round: quick repeats aren't counted
+      if (now - (CLAWS.last || 0) > (fast() ? 500 : 2500)) { if (fast()) RUSH.n += pts;   // one prize per round: quick repeats aren't counted
         CLAWS.last = now; CLAWS.total += pts; if (CLAWS.wk !== weekKey()) { CLAWS.wk = weekKey(); CLAWS.wn = 0; } CLAWS.wn += pts;
         if (e) CLAWS.got[e.id] = (+CLAWS.got[e.id] || 0) + 1;
         clawStore(); CLK.dirty = true; clkSave();
@@ -5437,6 +5507,7 @@ var DECO = (function () {
       winName.textContent = 'You got ' + (q ? nickOf(e) : (S.name && S.name.trim()) || (e ? nickOf(e) : S.title)) + '!';
       winTxt.textContent = P.length > 1 ? (isNew && all ? 'You caught them all!' : 'Caught ' + n + ' of ' + P.length) + ' \u00b7 ' + CLAWS.wn + (CLAWS.wn === 1 ? ' catch' : ' catches') + ' this week' : CLAWS.total + ' in total \u00b7 ' + CLAWS.wn + ' this week';
       winTiles.textContent = ''; if (P.length > 1 && P.length <= 24) P.forEach(function (x) { var t = el('i', 'cwt' + (CLAWS.got[x.id] ? '' : ' no') + (e && x.id === e.id ? ' now' : '')), im = el('img'); im.alt = ''; im.src = x.thumb || ''; t.appendChild(im); winTiles.appendChild(t); });
+      if (fast()) { rushPaint(); var hn = hudN.parentNode; hn.classList.remove('bump'); void hn.offsetWidth; hn.classList.add('bump'); SFX.play(pts > 1 ? 'reward' : 'sparkle'); if (pts > 1) confetti(); msg(pts > 1 ? 'Golden box! +5' : '+1!'); return; }
       confetti(); SFX.play('reward'); if (navigator.vibrate) try { navigator.vibrate([30, 40, 60]); } catch (er) {}
       msg('You got it! \u{1F389}');
     }
@@ -5472,6 +5543,7 @@ var DECO = (function () {
       if (!C.on || typing(e.target) || !modal.hidden || SHELF.open) return;
       var k = e.key.toLowerCase();
       if (/^(arrowleft|arrowright|arrowup|arrowdown|a|d|w|s)$/.test(k)) { keys[k] = true; e.preventDefault(); }
+      if ((k === ' ' || k === 'enter') && !endEl.hidden) return;   // the result card's buttons
       if (k === ' ' || k === 'enter') { e.preventDefault(); if (!e.repeat) grab(); }
       if (k === 'escape') setOn(false);
     });
@@ -5481,19 +5553,20 @@ var DECO = (function () {
       var dt = Math.min(0.05, (now - (lastT || now)) / 1000); lastT = now; if (dt <= 0) return;
       RIG.idle = now; RIG.hops = 3;   // no idle hops while playing
       if (camAnim) { var k = Math.min(1, (now - camAnim.s) / 800), e2 = k * k * (3 - 2 * k); camera.position.lerpVectors(camAnim.p0, camAnim.p1, e2); controls.target.lerpVectors(camAnim.t0, camAnim.t1, e2); if (k >= 1) camAnim = null; }
+      rushTick(dt);
       // move: joystick and keys, relative to the camera
       var fx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0) + joy.x, fz = (keys.arrowdown || keys.s ? 1 : 0) - (keys.arrowup || keys.w ? 1 : 0) + joy.y;
       var fwd = new V3(); camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize(); var right = new V3().crossVectors(fwd, new V3(0, 1, 0));
       var want = new V3().addScaledVector(right, fx).addScaledVector(fwd, -fz); if (want.length() > 1) want.normalize();
       if (homing) { if (want.length() > 0.1 || st !== 'idle' || Math.hypot(pos.x, pos.z) < 3) homing = false; else { want.set(-pos.x / 25, 0, -pos.z / 25); if (want.length() > 1) want.normalize(); } }   // back to the middle after a win
       var canMove = st === 'idle' || st === 'carry';
-      vel.lerp(want.multiplyScalar(canMove ? 62 : 0), Math.min(1, dt * 8));
+      vel.lerp(want.multiplyScalar(RUSH.phase === 'count' || RUSH.phase === 'last' || !canMove ? 0 : fast() ? 118 : 62), Math.min(1, dt * (fast() ? 12 : 8)));
       pos.addScaledVector(vel, dt); var b = bounds(); pos.x = Math.max(b.x0, Math.min(b.x1, pos.x)); pos.z = Math.max(b.z0, Math.min(b.z1, pos.z));
       // up and down
       if (st === 'enter') { cy += (hoverY - cy) * Math.min(1, dt * 4); if (Math.abs(cy - hoverY) < 0.6) st = 'idle'; }
-      else if (st === 'drop') { cy -= 48 * dt; if (cy <= stopY) { cy = stopY; st = 'grip'; t0 = now; angGoal = plan && plan.kind === 'around' ? contactAngle(plan.hw) : 0.08; } }
+      else if (st === 'drop') { cy -= (fast() ? 135 : 48) * dt; if (cy <= stopY) { cy = stopY; st = 'grip'; t0 = now; angGoal = plan && plan.kind === 'around' ? contactAngle(plan.hw) : 0.08; } }
       else if (st === 'grip') {
-        if (now - t0 > 520) {
+        if (now - t0 > (fast() ? 230 : 520)) {
           var d = plan ? plan.d : 99, reach = plan ? plan.hw : 16;
           if (plan && !body) {
             body = makeBody(plan.prize);
@@ -5508,18 +5581,18 @@ var DECO = (function () {
           st = 'lift';
         }
       } else if (st === 'lift') {
-        cy += 40 * dt;
+        cy += (fast() ? 125 : 40) * dt;
         if (body && body.attached && grip && grip.slipAt !== undefined && cy >= grip.slipAt) release(true);
         if (cy >= hoverY) { cy = hoverY; if (body && body.attached) { st = 'carry'; msg('Take it to the prize hole, then DROP!'); } else { st = 'idle'; angGoal = OPEN; } }
       } else if (st === 'carry') {
         if (grip && grip.slipRate && Math.random() < grip.slipRate * dt) release(true);   // real arcade luck
       }
-      ang += (angGoal - ang) * Math.min(1, dt * 9);
+      ang += (angGoal - ang) * Math.min(1, dt * (fast() ? 18 : 9));
       prongs.forEach(function (pv) { pv.rotation.z = ang; });
       // the claw sways a little when it moves
       var sway = Math.max(-0.2, Math.min(0.2, vel.length() / 300));
       rig.position.set(pos.x, cy, pos.z); rig.rotation.set(-vel.z / 300, 0, vel.x / 300);
-      cable.scale.y = 900 / SCL; cable.position.y = 10 + 450 / SCL;
+      cable.scale.y = 900 / SCL; cable.position.y = 14 + 450 / SCL;
       // the aim ring shows where it will land
       var g2 = groundAt(pos.x, pos.z); aim.position.set(pos.x, g2.y + 0.4, pos.z); aim.scale.setScalar(SCL); aim.material.color.set(!g2.char ? 0xFFD84A : g2.off < 0.2 ? 0x3BE36B : 0x7CEDE3);   // green: right over the middle, the best grab
       var au = aim.userData; if (!au.p || Math.abs(au.p.x - pos.x) + Math.abs(au.p.z - pos.z) > 0.05) { au.p = { x: pos.x, z: pos.z }; au.t = now; }
@@ -5530,7 +5603,7 @@ var DECO = (function () {
           var holdAt = new V3(pos.x, cy - TIP + 5 + (body.hup || 0), pos.z);
           for (var n0 = 0; n0 < 8; n0++) physics(dt / 8, holdAt);
         } else if (body.resetting) {
-          var rk = Math.min(1, (now - body.resetting.s) / 850), re = rk * rk * (3 - 2 * rk);
+          var rk = Math.min(1, (now - body.resetting.s) / (fast() ? 380 : 850)), re = rk * rk * (3 - 2 * rk);
           body.x.lerpVectors(body.resetting.x0, body.home, re); body.x.y += Math.sin(rk * Math.PI) * 30; body.q.copy(body.resetting.q0).slerp(body.q0 || new THREE.Quaternion(), re);
           if (rk >= 1) { dropBody(); placeChar(); msg('Try again! Aim for the middle.'); SFX.play('pop'); }
         } else if (body.show) {
@@ -5541,8 +5614,8 @@ var DECO = (function () {
           var still = body.v.length() < 12 && body.w.length() < 0.6;
           body.rest = still ? body.rest + dt : 0;
           if (body.won && body.x.y < CH.rim - 60) { body.x.y = CH.rim - 60; body.v.set(0, 0, 0); }
-          if (body.won) { if (!body.wt) body.wt = now; if (now - body.wt > 520) startShow(); }
-          else if (body.rest > 1.0 || now - body.t0 > 7000 || body.x.y < CH.ground - 300) { setTimeout(startReset, 300); body.free = false; }
+          if (body.won) { if (!body.wt) body.wt = now; if (fast()) { if (now - body.wt > 160) rushCatch(); } else if (now - body.wt > 520) startShow(); }
+          else if (body.rest > (fast() ? 0.25 : 1.0) || now - body.t0 > (fast() ? 1800 : 7000) || body.x.y < CH.ground - 300) { if (fast()) startReset(); else setTimeout(startReset, 300); if (body) body.free = false; }
         }
         if (body) { body.g.position.copy(body.x); body.g.quaternion.copy(body.q); }
       }
@@ -5551,10 +5624,10 @@ var DECO = (function () {
       // the eyes watch the claw
       var sp = new V3(pos.x, cy, pos.z).project(camera), rr2 = renderer.domElement.getBoundingClientRect();
       RIG.look = { x: rr2.left + (sp.x + 1) / 2 * rr2.width, y: rr2.top + (1 - sp.y) / 2 * rr2.height }; RIG.lookT = now;
-      var showing = !!(body && body.show); document.getElementById('clawGo').disabled = !showing && (!(st === 'idle' || st === 'carry') || !!(body && !body.attached));
+      var showing = !!(body && body.show); document.getElementById('clawGo').disabled = RUSH.phase === 'count' || RUSH.phase === 'last' || !endEl.hidden || !showing && (!(st === 'idle' || st === 'carry') || !!(body && !body.attached));
       document.getElementById('clawGo').textContent = showing ? 'NEXT' : st === 'carry' ? 'DROP' : 'GRAB';
     };
-    C.setOn = setOn; C.prizes = PRIZES;
+    C.setOn = setOn; C.prizes = PRIZES; C.rush = RUSH; RUSH.start = rushStart;
     C.debug = { state: function () { return { st: st, x: pos.x, z: pos.z, cy: cy, hover: hoverY, body: !!body, attached: !!(body && body.attached), free: !!(body && body.free), won: !!(body && body.won), grip: grip, ch: [CH.x, CH.z, CH.rim], score: CLAWS.total }; }, moveTo: function (x, z) { pos.x = x; pos.z = z; }, grab: grab, luck: function (v) { C.forceGrip = v; } };
     return C;
   })();
@@ -10100,7 +10173,7 @@ var DECO = (function () {
       var keep = {}; Object.keys(CHAT.mine.reacts || {}).forEach(function (k) { if (CHAT.byId[k]) keep[k] = CHAT.mine.reacts[k]; });
       CHAT.mine.reacts = keep; CHAT.lastBeat = Date.now();
       CLK.dirty = false;
-      return DBX.collection('chat').doc(UID).set({ msgs: CHAT.mine.msgs, reacts: keep, seen: CHAT.lastBeat, clicks: { d: CLK.day.d === dayKey() ? CLK.day.d : '', n: todayMine(), total: CLK.mine }, claw: { total: CLAWS.total, wk: CLAWS.wk === weekKey() ? CLAWS.wk : '', wn: CLAWS.wk === weekKey() ? CLAWS.wn : 0, got: CLAWS.got || {} } });
+      return DBX.collection('chat').doc(UID).set({ msgs: CHAT.mine.msgs, reacts: keep, seen: CHAT.lastBeat, clicks: { d: CLK.day.d === dayKey() ? CLK.day.d : '', n: todayMine(), total: CLK.mine }, claw: { total: CLAWS.total, wk: CLAWS.wk === weekKey() ? CLAWS.wk : '', wn: CLAWS.wk === weekKey() ? CLAWS.wn : 0, got: CLAWS.got || {}, rb: +CLAWS.rb || 0, rw: CLAWS.rw || '', rwn: +CLAWS.rwn || 0 } });
     });
     return CHAT.writing;
   }
@@ -11813,6 +11886,7 @@ var DECO = (function () {
       var c = doc.data && doc.data() && doc.data().clicks; if (!c) return;
       if (doc.id === UID) {   // this account, maybe from another device
         var cw = doc.data().claw; if (cw && cw.got && typeof cw.got === 'object') { var gm = CLAWS.got || (CLAWS.got = {}); Object.keys(cw.got).slice(0, 300).forEach(function (k) { gm[k] = Math.max(+gm[k] || 0, +cw.got[k] || 0); }); clawStore(); }
+        if (cw && +cw.rb) { CLAWS.rb = Math.max(+CLAWS.rb || 0, +cw.rb); if (cw.rw === weekKey()) { CLAWS.rwn = Math.max(CLAWS.rw === cw.rw ? +CLAWS.rwn || 0 : 0, +cw.rwn || 0); CLAWS.rw = cw.rw; } clawStore(); }
         if (cw && +cw.total > CLAWS.total) { CLAWS.total = +cw.total; if (cw.wk === weekKey()) { CLAWS.wk = cw.wk; CLAWS.wn = Math.max(CLAWS.wn, +cw.wn || 0); } clawStore(); }
         if (+c.total > CLK.mine) { CLK.mine = +c.total; clkStore(); }
         if (c.d === d && c.n > todayMine()) { CLK.day = { d: d, n: c.n }; clkStore(); }
