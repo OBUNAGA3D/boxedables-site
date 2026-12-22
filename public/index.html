@@ -8329,7 +8329,7 @@ var DECO = (function () {
   }
   function adminAdmins(body) {
     body.appendChild(el('p', 'note', 'Loading…'));
-    Promise.all([admsLoad(), memLoad().catch(function () { return []; })]).then(function (r) {
+    Promise.all([admsLoad(), memLoad(true).catch(function () { return []; })]).then(function (r) {
       if (!body.isConnected) return;
       body.textContent = '';
       var list = r[0], rows = r[1] || [], by = {}, boss = ADMS.role === 'owner'; rows.forEach(function (x) { by[x.uid] = x; });
@@ -8368,12 +8368,12 @@ var DECO = (function () {
       q.addEventListener('input', function () {
         out.textContent = ''; var t = q.value.trim().toLowerCase(); if (t.length < 2) return;
         var hit = rows.filter(function (x) { return !ADMS.map[x.uid] && ((x.email || '').toLowerCase().indexOf(t) >= 0 || (x.name || '').toLowerCase().indexOf(t) >= 0); }).slice(0, 6);
-        if (!hit.length) { out.appendChild(el('p', 'note', 'No member found. Ask them to open the site and sign in once, then reload this page.')); return; }
+        if (!hit.length) { out.appendChild(el('p', 'note', 'No member found with that email or name. Getting past the Cloudflare page is only the first door: they also need to sign in on the Boxedables page itself. After that, open this page again.')); return; }
         hit.forEach(function (m) {
           var d = who(m), g = el('button', 'galdel give', 'Make admin'); g.type = 'button';
           g.addEventListener('click', function () {
             if (g.dataset.sure !== '1') { g.dataset.sure = '1'; g.textContent = 'Sure? Give full access'; return; }
-            g.disabled = true; window.BX_ADMINS.add(m.uid, m.name, m.email).then(function () { toast((m.name || 'They') + ' is an admin now. They need to reload the page.'); again(); }, function () { g.disabled = false; toast('Couldn’t add them. Check the new database rules are published.'); });
+            g.disabled = true; window.BX_ADMINS.add(m.uid, m.name, m.email).then(function () { toast((m.name || 'They') + ' is an admin now. They need to reload the page.'); again(); }, function (e) { g.disabled = false; g.dataset.sure = ''; g.textContent = 'Make admin'; var c = (e && e.code) || 'unknown', n = out.querySelector('.admwhy') || el('p', 'note admwhy'); n.textContent = (c === 'permission-denied' ? 'Firebase refused this. The new database rules aren’t published yet, or your own admin entry doesn’t have owner = true (boolean).' : 'Couldn’t add them right now.') + ' (Code: ' + c + ')'; out.appendChild(n); });
           });
           d.appendChild(g); out.appendChild(d);
         });
