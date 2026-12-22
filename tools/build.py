@@ -8,7 +8,7 @@ Reads src/customizer.html (a copy of the live claude.ai page) and writes public/
 - points share links at the real site and the music at public/music/
 To bring over changes made on claude.ai: save the new page as src/customizer.html and run this again.
 """
-import pathlib, re, sys
+import base64, hashlib, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FB = "https://www.gstatic.com/firebasejs/10.14.1/"
@@ -37,6 +37,14 @@ src = must_sub(r"(<head>\s*)", r"\1" + HEAD.replace("\\", "\\\\"), src, "<head>"
 src = must_sub(r"var SHARE_BASE = '[^']*';", "var SHARE_BASE = location.origin + location.pathname;", src, "SHARE_BASE")
 src = must_sub(r"'/_blob/481f3e1b5901e221471ffb2bd68defa0'", "'/music/arcade-game.m4a'", src, "music link")
 src = src.replace("Open the page in Claude to download.", "Sign in to download.")
+
+# loading screen pictures: separate files here, so browsers keep them and only fetch the one that fits the screen
+def splash_file(m):
+    data = base64.b64decode(m.group(1)); name = hashlib.sha256(data).hexdigest()[:12] + ".webp"
+    folder = ROOT / "public" / "splash"; folder.mkdir(exist_ok=True); (folder / name).write_bytes(data)
+    return "/splash/" + name
+i = src.index('<div id="splash"'); j = src.index("\n", i)
+src = src[:i] + re.sub(r"data:image/webp;base64,([A-Za-z0-9+/=]+)", splash_file, src[i:j]) + src[j:]
 
 (ROOT / "public" / "index.html").write_text(src, encoding="utf-8")
 print(f"build: wrote public/index.html ({len(src) / 1e6:.2f} MB)")

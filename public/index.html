@@ -470,16 +470,22 @@ button:active:not(:disabled) { transition: transform .06s; }
 .topbtn.acct i svg { display: block; }
 .tabs .i3dimg { width: 30px; height: 30px; margin: -8px 2px -8px -4px; }
 .dlmini .i3dimg { width: 26px; height: 26px; margin: -6px 0; }
-#splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: radial-gradient(90% 70% at 50% 40%, #12B3A7, #016C66 55%, #01403C); transition: opacity .45s; }
+#splash { position: fixed; inset: 0; z-index: 100; overflow: hidden; background: linear-gradient(180deg, #2270C8, #4FB4F5 45%, #F3E6BE 72%, #1F6A55 84%); transition: opacity .4s .25s; }
 #splash.out { opacity: 0; pointer-events: none; }
-.spl { display: grid; justify-items: center; gap: 12px; }
-.splbox { animation: splBounce 1s cubic-bezier(.3,1.4,.5,1) infinite; filter: drop-shadow(0 6px 0 rgba(0,0,0,.25)); }
-@keyframes splBounce { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-16px) rotate(4deg); } }
-.spl b { font: 400 40px "Lilita One", "Fredoka", sans-serif; color: #FFFFFF; letter-spacing: 1px; -webkit-text-stroke: 6px #0B3B38; paint-order: stroke fill; text-shadow: 0 5px 0 #0B3B38; }
-.splbar { width: 220px; height: 18px; border: 3px solid #0B3B38; border-radius: 999px; background: #0B3B38; overflow: hidden; }
-.splbar i { display: block; height: 100%; width: 40%; border-radius: 999px; background: linear-gradient(180deg, #FFF09A, #FFD84A 47%, #F7B500 53%, #E99E00); animation: splLoad 1.4s ease-in-out infinite; }
-@keyframes splLoad { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
-.spl small { color: #E6FFFB; font: 700 14px "Figtree", sans-serif; }
+.splpic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
+.spl3d { display: none; }
+.splfoot { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px max(24px, 3vw) calc(24px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, rgba(4,40,37,0), rgba(4,40,37,.78)); text-align: center; }
+.splfoot small { display: block; margin-bottom: 9px; color: #FFFFFF; font: 400 19px "Lilita One", "Fredoka", sans-serif; letter-spacing: .4px; -webkit-text-stroke: 4px #0B3B38; paint-order: stroke fill; }
+.splbar { position: relative; height: 26px; box-sizing: border-box; border: 4px solid #0B3B38; border-radius: 999px; background: #1C5F59; overflow: hidden; box-shadow: 0 4px 0 #0B3B38; }
+.splbar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(180deg, #FFF6BE 0 26%, #FFD84A 34%, #F7B500 60%, #EE8F00); transform: translateX(-100%); animation: splLoad 14s cubic-bezier(.08,.72,.25,1) forwards; }
+#splash.out .splbar i { animation: none; transform: none; }
+@keyframes splLoad { 0% { transform: translateX(-100%); } 100% { transform: translateX(-6%); } }
+@media (max-aspect-ratio: 1/1) {
+  .splpic { object-position: 50% 100%; }
+  .spl3d { display: block; position: absolute; left: 50%; top: calc(4.5vh + env(safe-area-inset-top, 0px)); transform: translateX(-50%); width: min(88vw, 640px); height: auto; }
+  .splfoot { padding-left: 18px; padding-right: 18px; } .splbar { height: 24px; }
+}
+@media (max-height: 480px) { .splfoot { padding: 30px 20px calc(12px + env(safe-area-inset-bottom, 0px)); } .splfoot small { font-size: 15px; margin-bottom: 5px; } .splbar { height: 18px; border-width: 3px; } }
 .confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 70; }
 .tipdots { display: flex; gap: 6px; justify-content: center; margin-bottom: 10px; }
 .tipdots i { width: 10px; height: 10px; border-radius: 50%; background: var(--parch-d); border: 2px solid var(--ink-dark); }
@@ -491,11 +497,10 @@ button:active:not(:disabled) { transition: transform .06s; }
 .tiprow { display: flex; gap: 10px; justify-content: flex-end; align-items: center; margin-top: 12px; }
 .tiprow .go { width: auto; padding: 8px 22px; font-size: 20px !important; margin: 0; }
 @media (prefers-reduced-motion: reduce) {
-.splbox, .splbar i, .libtile[aria-selected="true"] { animation: none; }
+.libtile[aria-selected="true"] { animation: none; }
 }
 .brandlogo { display: block; height: 40px; width: auto; filter: url(#bxOutline); }
 .logo { display: flex; }
-.spllogo { height: 52px; filter: url(#bxOutlineL); }
 header.brand { position: sticky !important; top: calc(10px + env(safe-area-inset-top, 0px)); z-index: 44; }
 @media (min-width: 901px) {
 .stage { top: calc(env(safe-area-inset-top, 0px) + 104px) !important; }
@@ -2125,7 +2130,7 @@ button.mtag { cursor: pointer; }
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><filter id="bxOutline" x="-6%" y="-20%" width="112%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.467" result="b"/><feComponentTransfer in="b" result="d"><feFuncA type="linear" slope="24" intercept="-1.108"/></feComponentTransfer><feFlood flood-color="#0B3B38"/><feComposite in2="d" operator="in" result="o"/><feOffset in="o" dy="4" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="bxOutlineL" x="-6%" y="-20%" width="112%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.133" result="b"/><feComponentTransfer in="b" result="d"><feFuncA type="linear" slope="24" intercept="-1.108"/></feComponentTransfer><feFlood flood-color="#0B3B38"/><feComposite in2="d" operator="in" result="o"/><feOffset in="o" dy="6" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>
-<div id="splash" role="status" aria-live="polite"><div class="spl"><div class="splbox" aria-hidden="true"><svg viewBox="0 0 120 106" width="112" height="99"><defs><clipPath id="splHole"><polygon points="21.4,40.0 64.0,61.3 98.6,44.0 56.0,22.7"/></clipPath></defs><polygon points="64.0,68.0 112.0,44.0 112.0,76.0 64.0,100.0" fill="#F5B000" stroke="#0B3B38" stroke-width="4" stroke-linejoin="round"/><polygon points="8.0,40.0 64.0,68.0 64.0,100.0 8.0,72.0" fill="#FFD000" stroke="#0B3B38" stroke-width="4" stroke-linejoin="round"/><polygon points="8.0,40.0 64.0,68.0 112.0,44.0 56.0,16.0" fill="#FFE45C" stroke="#0B3B38" stroke-width="4" stroke-linejoin="round"/><g clip-path="url(#splHole)"><polygon points="21.4,40.0 64.0,61.3 98.6,44.0 56.0,22.7" fill="#B98200"/><polygon points="21.4,40.0 56.0,22.7 56.0,44.7 21.4,62.0" fill="#E0A800"/><polygon points="56.0,22.7 98.6,44.0 98.6,66.0 56.0,44.7" fill="#CC9200"/></g><polygon points="21.4,40.0 64.0,61.3 98.6,44.0 56.0,22.7" fill="none" stroke="#0B3B38" stroke-width="3.5" stroke-linejoin="round"/><polygon points="36.0,47.3 49.4,54.0 42.7,57.4 29.3,50.6" fill="#5B6B6E" stroke="#0B3B38" stroke-width="3" stroke-linejoin="round"/><polygon points="29.3,50.6 42.7,57.4 42.7,74.4 29.3,67.6" fill="#3D4A4C" stroke="#0B3B38" stroke-width="3.5" stroke-linejoin="round"/><path d="M32.8 55.6 32.8 64.6" stroke="#8A9A9D" stroke-width="2.2" stroke-linecap="round"/></svg></div><img class="brandlogo spllogo" src="" alt="Boxedables"><div class="splbar"><i></i></div><small>Getting your box ready…</small></div></div>
+<div id="splash" role="status" aria-live="polite"><picture><source media="(max-aspect-ratio: 3/5)" srcset="/splash/b7aec57b0bc5.webp"><source media="(max-aspect-ratio: 1/1)" srcset="/splash/b1555982e005.webp"><img class="splpic" alt="Boxedables: ten characters flying in their boxes, with a claw reaching for them" src="/splash/f4bd9873435f.webp"></picture><img class="spl3d" alt="" src="/splash/9eec576cecc0.webp"><div class="splfoot"><small>Getting your box ready…</small><div class="splbar"><i></i></div></div></div>
 <div class="sitebanner info" id="siteBanner" role="status" hidden><span></span><button type="button" aria-label="Dismiss announcement">✕</button></div>
 <div class="maint" id="maintMode" hidden><div><b>Back soon!</b><p>We’re polishing up Boxedables. Please check back in a little while.</p></div></div>
 <div class="wrap">
@@ -2197,7 +2202,7 @@ button.mtag { cursor: pointer; }
       <button type="button" class="topbtn acct" id="btnAccount"><i id="acctInitial" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="8" r="4.2" fill="#0B3B38"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="#0B3B38"/></svg></i><span id="acctName">Account</span></button>
     </nav>
   </header>
-<script>(function(){ var a=document.querySelector(".spllogo"), b=document.querySelector("header.brand .brandlogo"); if (a && b) a.src = b.src; })();</script>
+
 
   <div class="stage" id="stage">
     <div class="borrowbar" id="borrowBar" role="status" hidden><span class="bxe" data-bxi="person" aria-hidden="true"></span><span class="bbtext" id="borrowText"></span><span class="bbbtns"><button type="button" class="bbback" id="borrowBack">Back to my design</button><button type="button" class="bbkeep" id="borrowKeep">Keep this copy</button></span></div>
@@ -9582,7 +9587,7 @@ var DECO = (function () {
   var REDUCE_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function hideSplash() {
     var sp = document.getElementById('splash'); if (!sp || sp.dataset.gone) return; sp.dataset.gone = '1';
-    sp.classList.add('out'); setTimeout(function () { sp.remove(); maybeTips(); }, REDUCE_MOTION ? 0 : 450);
+    sp.classList.add('out'); setTimeout(function () { sp.remove(); maybeTips(); }, REDUCE_MOTION ? 0 : 680);   // the bar fills up, then the picture fades
   }
   setTimeout(hideSplash, 20000);   // never leave the splash up
   // sounds: made on the fly, on unless the member turns them off
