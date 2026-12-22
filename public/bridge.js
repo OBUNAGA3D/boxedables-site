@@ -231,7 +231,7 @@
       '.bxg[hidden]{display:none}' +
       '.bxg .card{width:min(92vw,380px);background:#fff;border:3px solid #10302D;border-radius:24px;padding:26px 24px;box-shadow:0 10px 0 #10302D;text-align:center}' +
       '.bxg h2{font:400 34px/1 "Lilita One",Fredoka,sans-serif;color:#01948C;margin:0 0 10px;letter-spacing:.5px}' +
-      '.bxg .bxglogo{display:block;width:min(82%,270px);height:auto;margin:8px auto 0;filter:url(#bxOutline)}.bxg [hidden]{display:none}' +
+      '.bxg .bxglogo{display:block;width:min(82%,270px);height:auto;margin:8px auto 0}.bxg [hidden]{display:none}' +
       '.bxg p{margin:0 0 16px;color:#5E6F6C}' +
       '.bxg button{width:100%;font:600 17px Fredoka,Figtree,sans-serif;border-radius:14px;padding:11px 12px;cursor:pointer;border:3px solid #10302D;margin-top:10px;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 4px 0 #10302D;transition:transform .08s,box-shadow .08s,filter .12s}' +
       '.bxg button:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 5px 0 #10302D}' +
