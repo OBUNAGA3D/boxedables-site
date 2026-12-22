@@ -1,0 +1,68 @@
+<!DOCTYPE html><meta charset="utf-8"><style>@font-face{font-family:Lil;src:url(a/lil.woff2)}@font-face{font-family:Fig;src:url(fig6.woff2)}@font-face{font-family:FigB;src:url(a/fig.woff2)}body{margin:0;background:#000}</style><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+const C=document.getElementById('c'),W=1920,H=1080,X0=C.getContext('2d',{alpha:false});let X=X0;X0.imageSmoothingQuality='high';
+const INK='#06211F',SUN='#FFCF33',PAR=6615/7544; // the recordings are stored too wide: PAR brings them back to their true shape
+const A={},FR=new Map();let miss=[],now=0;
+const load=(k,u)=>new Promise((r,j)=>{const i=new Image();i.onload=()=>{A[k]=i;r()};i.onerror=()=>j(new Error(u));i.src=u});
+const ALL=['Rocco','Mochi','Nugget','Taro','Pebble','Bluebell','Churro','Peanut','Mallow','Finn'],SO=['soon0','soon1','soon2','soon3','soon4'];
+window.ready=Promise.all([...ALL.flatMap(n=>[load(n,'g/R/'+n+'.webp'),load('s_'+n,'g/R/s'+n+'.png')]),...SO.flatMap(n=>[load(n,'w/'+n+'.png'),load('s_'+n,'w/s_'+n+'.png')]),load('logo','a/logoY.png'),...['90px Lil','40px Fig','40px FigB'].map(f=>document.fonts.load(f))]).then(()=>{[...ALL,...SO].forEach(n=>A['b_'+n]=soft(A['s_'+n]))});
+function get(k){const i=FR.get(k);if(!i){if(!miss.includes(k))miss.push(k);return null}i._u=now;return i}
+const pad=(n,l)=>String(n).padStart(l,'0'),V=(c,t)=>get('f/'+c+'/'+pad(Math.floor(t*30+1e-6)+1,5)+'.jpg');
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),L=(a,b,t)=>a+(b-a)*t,P=(t,a,d)=>cl((t-a)/d),eo=(x,p=4)=>1-Math.pow(1-cl(x),p),ei=x=>x*x*x,io=x=>{x=cl(x);return x*x*x*(x*(6*x-15)+10)},sv=f=>{X.save();f();X.restore()},R=s=>{const x=Math.sin(s*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+function soft(im,r=8){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.filter=`blur(${r}px)`;x.drawImage(im,0,0);x.filter='none';x.globalCompositeOperation='source-in';x.fillStyle='#02120f';x.fillRect(0,0,c.width,c.height);return c}
+function bg(a,b,cx=.5,cy=.5,r=1180){const g=X.createRadialGradient(W*cx,H*cy,0,W*cx,H*cy,r);g.addColorStop(0,a);g.addColorStop(1,b);X.fillStyle=g;X.fillRect(-100,-100,W+200,H+200)}
+
+const CF=['#FFD23A','#FF5D9E','#4FB8FF','#6BE05A','#A47BFF','#FF7A3C','#fff'];
+function confetti(x,y,q,n=70,pw=1500,sd=1,sp=6.283,dir=-1.57,g=1500){if(q<0||q>3)return;for(let i=0;i<n;i++){const a=dir+(R(i+sd)-.5)*sp,v=pw*(.3+.8*R(i*2.3+sd)),d=(1-Math.exp(-2.8*q))/1.7,z=.6+1.1*R(i*9+sd),px=x+Math.cos(a)*v*d+Math.sin(q*3+i)*16,py=y+Math.sin(a)*v*d+g*.24*q*q,s=(12+13*R(i*5+sd))*z*cl((3-q)*2);X.save();X.translate(px,py);X.rotate(q*7*(R(i*7+sd)-.5)+i);X.scale(1,Math.cos(q*10+i*2));X.fillStyle=CF[i%7];X.fillRect(-s*.5,-s*.32,s,s*.64);X.fillStyle='rgba(255,255,255,.25)';X.fillRect(-s*.5,-s*.32,s,s*.2);X.restore()}}
+// game lettering: solid sides, a bright face and a soft shine
+function g3(s,x,y,sz,o={}){const d=o.d??Math.round(sz*.1),al=o.al||'left';X.save();X.font=`${sz}px Lil`;X.textAlign=al;X.textBaseline='alphabetic';X.globalAlpha=o.a??1;if(o.rot||o.k){X.translate(x,y);if(o.rot)X.rotate(o.rot);if(o.k)X.scale(o.k,o.k);x=y=0}X.shadowColor='rgba(0,0,0,.42)';X.shadowBlur=sz*.16;X.shadowOffsetY=sz*.08;X.fillStyle=o.side||'#0B4A46';X.fillText(s,x,y+d);X.shadowColor='transparent';for(let i=d;i>0;i-=2)X.fillText(s,x+i*.18,y+i);const c=o.c||['#FFFFFF','#FFFFFF','#DDEFF0'],g=X.createLinearGradient(0,y-sz*.72,0,y);c.forEach((k,i)=>g.addColorStop(i/(c.length-1),k));X.fillStyle=g;X.fillText(s,x,y);X.restore()}
+const GOLD=['#FFF7B8','#FFD838','#FF9F0A'],ORSIDE='#B24A00';
+// a word flies in from the left and settles
+const fly=(s,x,y,sz,t,o={})=>{const p=eo(t/.26,3);if(t<=0)return;g3(s,x-(1-p)*1000*(o.dir||1),y,sz,{...o,rot:(1-p)*-.12})};
+function badge(s,x,y,t,o={}){const p=eo(t/.28,3);if(t<=0)return;const sz=o.sz||44;X.save();X.font=`${sz}px Lil`;const w=X.measureText(s).width+sz*1.7,h=sz*1.75;X.translate(o.al==='center'?x:x+w/2,y-(1-p)*220);X.shadowColor='rgba(0,0,0,.35)';X.shadowBlur=26;X.shadowOffsetY=10;X.fillStyle='#8E4A00';X.beginPath();X.roundRect(-w/2,-h/2+7,w,h,h/2);X.fill();X.shadowColor='transparent';const g=X.createLinearGradient(0,-h/2,0,h/2);['#FFF1A0','#FFD235','#FFA516'].forEach((c,i)=>g.addColorStop(i/2,c));X.fillStyle=g;X.beginPath();X.roundRect(-w/2,-h/2,w,h,h/2);X.fill();X.fillStyle='rgba(255,255,255,.45)';X.beginPath();X.roundRect(-w/2+h*.3,-h/2+6,w-h*.6,h*.2,20);X.fill();X.fillStyle='#4A2400';X.textAlign='center';X.textBaseline='middle';X.fillText(s,0,sz*.05);X.restore()}
+const zoom=(z,cx,cy,f)=>sv(()=>{X.translate(cx,cy);X.scale(z,z);X.translate(-cx,-cy);f()});
+function still(n,x,y,h,al=1,sh=.5){const m=A[n],b=A['b_'+n],w=h*m.width/m.height;if(b){const bw=h*b.width/b.height;X.globalAlpha=al*sh;X.drawImage(b,x-bw/2,y-h/2,bw,h)}X.globalAlpha=al;X.drawImage(m,x-w/2,y-h/2,w,h);X.globalAlpha=1}
+function logo(x,y,w,q){const p=eo(q/.26,3);if(q<=0)return;const k=L(1.9,1,p);X.save();X.globalAlpha=cl(p*2.5);const ww=w*k,h=ww*530/2761;X.shadowColor='rgba(0,20,40,.45)';X.shadowBlur=50;X.shadowOffsetY=24;X.drawImage(A.logo,x-ww/2,y-h/2,ww,h);X.restore();
+ const s=P(q,.35,.5);if(s>0&&s<1){const O3=logo.c||(logo.c=document.createElement('canvas'));O3.width=1400;O3.height=269;const c=O3.getContext('2d');c.drawImage(A.logo,0,0,1400,269);c.globalCompositeOperation='source-in';const gx=L(-300,1700,s),g=c.createLinearGradient(gx-150,0,gx+150,70);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,1400,269);X.drawImage(O3,x-ww/2,y-h/2,ww,h)}}
+
+// one place for the whole film: the site's blue sky and its green board
+function sky(){sv(()=>{X.translate(960,86);X.scale(1.32,1);const g=X.createRadialGradient(0,0,0,0,0,1080);['#A8E5FF','#4FC6FF','#1092EF','#0560B5'].forEach((c,i)=>g.addColorStop([0,.38,.72,1][i],c));X.fillStyle=g;X.fillRect(-900,-260,1800,1500)})}
+const pic=(k,dy=0)=>{const m=get('g/'+k+'.webp');if(m)X.drawImage(m,0,dy,W,H)};
+const F4=f=>pad(Math.floor(f+1e-6),4);
+function hero(set,n,dy=0,al=1){const s=get(`g/${set}/s${n}.png`),m=get(`g/${set}/${n}.webp`);if(!m||!s)return;if(!s._b)s._b=soft(s,5);X.globalAlpha=.5*al;X.drawImage(s._b,0,0,W,H);X.globalAlpha=1;X.drawImage(m,0,dy,W,H)}
+const calm=(q,f,k=.008,cy=640)=>zoom(1+k*q,960,cy,f);            // the only camera move on locked shots: a very slow push in
+const land=(u,h=700,d=.22)=>{if(u<0)return-2000;if(u<d){const p=u/d;return-h*(1-p*p)}const v=u-d;return-h*.03*Math.exp(-9*v)*Math.abs(Math.sin(v*14))};
+const pop=u=>u<=0?0:1+.28*Math.pow(1-cl(u/.16),3);
+function title(s,q,o={}){const p=eo(q/.3,3);if(q<=0)return;g3(s,o.x??960,(o.y??205)+(1-p)*-60,o.sz||150,{al:o.al||'center',a:cl(q/.16),c:o.c,side:o.side||'#0A3F8F'})}
+const NV='#0A3F8F';
+// 1 the family drops onto the board, the name lands
+function s1(q){calm(q,()=>{sky();pic('M/OPEN');confetti(960,640,q-.42,80,2100,3,3.4);[['Nugget',.12],['Finn',.2],['Rocco',.05],['Mochi',.1],['Taro',0]].forEach(([n,d])=>{const y=land(q+.12-d,900);if(y>-1500)hero('OPEN',n,y,cl(1+y/900))})});logo(960,215,1300,q-.36)}
+// 2 one shot, three presses
+function s2(q){calm(q,()=>{sky();pic('M/CLK');[['Bluebell',440],['Mallow',1480],['Pebble',960]].forEach(([n,x])=>{const a={Bluebell:.35,Pebble:.85,Mallow:1.35}[n],f=q<a?8:Math.min(8,Math.floor((q-a)*30));hero('CLK',n+f);const u=q-a-.05;if(u>0)g3('CLICK',x,330,150,{al:'center',k:pop(u),side:ORSIDE,c:GOLD,a:cl(u/.05)})})})}
+function s3(q){sky();const f=Math.min(45,q*30);pic('M/SW/'+F4(f));hero('SW',F4(f));title('REAL SWITCH INSIDE',q-.05,{y:170,sz:140})}
+// 3 the camera is locked, the characters change
+function s4(q){const i=Math.min(9,Math.floor(q/.5+1e-6)),u=q-i*.5,n=ALL[i];sky();pic('M/P');sv(()=>{const k=1-.12*Math.pow(1-cl(u/.14),2);X.translate(960,330);X.scale(k,k);X.translate(-960,-330);X.globalAlpha=cl(.35+u/.1);pic('N/'+n)});X.globalAlpha=1;hero('P',n,land(u+.1,130,.18));
+ const y=L(1260,1000,eo(P(q,.0,.35),3)),R0=[...ALL,0,0,0,0];sv(()=>{const g=X.createLinearGradient(0,y-80,0,y+110);g.addColorStop(0,'rgba(4,40,92,.82)');g.addColorStop(1,'rgba(2,22,58,.94)');X.fillStyle=g;X.beginPath();X.roundRect(44,y-78,1832,240,40);X.fill();X.strokeStyle='rgba(255,255,255,.28)';X.lineWidth=4;X.stroke();R0.forEach((m,j)=>{const on=j===i,s=on?124:108,x=960+(j-6.5)*127;const g2=X.createLinearGradient(0,y-s/2,0,y+s/2);(on?['#FFF1A0','#FFB51F']:m?['#8FDCFF','#2C8BE8']:['#2C5E9E','#1B3F74']).forEach((c,k)=>g2.addColorStop(k,c));X.fillStyle=g2;X.beginPath();X.roundRect(x-s/2,y-s/2,s,s,22);X.fill();X.strokeStyle=on?'#fff':'rgba(255,255,255,.35)';X.lineWidth=on?6:3;X.stroke();if(m)still(m,x,y-2,s*1.2,1,0);else{X.font='70px Lil';X.textAlign='center';X.textBaseline='middle';X.fillStyle='rgba(255,255,255,.55)';X.fillText('?',x,y+4)}})});badge('PICK YOUR CHARACTER',60,866,q-.05,{sz:40})}
+// 4 the real website, full screen, true shape (only the bottom edge is cropped)
+function rec(c,f,o={}){const im=get('f/'+c+'/'+pad(Math.round(f),5)+'.jpg');if(!im)return;const z=o.z||1,sw=1920/z,sh=1080*PAR/z,sx=(1920-sw)*(o.cx??.5),y0=22,sy=y0+(1080*PAR-sh)*(o.cy??0);const k=1920/sw,ky=1080/sh;X.drawImage(im,sx,sy,sw,sh,0,0,W,H);if(o.fix)X.drawImage(im,1787,205,2,26,(1789-sx)*k,(205-sy)*ky,40*k,26*ky)}
+function s5(q){if(q<1.4)rec('02',328+q*72,{fix:1});else if(q<2.4)rec('03_and_04',112+(q-1.4)*78,{fix:1});else rec('03_and_04',1098+(q-2.4)*94,{});badge('DESIGN IT IN YOUR BROWSER',680,985,q-.1,{sz:50,al:'center'})}
+// 5 locked camera again: color, texture and name change on the same box
+function s6(q){const i=Math.min(8,Math.floor(q/.5+1e-6)),u=q-i*.5,g=Math.floor(i/3),p=io(u/.2);sky();pic('M/Q');if(i&&p<1)hero('Q',i-1);if(!i||p>=1)hero('Q',i);else{X.save();X.beginPath();const e=L(660,1260,p);X.moveTo(0,0);X.lineTo(e+60,0);X.lineTo(e-60,H);X.lineTo(0,H);X.fill;X.clip();sky();pic('M/Q');hero('Q',i);X.restore();sv(()=>{X.globalAlpha=.75*Math.sin(Math.PI*p);X.strokeStyle='#fff';X.lineWidth=7;X.beginPath();X.moveTo(e+60-120*(330/H),330);X.lineTo(e+60-120*(900/H),900);X.stroke()})}
+ ['COLOR','TEXTURE','NAME'].forEach((w,j)=>{const on=j===g,x=[420,1000,1540][j],v=q-g*1.5;g3(w,x,215,on?160:112,{al:'center',k:on?1+.1*Math.pow(1-cl(v/.18),3):1,a:cl(q/.15)*(on?1:.8),c:on?GOLD:undefined,side:on?ORSIDE:NV})})}
+function s7(q){const D=2.5/3,i=Math.min(2,Math.floor(q/D+1e-6)),u=q-i*D,n=['E1','E2','E3'][i],f=Math.min(25,u*30);sky();pic(`M/${n}/`+F4(f));hero(n,F4(f));title(['DISPLAY BOX','BLIND BOX','SELLER TRAY'][i],u+.12,{sz:165})}
+function s8(q){if(q<1.25){rec('07',84+q*42,{z:L(1,1.16,io(q/1.1)),cx:1,cy:.9});title('DOWNLOAD',q-.1,{x:540,y:985,sz:145,c:GOLD,side:ORSIDE})}else{const u=q-1.25;rec('08b',205+u*40);title('OPEN IN YOUR SLICER',u+.05,{x:1110,y:960,sz:112})}}
+function s9(q){sky();const f=Math.min(45,q*30);pic('M/PR/'+F4(f));confetti(1260,360,q-1.22,40,1300,4);hero('PR',F4(f));title('PRINT IT!',q-.05,{x:90,y:600,sz:180,al:'left',c:GOLD,side:ORSIDE})}
+// 6 the line-up glides by at one calm speed and ends in boxes that are still empty
+const LINE=['Mochi','Churro','Peanut','Mallow','Finn',...SO];
+function s10(q){sky();pic('M/NEW/'+F4(Math.min(79,q*30)));const x0=330-560*Math.floor(q*30+1e-6)/30;LINE.forEach((m,j)=>{const x=x0+(j-1)*430;if(x>-400&&x<W+400)still(m,x,800,590,1,.5)});title('NEW CHARACTERS',q-.05,{y:235,sz:190});title('EVERY MONTH',q-.2,{y:430,sz:170,c:GOLD,side:ORSIDE})}
+function s11(q){calm(q,()=>{sky();pic('M/END');confetti(960,520,q-.1,90,2300,3,3.6);['Pebble','Nugget','Churro','Mochi','Mallow','Soon','Peanut','Finn','Rocco','Bluebell','Taro'].forEach(n=>hero('END',n))},.006,760);logo(960,190,1180,q-.03);badge('Original designs by Obunaga3D',960,372,q-.45,{sz:46,al:'center'})}
+// ======== cut list: straight cuts on the beat, no spins, no flashes
+const S=[[0,s1],[2,s2],[4,s3],[5.5,s4],[10.5,s5],[14.5,s6],[19,s7],[21.5,s8],[23.5,s9],[25,s10],[27.5,s11]],END=30,T=.2;
+const mk=()=>{const o=document.createElement('canvas');o.width=W;o.height=H;return o},O1=mk(),O2=mk();
+function into(o,f,q){X=o.getContext('2d',{alpha:false});X.imageSmoothingQuality='high';X.globalAlpha=1;f(q);X=X0}
+function draw(t){let i=S.length-1;while(i&&t<S[i][0])i--;const nx=S[i+1];
+ for(const j of[i,i+1]){const s=S[j];if(!s||!s[2]||s[2]==='cut')continue;const u=t-s[0];if(u>=-T/2&&u<T/2){ // whip: both scenes slide together, smeared along the move
+  const p=io((u+T/2)/T),v=Math.sin(Math.PI*(u+T/2)/T)*230;into(O1,S[j-1][1],t-S[j-1][0]);into(O2,s[1],Math.max(0,u));const up=s[2]==='up',d=s[3]||1,D=up?H:W,n=26;for(let k=0;k<n;k++){const off=((k/(n-1))-.5)*v,pos=-d*p*D+off;X0.globalAlpha=1/(k+1);up?(X0.drawImage(O1,0,pos),X0.drawImage(O2,0,pos+d*D)):(X0.drawImage(O1,pos,0),X0.drawImage(O2,pos+d*D,0))}X0.globalAlpha=1;return}}
+ X=X0;X0.globalAlpha=1;S[i][1](t-S[i][0])}
+window.grab=async(t,q=.95)=>{now=t;for(let g=0;g<6;g++){miss=[];draw(t);if(!miss.length)break;await Promise.all(miss.map(k=>new Promise((r,j)=>{const i=new Image();i.onload=()=>i.decode().then(()=>{FR.set(k,i);r()});i.onerror=()=>j(new Error(k));i.src=k})))}for(const[k,i]of FR)if(i._u<t-.3)FR.delete(k);return C.toDataURL('image/jpeg',q).slice(23)};
+</script>
