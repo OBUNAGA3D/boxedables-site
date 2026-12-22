@@ -1654,6 +1654,73 @@ body.clawon .stage .clawstart, .stage:has(.sizecard:not([hidden])) .clawstart { 
   .lb2play { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .lb2crown { animation: none; } }
+/* leaderboard, matched to the site: blue = the open tab, yellow = the picked option, green = play */
+.lbpanel .mhead b .emi { width: 30px; height: 30px; margin: -6px 7px -6px 0; vertical-align: middle; }
+.lb2games { gap: 6px; padding: 6px; border: 3px solid var(--ink-dark); border-radius: 18px; background: linear-gradient(180deg, #4A6460, #5D7975); box-shadow: inset 0 3px 0 rgba(11,59,56,.35), 0 3px 0 rgba(255,255,255,.45); }
+.lb2game { justify-content: center; padding: 7px 12px; border-radius: 12px; background: linear-gradient(180deg, #8FA9A6 0%, #7A9692 47%, #5D7975 53%, #4A6460 100%); box-shadow: inset 0 2px 0 rgba(255,255,255,.3); color: #FFFFFF; }
+.lb2game b, .lb2game[aria-pressed="true"] b { font-size: 20px; -webkit-text-stroke: 3.5px var(--ink-dark); paint-order: stroke fill; }
+.lb2game[aria-pressed="true"] { background: var(--here); box-shadow: inset 0 2px 0 rgba(255,255,255,.45), 0 3px 0 var(--ink-dark); }
+.lb2game:not([aria-pressed="true"]) .bxi { filter: saturate(.55); opacity: .85; }
+.lb2game .bxi { width: 38px; height: 38px; margin: -3px 0; flex: none; }
+.lb2when { gap: 4px; border: 3px solid var(--ink-dark); border-radius: 14px; background: linear-gradient(180deg, #FFFFFF, #E3E8EA); box-shadow: 0 3px 0 var(--ink-dark); }
+.lb2when button { padding: 6px 14px; border-radius: 9px; color: var(--ink-dark); }
+.lb2when button:hover:not([aria-pressed="true"]) { background: rgba(11,59,56,.08); }
+.lb2when button[aria-pressed="true"] { background: var(--pick); box-shadow: 0 0 0 2px var(--ink-dark), inset 0 2px 0 rgba(255,255,255,.55); }
+.lb2modes button { font: 400 16.5px "Lilita One", sans-serif !important; }
+.lb2modes .bxi { width: 26px !important; height: 26px !important; margin: -3px 0 !important; }
+.lb2reset { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; background: none; color: var(--ink-dark); }
+.lb2reset .emi { width: 22px; height: 22px; }
+.lb2pod { position: relative; isolation: isolate; padding-top: 16px; border-radius: 20px; background: radial-gradient(circle at 50% 38%, #5FE0D3 0%, #1BB5AA 38%, #01857D 100%); box-shadow: inset 0 0 0 3px rgba(255,255,255,.22), 0 4px 0 var(--ink-dark); }
+.lb2pod::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 42%; width: 900px; height: 900px; margin: -450px 0 0 -450px; background: repeating-conic-gradient(rgba(255,255,255,.17) 0 11.25deg, transparent 11.25deg 22.5deg); -webkit-mask: radial-gradient(circle, #000 10%, transparent 48%); mask: radial-gradient(circle, #000 10%, transparent 48%); animation: lb2rays 60s linear infinite; }
+@keyframes lb2rays { to { transform: rotate(360deg); } }
+.lb2pod.none::before { opacity: .4; animation: none; }
+.lb2spot .bxi.lb2crown { position: relative; z-index: 1; width: 44px; height: 44px; margin-bottom: -17px; filter: none; }
+.lb2spot.empty .lb2crown { opacity: .55; }
+.lb2pname { font-size: 14.5px; }
+.lb2pval { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 5px; border-radius: 999px; background: rgba(11,59,56,.78); font-size: 16px; color: #FFE45C; -webkit-text-stroke: 0; }
+.lb2pval .bxi { width: 21px; height: 21px; margin: -2px 0; }
+.lb2spot.empty .lb2pval { visibility: hidden; }
+.lb2step { margin-top: 6px; border-radius: 14px 14px 0 0; }
+.lb2spot.p1 .lb2step { height: 78px; } .lb2spot.p2 .lb2step { height: 56px; } .lb2spot.p3 .lb2step { height: 42px; }
+.lb2spot.p1 .lb2step { background: linear-gradient(180deg, #FFF3B0 0 9px, #E99E00 9px 12px, #FFD84A 12px, #F2A900 100%); }
+.lb2spot.p2 .lb2step { background: linear-gradient(180deg, #FFFFFF 0 9px, #93A1A6 9px 12px, #DCE2E5 12px, #A9B5BA 100%); }
+.lb2spot.p3 .lb2step { background: linear-gradient(180deg, #FFDDBD 0 9px, #A85C25 9px 12px, #EBA268 12px, #BF7034 100%); }
+.lb2step { padding-top: 13px; line-height: 1; } .lb2spot.p3 .lb2step { padding-top: 11px; font-size: 23px; }
+.lb2spot.me .lb2pname::after { content: none; }
+.lb2spot.me .lb2pname { padding: 1px 9px; border-radius: 999px; background: #FFE45C; color: var(--ink-dark); text-shadow: none; }
+.lb2row { grid-template-columns: 40px 38px minmax(0, 1fr) auto; background: linear-gradient(180deg, #FFFFFF, #EEF2F3); }
+.lb2row.me { background: var(--pick); }
+.lb2rank { display: grid; place-items: center; height: 32px; border-radius: 10px; background: #0B3B38; color: #FFFFFF; font-size: 17px; }
+.lb2name { font-size: 15px; }
+.lb2track { height: 10px; background: #C9D2D4; }
+.lb2fill { background: linear-gradient(180deg, #5FE0D3, #01948C); }
+.lb2row.me .lb2fill { background: linear-gradient(180deg, #6BEA7F, #1E8E3E); }
+.lb2val { display: inline-flex; align-items: center; gap: 5px; min-width: 52px; justify-content: flex-end; font-size: 19px; }
+.lb2val .bxi { width: 24px; height: 24px; margin: -3px 0; }
+.lb2me { border-radius: 18px; }
+.lb2myval b { display: inline-flex; align-items: center; } 
+.lb2play { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 18px; transition: transform .08s; }
+.lb2play .bxi { width: 26px; height: 26px; margin: -4px 0 -4px -4px; }
+.lb2play:active { transform: translateY(3px); }
+.lb2me { box-shadow: inset 0 2px 0 rgba(255,255,255,.45), 0 4px 0 var(--ink-dark); }
+.lb2bar { flex-wrap: nowrap; } .lb2modes { flex: 1; } .lb2modes[hidden] + .lb2when { flex: 1; } .lb2modes[hidden] + .lb2when button { flex: 1; }
+.lb2when { align-items: stretch; } .lb2bar > .lb2when:last-child button { min-height: 34px; white-space: nowrap; }
+.lb2reset { position: absolute; top: 10px; left: 10px; z-index: 1; padding: 3px 10px 3px 5px; border-radius: 999px; background: rgba(11,59,56,.78); color: #FFFFFF; }
+.lb2list:empty { display: none; }
+@media (max-width: 560px) {
+  .lb2bar { flex-wrap: wrap !important; } .lb2bar > .lb2when { flex: 1 1 100%; } .lb2bar > .lb2when button { flex: 1; }
+  .lb2reset { top: 8px; left: 8px; padding: 2px 8px 2px 4px; } .lb2reset .emi { width: 18px; height: 18px; } .lb2pod { padding-top: 24px; }
+  .lb2me { flex-wrap: nowrap; padding: 8px 10px; } .lb2myval { display: none; } .lb2me.click .lb2myval { display: grid; } .lb2play { width: auto; padding: 8px 12px; font-size: 16px; } .lb2av.big { width: 40px; height: 40px; }
+  .lb2game { padding: 6px; } .lb2game b, .lb2game[aria-pressed="true"] b { font-size: 17px; } .lb2game .bxi { width: 30px; height: 30px; }
+  .lb2when button { padding: 6px 10px; } .lb2reset { font-size: 11.5px; white-space: nowrap; }
+  .lb2modes button { font-size: 15px !important; padding: 6px 4px !important; }
+  .lb2pname { font-size: 12.5px; } .lb2pval { font-size: 14px; padding-right: 8px; } .lb2pval .bxi { width: 18px; height: 18px; }
+  .lb2spot .bxi.lb2crown { width: 36px; height: 36px; margin-bottom: -14px; }
+  .lb2row { grid-template-columns: 34px 34px minmax(0, 1fr) auto; gap: 8px; } .lb2list { max-height: none; }
+  .lb2mt b { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) { .lb2pod::before { animation: none; } }
+
 /* ---------- shelf: brand bar, plates, badges, wood, sort, character filter, hearts ---------- */
 .shtop { background: linear-gradient(180deg, #FCEF6E 0%, #F9E11B 40%, #F9D41B 72%, #F7BC1E 100%) !important; }
 .shlab { background: linear-gradient(180deg, #FFFFFF 0%, #E6EBED 55%, #CDD5D8 100%) !important; padding: 3px 13px 4px !important; border-radius: 9px !important; box-shadow: inset 0 1.5px 0 rgba(255,255,255,.75), 0 3px 0 var(--ink-dark) !important; overflow: visible; }
@@ -4948,18 +5015,18 @@ var DECO = (function () {
     if (needAccount('Leaderboard')) return;
     var state = { game: start === 'clicks' || start === 'rush' ? start : 'claw', when: start === 'clicks' ? 'today' : 'week' };
     openModal('Leaderboard', function (body) {
-      var panel = body.closest('.mpanel'); panel.classList.add('gpanel', 'lbpanel');
+      var panel = body.closest('.mpanel'); panel.classList.add('gpanel', 'lbpanel'); var hb = panel.querySelector('.mhead b'); if (hb) hb.innerHTML = icoHTML('trophy', 'emi') + 'Leaderboard';
       var wrap = el('div', 'lb2'); body.appendChild(wrap);
       var games = el('div', 'lb2games'), bar = el('div', 'lb2bar'), whens = el('div', 'lb2when'), reset = el('span', 'lb2reset');
       var pod = el('div', 'lb2pod'), list = el('div', 'lb2list'), me = el('div', 'lb2me');
-      bar.appendChild(whens); bar.appendChild(reset);
+      bar.appendChild(whens);
       [games, bar, pod, list, me].forEach(function (x) { wrap.appendChild(x); });
       var rows = null, ps = {};
-      var GAMES = { claw: { ic: '\u{1F579}️', t: 'Claw game', s: 'Catches and 60 seconds', one: 'catch', many: 'catches' }, rush: { ic: '\u23F1\uFE0F', t: '60 seconds', s: 'Best score', one: 'catch', many: 'catches' }, clicks: { ic: '\u{1F446}', t: 'Clicks', s: 'Character presses', one: 'click', many: 'clicks' } };
-      var modes = el('div', 'lb2when lb2modes'); wrap.insertBefore(modes, bar);
+      var GAMES = { claw: { ic: 'clawToy', t: 'Claw game', s: 'Catches and 60 seconds', one: 'catch', many: 'catches' }, rush: { ic: 'stopwatch', t: '60 seconds', s: 'Best score', one: 'catch', many: 'catches' }, clicks: { ic: 'tapKey', t: 'Clicks', s: 'Character presses', one: 'click', many: 'clicks' } };
+      var modes = el('div', 'lb2when lb2modes'); bar.insertBefore(modes, whens);
       ['claw', 'clicks'].forEach(function (k) {   // the 60-second challenge is a part of the claw game
         var g = GAMES[k], bt = el('button', 'lb2game lb2g-' + k); bt.type = 'button'; bt.dataset.g = k;
-        bt.appendChild(el('i', '', g.ic)); var tx = el('span'); tx.appendChild(el('b', '', g.t)); tx.appendChild(el('small', '', g.s)); bt.appendChild(tx);
+        bt.innerHTML = icoHTML(g.ic) + '<b>' + g.t + '</b>';
         bt.addEventListener('click', function () { state.game = k; state.when = k !== 'clicks' ? 'week' : 'today'; draw(); });
         games.appendChild(bt);
       });
@@ -4991,7 +5058,7 @@ var DECO = (function () {
           x.addEventListener('click', function () { state.when = w[0]; draw(); }); whens.appendChild(x);
         });
         reset.innerHTML = icoHTML(state.when === 'all' ? 'infinity' : 'stopwatch', 'emi') + resetText();
-        pod.textContent = ''; list.textContent = ''; me.textContent = '';
+        pod.textContent = ''; pod.appendChild(reset); list.textContent = ''; me.textContent = '';
         if (!rows) { list.appendChild(el('p', 'lb2empty', 'Loading the leaderboard…')); return; }
         var wk = weekKey(), dk = dayKey();
         var scored = rows.map(function (r) {
@@ -5002,13 +5069,13 @@ var DECO = (function () {
           return { id: r.id, v: Math.max(0, Math.min(1e7, v)) };
         }).filter(function (r) { return r.v > 0; }).sort(function (x, y) { return y.v - x.v; });
         var meAt = -1; scored.forEach(function (r, i) { if (r.id === UID) meAt = i; });
-        // the podium: 2nd, 1st, 3rd
+        pod.classList.toggle('none', !scored.length); me.classList.toggle('click', state.game === 'clicks');   // the podium: 2nd, 1st, 3rd
         [1, 0, 2].forEach(function (i) {
           var r = scored[i], spot = el('div', 'lb2spot p' + (i + 1) + (r ? '' : ' empty') + (r && r.id === UID ? ' me' : ''));
-          if (i === 0) spot.appendChild(el('span', 'lb2crown', '\u{1F451}'));
+          if (i === 0) spot.insertAdjacentHTML('beforeend', icoHTML('crown', 'lb2crown'));
           if (r) spot.appendChild(avatar(r.id, 'lb2pav')); else spot.appendChild(el('i', 'lb2pav', '?'));
-          spot.appendChild(el('b', 'lb2pname', r ? nm(r.id) + (r.id === UID ? ' (you)' : '') : 'Open spot'));
-          spot.appendChild(el('em', 'lb2pval', r ? r.v.toLocaleString('en-US') + ' ' + unit(r.v) : '—'));
+          spot.appendChild(el('b', 'lb2pname', r ? nm(r.id) : 'Open spot'));
+          var pv = el('em', 'lb2pval'); pv.innerHTML = icoHTML(state.game === 'clicks' ? 'tapKey' : 'clawToy') + (r ? r.v.toLocaleString('en-US') : '0'); if (r) pv.title = r.v.toLocaleString('en-US') + ' ' + unit(r.v); spot.appendChild(pv);
           var step = el('div', 'lb2step'); step.appendChild(el('span', '', String(i + 1))); spot.appendChild(step);
           pod.appendChild(spot);
         });
@@ -5016,22 +5083,22 @@ var DECO = (function () {
         var top = scored.length ? scored[0].v : 1;
         function row(r, i) {
           var d = el('div', 'lb2row' + (r.id === UID ? ' me' : ''));
-          d.appendChild(el('b', 'lb2rank', '#' + (i + 1)));
+          d.appendChild(el('b', 'lb2rank', String(i + 1)));
           d.appendChild(avatar(r.id, 'lb2av'));
           var mid = el('span', 'lb2mid'); mid.appendChild(el('span', 'lb2name', nm(r.id) + (r.id === UID ? ' (you)' : '')));
           var tr = el('i', 'lb2track'), fill = el('i', 'lb2fill'); fill.style.width = Math.max(4, Math.round(r.v / top * 100)) + '%'; tr.appendChild(fill); mid.appendChild(tr); d.appendChild(mid);
-          d.appendChild(el('em', 'lb2val', r.v.toLocaleString('en-US')));
+          var vl = el('em', 'lb2val'); vl.innerHTML = icoHTML(state.game === 'clicks' ? 'tapKey' : 'clawToy') + r.v.toLocaleString('en-US'); vl.title = r.v.toLocaleString('en-US') + ' ' + unit(r.v); d.appendChild(vl);
           list.appendChild(d);
         }
         scored.slice(3, 25).forEach(function (r, k) { row(r, k + 3); });
         if (meAt >= 25) { list.appendChild(el('div', 'lb2gap', '⋮')); row(scored[meAt], meAt); }
-        if (!scored.length) list.appendChild(el('p', 'lb2empty', state.game === 'claw' ? 'No catches yet. Be the first on the podium!' : 'No clicks yet. Press the character to start!'));
+        if (!scored.length) list.appendChild(el('p', 'lb2empty', state.game === 'claw' ? 'No catches yet. Be the first on the podium!' : state.game === 'rush' ? 'No scores yet. Be the first to play 60 seconds!' : 'No clicks yet. Press the character to start!'));
         else if (scored.length <= 3) list.appendChild(el('p', 'lb2empty small', scored.length + (scored.length === 1 ? ' player' : ' players') + ' so far. Plenty of room on the board!'));
         // your card
         var mine = meAt >= 0 ? scored[meAt].v : 0;
         me.appendChild(avatar(UID, 'lb2av big'));
         var mt = el('span', 'lb2mt');
-        mt.appendChild(el('b', '', meAt >= 0 ? 'You’re #' + (meAt + 1) + ' of ' + scored.length : 'You’re not on the board yet'));
+        mt.appendChild(el('b', '', meAt >= 0 ? 'You’re #' + (meAt + 1) + ' of ' + scored.length : 'Not ranked yet'));
         var tip;
         if (meAt === 0) tip = scored.length > 1 ? 'You’re on top! ' + (mine - scored[1].v + 1).toLocaleString('en-US') + ' ahead of ' + nm(scored[1].id) + '.' : 'You’re on top. Keep it that way!';
         else if (meAt > 0) { var need = scored[meAt - 1].v - mine + 1; tip = need.toLocaleString('en-US') + ' more ' + unit(need) + ' to pass ' + nm(scored[meAt - 1].id) + '.'; }
@@ -5039,7 +5106,7 @@ var DECO = (function () {
         mt.appendChild(el('small', '', tip)); me.appendChild(mt);
         var sc = el('em', 'lb2myval'); sc.appendChild(el('b', '', mine.toLocaleString('en-US'))); sc.appendChild(el('small', '', unit(mine))); me.appendChild(sc);
         if (state.game !== 'clicks') {
-          var play = el('button', 'lb2play', CLAW && CLAW.on ? 'Keep playing' : '\u{1F579}️ Play'); play.type = 'button';
+          var play = el('button', 'lb2play', ''); play.type = 'button'; play.innerHTML = icoHTML('clawToy') + (CLAW && CLAW.on ? 'Keep playing' : 'Play');
           play.addEventListener('click', function () { closeModal(); var cb = document.getElementById('clawBtn'); if (cb && !(CLAW && CLAW.on)) cb.click(); });
           me.appendChild(play);
         }
