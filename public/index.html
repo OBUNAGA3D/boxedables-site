@@ -1501,7 +1501,7 @@ body.clawrush #clawGot, body.clawrush #clawLb { display: none; }
 .clawend { position: absolute; z-index: 10; left: 50%; top: 45%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 6px; width: min(360px, calc(100% - 28px)); box-sizing: border-box; padding: 22px 18px 18px; border: 4px solid var(--ink-dark); border-radius: 24px; background: linear-gradient(180deg, #FFF09A 0%, #FFD84A 47%, #F7B500 53%, #E99E00 100%); box-shadow: inset 0 3px 0 rgba(255,255,255,.55), 0 7px 0 var(--ink-dark), 0 26px 40px -12px rgba(0,0,0,.65); text-align: center; color: var(--ink-dark); }
 .clawend > small { font: 400 20px "Lilita One", sans-serif; } .clawend > b { font: 400 38px/1.05 "Lilita One", sans-serif; color: #FFFFFF; -webkit-text-stroke: 7px var(--ink-dark); paint-order: stroke fill; } .clawend > span { font: 700 15px "Figtree", sans-serif; }
 .cebtns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; } .cebtns .go { flex: 1 0 100%; margin: 0; } .cebtns .clawlb { padding: 7px 14px; font-size: 14px; }
-@media (max-width: 640px) { .chtime { width: 140px; height: 38px; } .clawcount { font-size: 90px; } .clawlb { padding: 3px 7px; } .cgw { display: none !important; } .clawbtns { gap: 5px !important; } .lb2game { padding: 6px !important; gap: 6px !important; } .lb2game i { width: 30px !important; height: 30px !important; } .lb2game b { font-size: 15px !important; } }
+@media (max-width: 640px) { .chtime { width: 140px; height: 38px; } .clawcount { font-size: 90px; } .clawlb { padding: 3px 7px; } .cgw { display: none !important; } .clawbtns { gap: 5px !important; } }
 .clawbtns { display: flex; flex-wrap: nowrap !important; } .clawbtns u { text-decoration: none; } .clawlb { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .cgot { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; margin-top: 12px; }
 .cgt { position: relative; display: grid; justify-items: center; gap: 2px; padding: 8px 6px 9px; border: 3px solid var(--ink-dark); border-radius: 16px; background: linear-gradient(180deg, #D6F1FF, #8FD3FF); box-shadow: 0 4px 0 var(--ink-dark); color: var(--ink-dark); text-align: center; }
@@ -1590,7 +1590,8 @@ body.clawon .stage .clawstart, .stage:has(.sizecard:not([hidden])) .clawstart { 
 /* the leaderboard */
 .mpanel.lbpanel { width: min(600px, 100%); }
 .lb2 { display: grid; gap: 12px; color: var(--ink-dark); }
-.lb2games { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.lb2games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lb2modes[hidden] { display: none; } .lb2modes button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 7px 10px !important; font-size: 15px !important; } .lb2modes img { width: 22px; height: 22px; margin: 0; }
 .lb2game { display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border: 3px solid var(--ink-dark); border-radius: 16px; background: linear-gradient(180deg, #FFFFFF, #E3E8EA); box-shadow: inset 0 2px 0 #FFFFFF, 0 4px 0 var(--ink-dark); color: var(--ink-dark); text-align: left; cursor: pointer; transition: transform .08s; }
 .lb2game i { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 2.5px solid var(--ink-dark); border-radius: 12px; background: #E3E8EA; font-size: 21px; font-style: normal; }
 .lb2game span { display: grid; line-height: 1.1; min-width: 0; }
@@ -4959,8 +4960,9 @@ var DECO = (function () {
       bar.appendChild(whens); bar.appendChild(reset);
       [games, bar, pod, list, me].forEach(function (x) { wrap.appendChild(x); });
       var rows = null, ps = {};
-      var GAMES = { claw: { ic: '\u{1F579}️', t: 'Claw game', s: 'Catches', one: 'catch', many: 'catches' }, rush: { ic: '\u23F1\uFE0F', t: '60 seconds', s: 'Best score', one: 'catch', many: 'catches' }, clicks: { ic: '\u{1F446}', t: 'Clicks', s: 'Character presses', one: 'click', many: 'clicks' } };
-      Object.keys(GAMES).forEach(function (k) {
+      var GAMES = { claw: { ic: '\u{1F579}️', t: 'Claw game', s: 'Catches and 60 seconds', one: 'catch', many: 'catches' }, rush: { ic: '\u23F1\uFE0F', t: '60 seconds', s: 'Best score', one: 'catch', many: 'catches' }, clicks: { ic: '\u{1F446}', t: 'Clicks', s: 'Character presses', one: 'click', many: 'clicks' } };
+      var modes = el('div', 'lb2when lb2modes'); wrap.insertBefore(modes, bar);
+      ['claw', 'clicks'].forEach(function (k) {   // the 60-second challenge is a part of the claw game
         var g = GAMES[k], bt = el('button', 'lb2game lb2g-' + k); bt.type = 'button'; bt.dataset.g = k;
         bt.appendChild(el('i', '', g.ic)); var tx = el('span'); tx.appendChild(el('b', '', g.t)); tx.appendChild(el('small', '', g.s)); bt.appendChild(tx);
         bt.addEventListener('click', function () { state.game = k; state.when = k !== 'clicks' ? 'week' : 'today'; draw(); });
@@ -4982,7 +4984,12 @@ var DECO = (function () {
       function nm(id) { return (person(id).name || 'A member'); }
       function unit(v) { var g = GAMES[state.game]; return v === 1 ? g.one : g.many; }
       function draw() {
-        games.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.g === state.game)); });
+        games.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.g === (state.game === 'rush' ? 'claw' : state.game))); });
+        modes.hidden = state.game === 'clicks'; modes.textContent = '';
+        [['claw', 'trophy', 'Most catches'], ['rush', 'stopwatch', '60 seconds']].forEach(function (m) {
+          var x = el('button'); x.type = 'button'; x.innerHTML = icoHTML(m[1], 'emi') + '<span>' + m[2] + '</span>'; x.setAttribute('aria-pressed', String(state.game === m[0]));
+          x.addEventListener('click', function () { state.game = m[0]; draw(); }); modes.appendChild(x);
+        });
         whens.textContent = '';
         (state.game !== 'clicks' ? [['week', 'This week'], ['all', 'All time']] : [['today', 'Today'], ['all', 'All time']]).forEach(function (w) {
           var x = el('button', '', w[1]); x.type = 'button'; x.setAttribute('aria-pressed', String(state.when === w[0]));
