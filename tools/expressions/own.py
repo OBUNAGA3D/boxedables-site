@@ -68,3 +68,5 @@ def fine_lids(P):
 def build(P,n): return sleep2(P,d=36) if n=='Asleep' else even(fine_lids(P),**EVEN[n]) if n in EVEN else own(P,**OWN[n])
 EVEN['Sleepy']=dict(d=20,down=10,skew=8,lo=-4,look=2)                 # both lids heavy, drooping on the outside, pupil half hidden, lower lid relaxed
 EVEN['Sleepy B']=dict(d=18,down=8,skew=10,lo=-3,look=5,heavy=14)     # one lid heavier than the other
+EVEN['Sleepy']=dict(d=15,down=9,lo=2,look=6)      # owner: like the Side-eye lids but not exactly, eyes straight ahead
+EVEN.pop('Sleepy B')
