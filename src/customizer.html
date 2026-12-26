@@ -182,6 +182,32 @@ details.card > summary::after { transition: none; }
 @keyframes libPulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .libtile.pending::before, .libtile.pending .ph { animation: none; } }
 .libtile.soon .ph { font: 700 26px "Fredoka", sans-serif; }
+.faces { margin: 2px 0 8px; padding: 8px 10px 9px; border: 3px solid var(--ink-dark); border-radius: 16px; background: #FFFFFF; box-shadow: 0 3px 0 var(--ink-dark); }
+.faces[hidden] { display: none; }
+.faces > b { display: block; margin: 0 0 6px; font: 400 15px "Lilita One", sans-serif; color: var(--ink-dark); }
+.facegrid { display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 5px; scroll-snap-type: x proximity; }
+.facebtn { flex: 0 0 66px; scroll-snap-align: start; position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px 5px; border: 2.5px solid var(--ink-dark); border-radius: 13px; background: radial-gradient(circle at 50% 30%, #EAF6FF 0%, #74C2F5 55%, #2A82D0 100%); box-shadow: 0 3px 0 var(--ink-dark); color: var(--ink-dark); font: 700 11.5px "Figtree", sans-serif; cursor: pointer; transition: transform .08s, box-shadow .08s; }
+.facebtn:hover { transform: translateY(-1px); box-shadow: 0 4px 0 var(--ink-dark); }
+.facebtn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink-dark); }
+.facebtn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.facebtn img, .facebtn .ph { width: 52px; height: 52px; object-fit: contain; display: grid; place-items: center; font: 700 22px "Fredoka", sans-serif; }
+.facebtn span:last-child { max-width: 100%; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
+.facebtn[aria-pressed="true"] { background: radial-gradient(circle at 50% 30%, #FFFFFF 0%, #FFE45C 55%, #F5B000 100%); }
+.facebtn.busy img { opacity: .45; }
+.facebtn.busy::before { content: ""; position: absolute; z-index: 2; top: 24px; left: 50%; width: 16px; height: 16px; margin-left: -10px; border: 3px solid rgba(16,48,45,.25); border-top-color: var(--ink-dark); border-radius: 50%; animation: libSpin .8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .facebtn.busy::before { animation: none; } .facebtn { transition: none; } }
+@media (min-width: 901px) { .facegrid { display: grid; grid-template-columns: repeat(var(--fc, 4), minmax(0, 1fr)); overflow: visible; } .facebtn img, .facebtn .ph { width: 66px; height: 62px; object-fit: cover; object-position: 50% 30%; } }
+.fxrow { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 0; border-top: 2px solid var(--parch-d); }
+.fxrow img, .fxrow .ph { width: 60px; height: 60px; border-radius: 12px; border: 3px solid var(--ink-dark); background: radial-gradient(circle at 50% 30%, #EAF6FF 0%, #74C2F5 55%, #2A82D0 100%); object-fit: contain; }
+.fxrow input[type="text"] { width: 100%; max-width: 240px; }
+.fxrow small { display: block; margin-top: 4px; font: 500 12.5px "Figtree", sans-serif; color: #4E6663; }
+.fxrow small.bad { color: #B3261E; font-weight: 700; }
+.fxrow small.warn { color: #8A4B00; font-weight: 700; }
+.fxrow.off img { opacity: .45; }
+.fxacts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.fxsave { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.fxsave .note { margin: 0; }
+@media (max-width: 560px) { .fxrow { grid-template-columns: 60px minmax(0, 1fr); } .fxacts { grid-column: 1 / -1; justify-content: flex-start; } }
 .libtile.add { border-style: dashed; border-color: var(--teal); }
 .libtile.add .ph { font: 600 34px "Fredoka", sans-serif; color: var(--teal); }
 .libtile.busy img { opacity: .4; }
@@ -2375,6 +2401,7 @@ button.mtag { cursor: pointer; }
         <button type="button" class="libmore" id="libMore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M15.5 15.5l5 5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>Browse all <b id="libCount">0</b></button>
       </div>
       <div class="libgrid" id="libGrid" role="listbox" aria-label="Character library"></div>
+      <div class="faces" id="faceRow" role="group" aria-labelledby="faceLab" hidden><b id="faceLab">Expression</b><div class="facegrid" id="faceGrid"></div></div>
       <input type="file" id="libFile" accept=".3mf,.stl" hidden>
       <p class="note" id="libNote">Tap a character to load it into the box.</p>
     </section>
@@ -5728,7 +5755,7 @@ var DECO = (function () {
     var colors = {}; S.groupOrder.forEach(function (g) { colors[g] = S.groups[g].color; });
     Object.keys(decoColors).forEach(function (g) { if (!colors[g]) colors[g] = decoColors[g]; });
     return {
-      v: 1, char: libSel, colors: colors, optional: S.optional,
+      v: 1, char: libSel, face: (libOf(libSel) || {}).face || '', colors: colors, optional: S.optional,
       name: S.name, nameOff: !!S.nameOff, font: S.font, size: S.size, lift: S.lift,
       latchOff: !!S.latchOff, hook: { on: HOOK.on, pos: HOOK.pos },
       pattern: { kind: DS.pattern, sides: DS.sides.slice(), scale: DS.pscale },
@@ -5740,6 +5767,7 @@ var DECO = (function () {
   function setRange(id, v) { var el = document.getElementById(id); if (!el) return; el.value = v; el.nextElementSibling.textContent = id === 'pscale' ? Math.round(v * 100) + '%' : el.value; }
   function applyState(st) {
     if (!st) return;
+    var later = applyState.inner ? null : faceForState(st);
     if (st.boxShape && st.boxShape.shape !== BOXSHAPE.shape && !applyState.inner) {
       BOXSHAPE.shape = st.boxShape.shape || 'classic'; BOXSHAPE.tag = false; boxIcoSync();   // older saved designs may still ask for the tag
       applyState.inner = true; try { selectChar(st.char || libSel); } finally { applyState.inner = false; }
@@ -5767,6 +5795,7 @@ var DECO = (function () {
     renderExtras(); renderVisibility(); rebuildName();
     if (ES.kind) traceEmoji(); else rebuildDeco();
     renderColors(); syncToggles(); updateHints();
+    if (later) later();
   }
   function snapshot() {
     try {
@@ -6113,6 +6142,8 @@ var DECO = (function () {
         if (PENDING.some(function (p) { return p.id === st.char; })) { it.wait = performance.now() + 1500; return; }   // its character is still downloading
         it.failed = true; return;
       }
+      var fe = libOf(st.char);
+      if (st.face && faceDef(fe, st.face) && !faceReady(fe, st.face) && !(fe.faceBad || {})[st.face]) { faceLoad(fe, st.face).catch(function () {}); it.wait = performance.now() + 700; return; }   // its expression is still downloading
       baking = true; SHELF.quiet = true; SHELF.dirty = true;
       try { applyState(st); } catch (e) { it.failed = true; baking = false; SHELF.quiet = false; return; }
       frames(4, function () {
@@ -7001,13 +7032,13 @@ var DECO = (function () {
       }).catch(function () {});
     }
     var st = captureState();
-    var ev = { t: Date.now(), char: S.title, which: which, printer: PLAN.printer, slicer: PLAN.slicer, copies: PLAN.copies, shape: BOXSHAPE.shape,
+    var ev = { t: Date.now(), char: S.title, face: faceTag(), which: which, printer: PLAN.printer, slicer: PLAN.slicer, copies: PLAN.copies, shape: BOXSHAPE.shape,
       pattern: st.pattern.kind, icon: st.icon.kind || 'none', texture: TX.on ? TX.kind : 'none', boxColor: S.groups.box ? colorLabel(S.groups.box.color) : '' };
     appendMine('stats', 'events', ev, 200);
     memSync(function (c) { return { dl: (c.dl || 0) + 1, lastDl: ev.t, lastChar: S.title || '' }; });
     try {   // download log for refunds and disputes: who, what and when; only Admin can read it
       var lid = UID + '_' + ev.t + '_' + Math.random().toString(36).slice(2, 8);
-      DBX.collection('dlog').doc(lid).set({ uid: UID, t: ev.t, char: S.title || '', charId: String(id || ''), which: which || 'all' }).catch(function () {});
+      DBX.collection('dlog').doc(lid).set({ uid: UID, t: ev.t, char: (S.title || '') + (ev.face ? ' (' + ev.face + ')' : ''), charId: String(id || ''), which: which || 'all' }).catch(function () {});
     } catch (e) {}
   }
   // tabs inside a modal
@@ -7182,7 +7213,7 @@ var DECO = (function () {
     if (LIB.some(function (e) { return e.id === 'c-' + id; })) return;
     var parts = applySlotNames(BX.parse3MF(buf), data.slots); if (!parts.length) return;
     var sig = fileSig(data.asset, data.slots), seen = data.asset ? seenThumb('c-' + id, sig) : null;   // same file as last visit: reuse its picture (making one is the slow part on phones)
-    LIB.push({ id: 'c-' + id, name: data.name, nick: data.nick || '', theme: data.theme || 'Animals', colorable: data.colorable && data.colorable.length ? data.colorable : undefined, parts: parts, asset: sig, thumb: seen || makeThumb(parts), note: data.note || '', rest: typeof data.rest === 'number' ? data.rest : undefined, badge: data.badge || '', created: data.created || 0, order: typeof data.order === 'number' ? data.order : 1e6 + (1e13 - (data.created || 0)) / 1e13 });
+    LIB.push({ id: 'c-' + id, name: data.name, nick: data.nick || '', theme: data.theme || 'Animals', faces: data.faces || [], face0: data.face0 || null, file: data.asset, slots: data.slots, colorable: data.colorable && data.colorable.length ? data.colorable : undefined, parts: parts, asset: sig, thumb: seen || makeThumb(parts), note: data.note || '', rest: typeof data.rest === 'number' ? data.rest : undefined, badge: data.badge || '', created: data.created || 0, order: typeof data.order === 'number' ? data.order : 1e6 + (1e13 - (data.created || 0)) / 1e13 });
     LIB.sort(function (a, b) { return a.id === 'kingkong' ? -1 : b.id === 'kingkong' ? 1 : (a.order || 0) - (b.order || 0); });
     if (THEMES.indexOf(data.theme) < 0 && data.theme) THEMES.push(data.theme);
     var wanted = pendingPick === 'c-' + id; pendingDone('c-' + id);
@@ -7212,7 +7243,7 @@ var DECO = (function () {
     if (KONG.state || !DBX || !KONG.boot) return; KONG.state = 'loading';
     var o = {};
     DBX.collection('characters').doc('_kingkong').get().then(function (d) {
-      o = d.exists ? d.data() : {}; if (o.asset) KONG.asset = o.asset;
+      o = d.exists ? d.data() : {}; if (o.asset) KONG.asset = o.asset; KONG.faces = (o.faces || []).map(function (f) { return f.asset; });
       if (o.asset) return assetText(o.asset);
       return kongSeed(o);
     }).then(function (txt) {
@@ -7230,6 +7261,7 @@ var DECO = (function () {
     if (typeof o.nick === 'string') { k.nick = o.nick.trim(); renderLib(); libCacheSave(); if (libSel === 'kingkong') paintModelName(S.title); }
     if (typeof o.rest === 'number') { k.rest = o.rest; if (libSel === 'kingkong') { CLICK_REST = o.rest; placeChar(); } }
     if (o.asset) KONG.asset = o.asset;
+    if (Array.isArray(o.faces)) { k.file = o.asset || KONG.asset; k.faces = o.faces; k.face0 = o.face0 || null; if (libSel === 'kingkong') renderFaces(); }
     if (Array.isArray(o.colorable) && o.colorable.join() !== (k.colorable || []).join()) { k.colorable = o.colorable.slice(); if (libSel === 'kingkong') selectChar('kingkong'); }
   }
   function kongGroups() {   // Gorilla's color groups, in file order
@@ -7250,7 +7282,7 @@ var DECO = (function () {
       });
       renderLib();
       if (!docs.length) libCacheSave();
-      FCACHE.keep(docs.map(function (d) { return d.data().asset; }).concat(KONG.asset ? [KONG.asset] : []));
+      FCACHE.keep(docs.reduce(function (a, d) { return a.concat(d.data().asset, (d.data().faces || []).map(function (f) { return f.asset; })); }, []).concat(KONG.asset ? [KONG.asset] : [], KONG.faces || []));
       var queue = docs.slice().sort(function (a, b) { var x = a.data(), y = b.data(); return (typeof x.order === 'number' ? x.order : 1e9) - (typeof y.order === 'number' ? y.order : 1e9); }), busy = 0;
       var next = function () {
         while (busy < 2 && queue.length) {
@@ -7930,6 +7962,95 @@ var DECO = (function () {
     if (!LIB.some(function (e) { return e.id === id; })) return false;
     admClose(); setTimeout(function () { selectChar(id); }, 60); return true;
   }
+  // host: the panel; cx: { ref (database document), entry (library entry or null), name, nick, base() -> Promise of an entry-like { id, parts, slots }, faces, face0, saved(faces, face0) }
+  function facesPanel(host, cx) {
+    host.textContent = '';
+    host.appendChild(el('b', '', 'Expressions for ' + (cx.nick || cx.name)));
+    host.appendChild(el('p', 'note', 'The same character with another face. Members pick one under the characters, and their colors stay. Color names come from the standard file, so there\u2019s nothing else to set.'));
+    var wait = el('p', 'note', 'Loading the standard file\u2026'); host.appendChild(wait);
+    cx.base().then(function (base) {
+      wait.remove();
+      var rows = (cx.faces || []).map(function (f) { return Object.assign({}, f); }), dirty = false, busy = false;
+      var zero = { name: (cx.face0 && cx.face0.name) || 'Grumpy', thumb: makeThumb(base.parts, null, true) || '' };
+      var list = el('div', 'fxlist'), fid = 'fxFile' + (++formSeq), fi = el('input'), dz = el('label', 'dropzone');
+      fi.type = 'file'; fi.accept = '.3mf'; fi.multiple = true; fi.id = fid; dz.htmlFor = fid;
+      dz.appendChild(el('b', '', 'Drop the expression 3MF files here')); dz.appendChild(el('span', '', 'or click to choose. You can add several at once.'));
+      var bar = el('div', 'fxsave'), sv = el('button', 'go', 'Save expressions'), msg = el('p', 'note'); sv.type = 'button'; msg.setAttribute('role', 'status'); bar.appendChild(sv); bar.appendChild(msg);
+      host.appendChild(list); host.appendChild(fi); host.appendChild(dz); host.appendChild(bar);
+      function touch() { dirty = true; paintBar(); }
+      function paintBar() { sv.disabled = busy || !dirty || rows.some(function (r) { return r.bad; }); msg.textContent = busy ? msg.textContent : rows.some(function (r) { return r.bad; }) ? 'Remove the files marked in red first.' : dirty ? 'Not saved yet.' : ''; }
+      function rowOf(r, i) {
+        var w = el('div', 'fxrow' + (r.off ? ' off' : ''));
+        if (r.thumb) { var im = el('img'); im.src = r.thumb; im.alt = ''; w.appendChild(im); } else w.appendChild(el('span', 'ph'));
+        var mid = el('div'), inp = el('input'); inp.type = 'text'; inp.maxLength = 16; inp.value = r.name; inp.setAttribute('aria-label', i < 0 ? 'Name of the standard face' : 'Name of this expression');
+        inp.addEventListener('input', function () { r.name = inp.value; touch(); }); mid.appendChild(inp);
+        mid.appendChild(el('small', r.bad ? 'bad' : r.warn ? 'warn' : '', i < 0 ? 'The standard file. Always first, and what everyone sees at the start.' : r.bad || r.warn || (r.buf ? 'New. Checked: fits like the standard one.' : r.off ? 'Hidden. Designs saved with it still work.' : 'Live')));
+        w.appendChild(mid); var old = i >= 0 && !r.buf && r.base && base.file && r.base !== base.file && r.seen !== base.file;
+        if (old) { var sm = mid.querySelector('small'); sm.className = 'warn'; sm.textContent = r.own ? 'The standard file was replaced. Only the eyes come from this file now, the rest is new. Check it in the preview: if the eyes don\u2019t fit, add a new file.' : 'The standard file was replaced, and this one still shows the old body. Add a new file.'; }
+        var ac = el('div', 'fxacts'); w.appendChild(ac); if (i < 0) return w;
+        function b(t, fn, lab) { var x = el('button', 'galdel', t); x.type = 'button'; if (lab) x.setAttribute('aria-label', lab); x.addEventListener('click', fn); ac.appendChild(x); return x; }
+        function mv(d) { var t = rows[i]; rows[i] = rows[i + d]; rows[i + d] = t; touch(); paint(); }
+        b('\u25b2', function () { mv(-1); }, 'Move ' + r.name + ' up').disabled = i === 0; b('\u25bc', function () { mv(1); }, 'Move ' + r.name + ' down').disabled = i === rows.length - 1;
+        if (old && r.own) b('Looks good', function () { r.seen = base.file; touch(); paint(); });
+        if (!r.buf) b(r.off ? 'Show' : 'Hide', function () { r.off = !r.off; touch(); paint(); });
+        var dl = b(r.buf ? 'Remove' : 'Delete', function () { if (!r.buf && dl.dataset.sure !== '1') { dl.dataset.sure = '1'; dl.textContent = 'Sure?'; return; } rows.splice(i, 1); touch(); paint(); }); dl.classList.add('danger');
+        return w;
+      }
+      function paint() { list.textContent = ''; list.appendChild(rowOf(zero, -1)); rows.forEach(function (r, i) { list.appendChild(rowOf(r, i)); }); paintBar(); }
+      function guess(fn) {
+        var t = fn.replace(/\.3mf$/i, '').replace(/\(\d+\)/g, '').replace(/boxedables?|character/ig, '').replace(/_+/g, ' ');
+        [cx.name, cx.nick].forEach(function (n) { if (n) t = t.replace(new RegExp(n.replace(/[^a-z0-9 ]/ig, '.'), 'ig'), ''); });
+        t = t.replace(/^[\s\-\u2013]+|[\s\-\u2013]+$/g, '').replace(/\s+/g, ' '); return (t.charAt(0).toUpperCase() + t.slice(1)).slice(0, 16) || 'New face';
+      }
+      function check(r) {   // the face has to sit in the box and on the switch exactly like the standard one
+        var ps; try { ps = faceBuild(base, r.buf); } catch (e) { ps = []; if (e && e.message === 'parts') { r.bad = 'The parts don\u2019t match the standard file, so the colors can\u2019t be matched.'; return; } }
+        if (!ps.length) { r.bad = 'Couldn\u2019t read that file. Use a 3MF saved from Bambu Studio or OrcaSlicer.'; return; }
+        r.parts = ps; r.base = base.file || ''; r.own = ps.every(function (p) { return p.k >= 0; }) ? ps.filter(function (p) { return !p.same; }).map(function (p) { return p.k; }) : null; r.thumb = makeThumb(ps, null, true) || '';
+        var A = fileFacts(base.parts, fitChar(base.parts)), B = fileFacts(ps, fitChar(ps)), so = socketProbe(ps), sb = socketProbe(base.parts);
+        if (Math.ceil(r.buf.byteLength / 3) * 4 > 20 * 1048576) r.bad = mb(r.buf.byteLength) + ' is over the upload limit.';
+        else if (ps.length === base.parts.length && ps.every(function (p) { return p.same; })) r.bad = 'This is the standard face again. Nothing changed in it.';
+        else if (sb && sb.share >= 0.6 && !(so && so.share >= 0.6)) r.bad = 'No socket hole under the body, so the switch won\u2019t fit.';
+        else if (Math.max(Math.abs(A.w - B.w), Math.abs(A.d - B.d), Math.abs(A.h - B.h)) > 6) r.bad = 'A very different size (' + B.w.toFixed(0) + ' \u00d7 ' + B.d.toFixed(0) + ' \u00d7 ' + B.h.toFixed(0) + ' mm). Is it the right character?';
+        else if (B.over > A.over + 0.4) r.warn = 'Sticks out past the box by about ' + B.over.toFixed(1) + ' mm.';
+        else {
+          var have = {}, extra = {}; base.parts.forEach(function (p) { have[BX.classify(p.name).group + (isGenericName(p.name) ? p.slot : '')] = 1; });
+          ps.forEach(function (p) { var k = BX.classify(p.name).group + (isGenericName(p.name) ? p.slot : ''); if (!have[k]) extra[k] = p.slot; });
+          if (Object.keys(extra).length) r.warn = 'Uses a filament the standard file doesn\u2019t have (' + Object.keys(extra).map(function (k) { return extra[k]; }).join(', ') + '). It keeps the color from the file.';
+          else if (ps.length !== base.parts.length) r.warn = ps.length + ' parts instead of ' + base.parts.length + '. Look at it in the preview after saving.';
+        }
+      }
+      function add(files) {
+        [].slice.call(files || []).reduce(function (q, f) {
+          return q.then(function () {
+            if (!/\.3mf$/i.test(f.name)) { toast(f.name + ' isn\u2019t a 3MF file.'); return; }
+            if (rows.length >= 12) { toast('Up to 12 expressions per character.'); return; }
+            msg.textContent = 'Checking ' + f.name + '\u2026';
+            return f.arrayBuffer().then(function (buf) { return new Promise(function (res) { setTimeout(function () { var r = { id: newId(), name: guess(f.name), buf: buf }; check(r); rows.push(r); touch(); paint(); res(); }, 20); }); });
+          });
+        }, Promise.resolve()).catch(function () { toast('Couldn\u2019t read that file.'); });
+      }
+      fi.addEventListener('change', function () { add(fi.files); fi.value = ''; });
+      ['dragenter', 'dragover'].forEach(function (t) { dz.addEventListener(t, function (e) { e.preventDefault(); dz.classList.add('over'); }); });
+      ['dragleave', 'dragend'].forEach(function (t) { dz.addEventListener(t, function () { dz.classList.remove('over'); }); });
+      dz.addEventListener('drop', function (e) { e.preventDefault(); dz.classList.remove('over'); add(e.dataTransfer && e.dataTransfer.files); });
+      sv.addEventListener('click', function () {
+        var names = [zero].concat(rows).map(function (r) { return r.name.trim().toLowerCase(); });
+        if (names.some(function (n) { return !n; })) { toast('Give every expression a name.'); return; }
+        if (names.some(function (n, i) { return names.indexOf(n) !== i; })) { toast('Two expressions have the same name.'); return; }
+        busy = true; paintBar(); var fresh = rows.filter(function (r) { return r.buf && !r.asset; }), n = 0;
+        fresh.reduce(function (q, r) { return q.then(function () { msg.textContent = 'Uploading ' + (++n) + ' of ' + fresh.length + '\u2026'; return uploadAsset(r.buf).then(function (up) { r.asset = up.id; }); }); }, Promise.resolve()).then(function () {
+          msg.textContent = 'Saving\u2026';
+          var faces = rows.map(function (r) { return { id: r.id, name: r.name.trim(), asset: r.asset, thumb: r.thumb || '', off: !!r.off, own: r.own || null, base: r.base || '', seen: r.seen || '' }; }), face0 = { name: zero.name.trim(), thumb: zero.thumb };
+          return cx.ref.update({ faces: faces, face0: face0 }).then(function () {
+            var e = cx.entry(); cx.faces = faces; cx.face0 = face0;
+            if (e) { e.faceParts = e.faceParts || {}; rows.forEach(function (r) { if (r.parts) e.faceParts[r.id] = r.parts; }); e.faces = faces; e.face0 = face0; if (e.face && !faceDef(e, e.face)) { if (libSel === e.id) faceSwap(e, ''); else e.face = ''; } renderFaces(); }
+            rows.forEach(function (r) { delete r.buf; delete r.parts; }); busy = false; dirty = false; paint(); goFlash(sv); msg.textContent = 'Saved.' + (e ? ' Members can pick them now.' : ' They show up when the character is published.'); cx.saved(faces, face0);
+          });
+        }).catch(function (e) { busy = false; paintBar(); msg.textContent = e && e.message === 'no-assets' ? 'Uploading files needs editor access to this page.' : 'That didn\u2019t work. Try again.'; });
+      });
+      paint();
+    }).catch(function () { wait.className = 'planwarn'; wait.textContent = 'Couldn\u2019t load the standard file. Reload the page and try again.'; });
+  }
   function adminList(host) {
     if (!DBX) { host.appendChild(el('p', 'note', 'Sign in on the live page to see this.')); return; }
     host.textContent = ''; var done = loading(host, 'Loading\u2026');
@@ -7953,8 +8074,13 @@ var DECO = (function () {
         var ka = el('div', 'chacts'); kr.appendChild(ka);
         var kt = el('button', 'galdel', 'Try it'); kt.type = 'button'; ka.appendChild(kt); kt.addEventListener('click', function () { chTry('kingkong'); });
         var kb = el('button', 'galdel', 'Edit'); kb.type = 'button'; ka.appendChild(kb);
+        var kf = el('button', 'galdel', 'Expressions'); kf.type = 'button'; ka.appendChild(kf);
+        kf.addEventListener('click', function () {
+          if (!kp.hidden && kp.dataset.which === 'faces') { kp.hidden = true; return; } kp.hidden = false; kp.dataset.which = 'faces';
+          facesPanel(kp, { ref: DBX.collection('characters').doc('_kingkong'), name: 'Gorilla', nick: kk.nick, faces: kk.faces, face0: kk.face0, entry: function () { return kk; }, base: function () { kk.file = KONG.asset; return Promise.resolve(kk); }, saved: function () {} });
+        });
         kb.addEventListener('click', function () {
-          kp.hidden = !kp.hidden; if (kp.hidden) return; kp.textContent = '';
+          if (!kp.hidden && kp.dataset.which === 'edit') { kp.hidden = true; return; } kp.hidden = false; kp.dataset.which = 'edit'; kp.textContent = '';
           var nl = el('label', 'field', 'Character name (on the box and the name plate)'), ni = el('input'); ni.type = 'text'; ni.id = 'admKKNick'; ni.maxLength = 20; ni.value = typeof kk.nick === 'string' ? kk.nick : 'Rocco'; nl.htmlFor = ni.id;
           kp.appendChild(nl); kp.appendChild(ni);
           var l = el('label', 'field', 'Print note'), i = el('input'); i.type = 'text'; i.id = 'admKKNote'; i.maxLength = 80; i.value = kk.note || ''; l.htmlFor = i.id;
@@ -7974,6 +8100,7 @@ var DECO = (function () {
             var prev = kk.colorable || [], on = function (g) { return kcb[g] && kcb[g].checked; };
             var cols = prev.filter(on).concat(kongGroups().filter(function (g) { return on(g) && prev.indexOf(g) < 0; }));   // keep the usual order, new ones at the end
             var nk = ni.value.trim(), doc = { note: n, rest: rv, colorable: cols, nick: nk, updated: Date.now() }; if (KONG.asset) doc.asset = KONG.asset;   // keep the link to his file
+            if ((kk.faces || []).length) { doc.faces = kk.faces; if (kk.face0) doc.face0 = kk.face0; }
             DBX.collection('characters').doc('_kingkong').set(doc).then(function () { kk.nick = nk; builtInSet({ note: n, rest: rv, colorable: cols, nick: nk }); m.textContent = 'Saved. The preview and downloads use it now.'; goFlash(sv); })
               .catch(function () { m.textContent = 'That didn\u2019t work. Try again.'; }).then(function () { sv.disabled = false; });
           });
@@ -8010,6 +8137,7 @@ var DECO = (function () {
         else chChip(chips, 'Live', 'live');
         if (data.badge) chChip(chips, data.badge === 'new' ? 'NEW' : '\u2605 Featured', 'bdg');
         var nCol = (data.colorable || []).length; chChip(chips, nCol ? nCol + (nCol === 1 ? ' color' : ' colors') + ' to change' : 'Colors locked');
+        var fxN = (data.faces || []).filter(function (f) { return !f.off; }).length, fxChip = el('span', 'chchip', fxN + (fxN === 1 ? ' expression' : ' expressions')); fxChip.hidden = !fxN; chips.appendChild(fxChip);
         if ((data.history || []).length) chChip(chips, (data.history || []).length + ' earlier ' + ((data.history || []).length === 1 ? 'file' : 'files'));
         info.appendChild(chips); row.appendChild(info);
         row.appendChild(statCell(data.name));
@@ -8017,20 +8145,28 @@ var DECO = (function () {
         function btn(t) { var b = el('button', 'galdel', t); b.type = 'button'; acts.appendChild(b); return b; }
         var tryB = btn('Try it'); if (!LIB.some(function (e) { return e.id === 'c-' + d.id; })) { tryB.disabled = true; tryB.title = 'Publish it first to try it in the preview'; }
         tryB.addEventListener('click', function () { chTry('c-' + d.id); });
-        var ed = btn('Edit'), rp = btn('Replace file'), hs = (data.history || []).length ? btn('History') : null, pub = btn(data.published ? 'Hide' : 'Publish'), del = btn('Delete'); del.classList.add('danger');
+        var ed = btn('Edit'), fx = btn('Expressions'), rp = btn('Replace file'), hs = (data.history || []).length ? btn('History') : null, pub = btn(data.published ? 'Hide' : 'Publish'), del = btn('Delete'); del.classList.add('danger');
         if (hs) hs.addEventListener('click', function () { open('history'); });
         function open(which) {
           if (!panel.hidden && panel.dataset.which === which) { panel.hidden = true; return; }
           panel.hidden = false; panel.dataset.which = which; panel.textContent = '';
           function saveTo(buf, extra) {
             return function (out) {
-              var upd = Object.assign(out, extra || {}, { updated: Date.now() });
+              var upd = Object.assign(out, extra || {}, { updated: Date.now() }), fxOn = (data.faces || []).length;
+              if (fxOn) try { upd.face0 = { name: (data.face0 && data.face0.name) || 'Grumpy', thumb: makeThumb(applySlotNames(BX.parse3MF(buf), upd.slots || data.slots), null, true) || '' }; } catch (e) {}   // the normal face's small picture
               return DBX.collection('characters').doc(d.id).update(upd).then(function () {
                 var merged = Object.assign({}, data, upd); refreshChar(d.id, merged, buf); data = merged;
                 nameEl.textContent = data.name;
-                return which === 'edit' ? 'Saved. The library shows the changes now.' : 'Replaced. Saved and shared designs keep working with the new file.';
+                return which === 'edit' ? 'Saved. The library shows the changes now.' : 'Replaced. Saved and shared designs keep working with the new file.' + (fxOn ? ' Open Expressions to check the faces with it.' : '');
               });
             };
+          }
+          if (which === 'faces') {
+            facesPanel(panel, { ref: DBX.collection('characters').doc(d.id), name: data.name, nick: data.nick, faces: data.faces, face0: data.face0,
+              entry: function () { return libOf('c-' + d.id); },
+              base: function () { var e = libOf('c-' + d.id); return e ? Promise.resolve(e) : fetchAsset(data.asset).then(function (buf) { var ps = applySlotNames(BX.parse3MF(buf), data.slots); if (!ps.length) throw new Error('empty'); return { id: 'c-' + d.id, parts: ps, slots: data.slots, file: data.asset }; }); },
+              saved: function (f, f0) { data.faces = f; data.face0 = f0; fxN = f.filter(function (x) { return !x.off; }).length; fxChip.textContent = fxN + (fxN === 1 ? ' expression' : ' expressions'); fxChip.hidden = !fxN; } });
+            return;
           }
           if (which === 'history') {
             panel.appendChild(el('b', '', 'Earlier files for ' + data.name));
@@ -8068,6 +8204,7 @@ var DECO = (function () {
           }
         }
         ed.addEventListener('click', function () { open('edit'); });
+        fx.addEventListener('click', function () { open('faces'); });
         rp.addEventListener('click', function () { open('replace'); });
         pub.addEventListener('click', function () { DBX.collection('characters').doc(d.id).update({ published: !data.published }).then(function () { toast(data.published ? 'Hidden from the library (reload to see it go).' : 'Published.'); adminList(host); }); });
         del.addEventListener('click', function () { if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'Sure?'; return; } DBX.collection('characters').doc(d.id).delete().then(function () { toast('Deleted.'); adminList(host); }); });
@@ -10784,7 +10921,7 @@ var DECO = (function () {
     if (!parts.length) { dlNote.textContent = 'Nothing to download for that piece.'; return; }
     parts.forEach(function (o) { o.copies = PLAN.copies; });
     var tpl = tplFor(PLAN.printer);
-    var base = 'Boxedable-' + (safe(S.title) || 'design') + '-' + (current === 'clicker' ? 'Clicker' : 'Normal') + (S.name.trim() ? '-' + safe(S.name) : '');
+    var base = 'Boxedable-' + (safe(S.title) || 'design') + '-' + (current === 'clicker' ? 'Clicker' : 'Normal') + (S.name.trim() ? '-' + safe(S.name) : '') + (faceTag() && which !== 'box' && which !== 'display' && which !== 'tray' && which !== 'storage' ? '-' + safe(faceTag()) : '');
     if (which !== 'all') base += which === 'box' ? '-Box' : which === 'blind' ? '-Blind-box' : which === 'display' ? '-Display-box' : which === 'tray' ? '-Seller-tray' : which === 'storage' ? '-Storage-box' : '-Character';
     var btn = which === 'all' ? dlBtn : which === 'box' ? dlBoxB : which === 'blind' ? dlBlind : which === 'display' ? dlDisplay : which === 'tray' ? document.getElementById('dlTray') : which === 'storage' ? document.getElementById('dlStorage') : dlChar, lab = btn.querySelector('span') || btn;
     busy = true; syncDownload(); lab.textContent = 'Building\u2026'; dlNote.textContent = 'Full-detail files take a few seconds.';
@@ -12210,10 +12347,10 @@ var DECO = (function () {
   function pieceThumb(piece) {   // the piece as it will print, in its chosen colors
     return makeThumb((piece.parts || []).filter(function (p) { return !p.enforcer; }).map(function (p) { return { name: 'fixed-x', geom: p.geom, filColor: p.color }; }), piece.box ? 'box' : 'char');
   }
-  function makeThumb(parts, view) {
+  function makeThumb(parts, view, face) {
     // small studio render of the character in its default colors
     try {
-      var size = 220, r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      var eyeM = [], size = face ? 112 : 220, r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
       r.setSize(size, size); r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = SOFT_TONE;   // full-strength colors, soft highlights
       var sc = new THREE.Scene(), grp = new THREE.Group(); sc.add(grp); grp.rotation.x = -Math.PI / 2;
       if (scene.environment) sc.environment = scene.environment;
@@ -12231,6 +12368,7 @@ var DECO = (function () {
         var matte = /^(eyes?|pupils?|iris(es)?)$/.test(c.group);
         grp.add(new THREE.Mesh(p.geom, new THREE.MeshPhysicalMaterial(matte ? { color: new THREE.Color(p.filColor || seen[c.group]).convertSRGBToLinear(), roughness: 0.85, clearcoat: 0, envMapIntensity: 0.1 * L }
           : { color: softWhite(new THREE.Color(p.filColor || seen[c.group]).convertSRGBToLinear()), roughness: 0.48, clearcoat: 0.6, clearcoatRoughness: 0.25, envMapIntensity: 0.28 * L })));
+        if (/^(eyes?|eyewhites?|eyeballs?|whites?|sclera|iris(es)?|pupils?|eyelids?|lids?)$/.test(c.group)) eyeM.push(grp.children[grp.children.length - 1]);
       });
       grp.updateMatrixWorld(true);
       if (AO && AO.group) try {   // soft shading in the creases, worked out on copies of the shapes
@@ -12240,8 +12378,15 @@ var DECO = (function () {
       var bb = new THREE.Box3().setFromObject(grp), ctr = new THREE.Vector3(), sz = new THREE.Vector3(); bb.getCenter(ctr); bb.getSize(sz);
       var cam = new THREE.PerspectiveCamera(28, 1, 0.5, 2000), dist = (sz.length() / 2) / Math.sin(THREE.MathUtils.degToRad(14)) * (view ? 1.08 : 0.77);   // character selection sits about 30% closer   // fits the whole piece from any angle
       cam.position.copy(ctr).add(new THREE.Vector3(0.354, 0.707, 0.612).normalize().multiplyScalar(dist)); cam.lookAt(ctr);
+      if (face) {   // straight on, zoomed in on the eyes and the mouth
+        var eb = new THREE.Box3();
+        eyeM.forEach(function (m) { m.geometry.computeBoundingBox(); eb.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld)); });
+        if (eb.isEmpty()) { eb.copy(bb); eb.min.y = ctr.y; }
+        var ec = eb.getCenter(new THREE.Vector3()), es = eb.getSize(new THREE.Vector3()), half = Math.max(es.x * 0.6, es.y * 0.85, 7);
+        ec.y -= half * 0.2; cam.position.copy(ec).add(new THREE.Vector3(-0.2, 0.2, 1).normalize().multiplyScalar(half / Math.tan(THREE.MathUtils.degToRad(14)))); cam.lookAt(ec);
+      }
       r.render(sc, cam);
-      var url = r.domElement.toDataURL('image/png');
+      var url = face ? r.domElement.toDataURL('image/webp', 0.86) : r.domElement.toDataURL('image/png');
       grp.children.forEach(function (m) { m.material.dispose(); if (m.userData.ownGeom) m.geometry.dispose(); });
       r.dispose(); if (r.forceContextLoss) r.forceContextLoss();
       return url;
@@ -12361,15 +12506,114 @@ var DECO = (function () {
       seg.appendChild(b);
     });
   }
+  // ---------- expressions: the same character with another face (Admin > Characters > Expressions) ----------
+  var FACE = { next: '', tok: 0, want: null };
+  function libOf(id) { return LIB.filter(function (x) { return x.id === id; })[0] || null; }
+  function faceDef(e, id) { return (id && e && (e.faces || []).filter(function (f) { return f.id === id; })[0]) || null; }
+  function faceReady(e, id) { return !id || !!(e.faceParts && e.faceParts[id]); }
+  function partsOf(e) { return (e.face && e.faceParts && e.faceParts[e.face]) || e.parts; }
+  function faceName0(e) { return (e.face0 && e.face0.name) || 'Grumpy'; }
+  function faceTag() { var e = libOf(libSel), f = e && faceDef(e, e.face); return f ? f.name : ''; }
+  function sameGeom(a, b) {
+    var x = a.attributes.position, y = b.attributes.position; if (x.count !== y.count) return false;
+    for (var i = 0, A = x.array, B = y.array; i < A.length; i++) if (Math.abs(A[i] - B[i]) > 1e-4) return false;
+    return true;
+  }
+  function nearGeom(a, b) {   // Gorilla's stored file is rounded and ordered differently: compare size, place, surface and volume instead
+    var f = function (g) {
+      var p = g.attributes.position, ix = g.index, n = ix ? ix.count : p.count, A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), ar = 0, vo = 0, at = function (v, k) { v.fromBufferAttribute(p, ix ? ix.getX(k) : k); };
+      for (var i = 0; i < n; i += 3) { at(A, i); at(B, i + 1); at(C, i + 2); vo += A.dot(B.clone().cross(C)) / 6; ar += B.sub(A).cross(C.sub(A)).length() / 2; }
+      g.computeBoundingBox(); return g.boundingBox.min.toArray().concat(g.boundingBox.max.toArray(), ar / 50, vo / 200);
+    }, x = f(a), y = f(b); return x.every(function (v, i) { return Math.abs(v - y[i]) < 0.02; });
+  }
+  // read an expression file: color names come from the character, and parts that didn't change reuse the shapes already on screen
+  // f.own lists the parts that differ from the standard file, f.base the standard file it was made for: when that file is replaced later, every other part comes from the new one
+  function faceBuild(e, buf, f) {
+    var parts = BX.parse3MF(buf), base = e.parts, free = base.slice();
+    if (e.id === 'kingkong') {   // his stored file has named parts (Fur, Skin...): find each part's twin by size and place
+      var mid = function (g) { g.computeBoundingBox(); return g.boundingBox.getCenter(new THREE.Vector3()); };
+      parts = parts.map(function (p) {
+        var c = mid(p.geom), best = null, bd = 1e9;
+        free.forEach(function (b) { if (triCountOf(b.geom) !== triCountOf(p.geom)) return; var d = mid(b.geom).distanceTo(c); if (d < bd) { bd = d; best = b; } });
+        if (!best) throw new Error('parts');
+        free.splice(free.indexOf(best), 1); var q = {}; Object.keys(best).forEach(function (k) { q[k] = best[k]; }); q.geom = p.geom; q.k = base.indexOf(best); return q;
+      });
+    } else { parts = applySlotNames(parts, e.slots); if (parts.length === base.length) parts.forEach(function (p, i) { p.k = i; }); }
+    if (f && f.own && f.base && e.file && f.base !== e.file && parts.length === base.length) return faceMerge(base, parts, f.own);
+    parts.forEach(function (p) { var b = base.filter(function (x) { return x.geom !== p.geom && x.name === p.name && triCountOf(x.geom) === triCountOf(p.geom) && (e.id === 'kingkong' ? nearGeom : sameGeom)(x.geom, p.geom); })[0]; if (b) { p.geom = b.geom; p.same = true; } else p.same = false; });
+    return parts;
+  }
+  function faceMerge(base, parts, own) {
+    var by = {}, ds = [[], [], []], mid = function (g) { g.computeBoundingBox(); return g.boundingBox.getCenter(new THREE.Vector3()).toArray(); };
+    parts.forEach(function (p) { by[p.k] = p; });
+    base.forEach(function (b, k) { if (own.indexOf(k) >= 0 || !by[k]) return; var x = mid(b.geom), y = mid(by[k].geom); ds.forEach(function (d, i) { d.push(x[i] - y[i]); }); });
+    var sh = ds.map(function (d) { d.sort(function (a, b) { return a - b; }); return d.length ? d[d.length >> 1] : 0; });   // a slicer may save the whole character a little shifted: most parts agree on how much
+    return base.map(function (b, k) { if (own.indexOf(k) < 0 || !by[k]) return b; var p = by[k]; if (sh.some(function (v) { return Math.abs(v) > 1e-4; })) { p.geom = p.geom.clone(); p.geom.translate(sh[0], sh[1], sh[2]); } return p; });
+  }
+  function faceLoad(e, id) {
+    var f = faceDef(e, id); if (!f) return Promise.reject(new Error('gone'));
+    if (faceReady(e, id)) return Promise.resolve();
+    e.faceLoads = e.faceLoads || {};
+    if (!e.faceLoads[id]) e.faceLoads[id] = assetText(f.asset).then(function (t) {
+      var ps = faceBuild(e, b64ToBuf(t.trim()), f); if (!ps.length) throw new Error('empty');
+      e.faceParts = e.faceParts || {}; e.faceParts[id] = ps;
+    }).catch(function (er) { delete e.faceLoads[id]; e.faceBad = e.faceBad || {}; e.faceBad[id] = true; throw er; });
+    return e.faceLoads[id];
+  }
+  function faceSwap(e, id) {   // change only the face: colors, name and box stay
+    if ((e.face || '') === id || e.id !== libSel) return;
+    var st = captureState(); st.face = id;
+    e.keepCols = Object.assign(e.keepCols || {}, st.colors); st.colors = Object.assign({}, e.keepCols);   // a sleeping face has no pupils: remember their color for when the eyes open again
+    e.face = id; selectChar(libSel); applyState(st);
+  }
+  function facePick(e, id, byHand) {
+    var tok = ++FACE.tok; FACE.want = { c: e.id, f: id };
+    if (!faceReady(e, id)) renderFaces();
+    return faceLoad(e, id).catch(function (er) { if (id) throw er; }).then(function () {
+      if (tok !== FACE.tok) return; FACE.want = null;
+      if (libSel === e.id) { faceSwap(e, id); if (byHand) { if (SFX) SFX.play('tap'); if (!reduce && !RIG.hopT) { RIG.hopT = performance.now(); } } histSoon(); }
+      renderFaces();
+    }, function () { if (tok !== FACE.tok) return; FACE.want = null; renderFaces(); if (byHand) toast('Couldn\u2019t load that expression. Try again.'); });
+  }
+  // a saved design may ask for a face that isn't downloaded yet: show the normal one, then change when it arrives
+  function faceForState(st) {
+    var e = libOf(st.char || libSel), want = st.face || ''; FACE.next = ''; if (!e) return null;
+    if (want && !faceDef(e, want)) want = '';   // removed in Admin since
+    var ready = faceReady(e, want), now = ready ? want : '';
+    if (e.id === libSel) { if ((e.face || '') !== now) { e.face = now; selectChar(libSel); } } else FACE.next = now;
+    var w = FACE.want; if (w && !(w.c === e.id && (e.face || '') === now && ready)) { FACE.tok++; FACE.want = null; }   // another design opened: forget the face that was still loading
+    return ready || SHELF.quiet ? null : function () { facePick(e, want); };
+  }
+  function renderFaces() {
+    var row = document.getElementById('faceRow'), g = document.getElementById('faceGrid'), e = libOf(libSel);
+    var list = e ? (e.faces || []).filter(function (f) { return !f.off || f.id === e.face; }) : [];
+    row.hidden = !list.length; if (!list.length) { g.textContent = ''; return; }
+    if (!(e.face0 && e.face0.thumb) && !e.thumb0) e.thumb0 = makeThumb(e.parts, null, true) || e.thumb;
+    var was = g.contains(document.activeElement) ? document.activeElement.dataset.face : null, x = g.scrollLeft; g.textContent = '';
+    [{ id: '', name: faceName0(e), thumb: (e.face0 && e.face0.thumb) || e.thumb0 }].concat(list).forEach(function (f) {
+      var b = el('button', 'facebtn'); b.type = 'button'; b.dataset.face = f.id; b.title = f.name;
+      var wait = FACE.want && FACE.want.c === e.id, on = wait ? FACE.want.f === f.id : (e.face || '') === f.id;
+      b.setAttribute('aria-pressed', String(on)); if (wait && on && !faceReady(e, f.id)) { b.classList.add('busy'); b.setAttribute('aria-busy', 'true'); }
+      if (f.thumb) { var im = el('img'); im.src = f.thumb; im.alt = ''; b.appendChild(im); } else b.appendChild(el('span', 'ph', f.name.charAt(0)));
+      b.appendChild(el('span', '', f.name));
+      b.addEventListener('click', function () { if ((e.face || '') === f.id && !FACE.want) return; facePick(e, f.id, true); });
+      b.addEventListener('pointerenter', function (ev) { if (ev.pointerType === 'mouse') faceLoad(e, f.id).catch(function () {}); });   // start early, so the tap feels instant
+      g.appendChild(b); if (was === f.id) b.focus({ preventScroll: true });
+    });
+    g.style.setProperty('--fc', list.length + 1 <= 4 ? 4 : list.length + 1 <= 6 ? 3 : 4); g.scrollLeft = x;
+    var cur = g.querySelector('[aria-pressed="true"]'); if (cur && g.scrollWidth > g.clientWidth + 4) { var l = cur.offsetLeft - g.offsetLeft; if (l < g.scrollLeft || l + cur.offsetWidth > g.scrollLeft + g.clientWidth) g.scrollLeft = Math.max(0, l - 30); }
+  }
   function selectChar(id) {
     var e = LIB.filter(function (x) { return x.id === id; })[0]; if (!e) return;
+    if (id !== libSel) { e.keepCols = null; e.face = FACE.next && faceDef(e, FACE.next) && faceReady(e, FACE.next) ? FACE.next : ''; if (FACE.want && FACE.want.c !== id) { FACE.tok++; FACE.want = null; } }   // a new character starts with its normal face
+    FACE.next = '';
     // keep the box choices when swapping characters
     var keep = {}; S.groupOrder.forEach(function (g) { if (onBox(g) || SUB[g]) keep[g] = S.groups[g].color; });
     var typed = S.name.trim(), lc = typed.toLowerCase();
     var isCharName = LIB.some(function (x) { return [x.nick, x.name].some(function (n) { return n && String(n).trim().toLowerCase() === lc; }); });   // 'Gorilla', 'Rocco'...: follows the character
     var customName = typed && typed !== (S.defaultName || '') && !isCharName && (S.nameTyped || !(typeof BORROW !== 'undefined' && BORROW && BORROW.on)) ? S.name : null;   // someone else's name doesn't stick to your new character
     libSel = id; renderLib();
-    var place = fitChar(e.parts);
+    var place = fitChar(partsOf(e));
     var objs = [{ name: e.name, file: 'Character', assemble: place.assemble, enforcers: e.enforcers || [], note: e.note || '' }, { name: 'Box', file: 'Box', assemble: [0, 0, 0] }];
     S.mainGroup = place.main;
     var raw = place.parts.map(function (p) { return { name: p.name, obj: 0, geom: p.geom, slot: p.slot, filColor: p.filColor }; }).concat(currentBoxParts().map(function (p) { return { name: p.name, obj: 1, geom: p.geom }; }));
@@ -12388,7 +12632,7 @@ var DECO = (function () {
     S.defaultName = e.nick || e.name; S.name = customName !== null ? customName : S.defaultName;
     document.getElementById('name').value = S.name; rebuildName();
     Object.keys(keep).forEach(function (g) { if (S.groups[g]) setColor(g, keep[g]); });
-    renderColors(); syncDownload();
+    renderColors(); syncDownload(); renderFaces();
     libNote.textContent = shownName(e) + ' is in the box. Your box settings stay the same when you switch.';
     var cc = document.getElementById('charColSec'); if (cc && !cc.hidden) cc.open = true;   // show the colors right away
     setTimeout(function () { S.parts.forEach(function (p) { if (p.obj === 0) proxyOf(p.mesh); }); }, 700);   // get the hover stand-ins ready ahead of the first mouse move
