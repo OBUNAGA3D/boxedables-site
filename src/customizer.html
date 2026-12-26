@@ -213,6 +213,9 @@ details.card > summary::after { transition: none; }
 .fxacts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .fxsave { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
 .fxsave .note { margin: 0; }
+.fxsave[hidden] { display: none; }
+#fxManyFile { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.fxmany > .admbox { margin-top: 12px; }
 @media (max-width: 560px) { .fxrow { grid-template-columns: 60px minmax(0, 1fr); } .fxacts { grid-column: 1 / -1; justify-content: flex-start; } }
 .libtile.add { border-style: dashed; border-color: var(--teal); }
 .libtile.add .ph { font: 600 34px "Fredoka", sans-serif; color: var(--teal); }
@@ -7958,8 +7961,10 @@ var DECO = (function () {
       todo.reduce(function (p, it) { return p.then(function () { return it.api.publish().catch(function () {}); }); }, Promise.resolve())
         .then(function () { allBtn.disabled = false; toast('Published ' + todo.filter(function (it) { return it.status === 'published'; }).length + ' of ' + todo.length + '.'); paint(); });
     });
+    var listHost = el('div');
+    if (DBX) { var fxb = el('div', 'admbox admadd'); body.appendChild(fxb); facesBox(fxb, listHost); }
     body.appendChild(el('b', 'admsub', 'Published characters'));
-    var listHost = el('div'); body.appendChild(listHost); adminList(listHost);
+    body.appendChild(listHost); adminList(listHost);
   }
   // ---------- Admin: published characters as cards ----------
   function chThumb(id, name) {
@@ -7976,7 +7981,7 @@ var DECO = (function () {
   function facesPanel(host, cx) {
     host.textContent = '';
     host.appendChild(el('b', '', 'Expressions for ' + (cx.nick || cx.name)));
-    host.appendChild(el('p', 'note', 'The same character with another face. Members pick one under the characters, and their colors stay. Color names come from the standard file, so there\u2019s nothing else to set.'));
+    if (!cx.many) host.appendChild(el('p', 'note', 'The same character with another face. Members pick one under the characters, and their colors stay. Color names come from the standard file, so there\u2019s nothing else to set.'));
     var wait = el('p', 'note', 'Loading the standard file\u2026'); host.appendChild(wait);
     cx.base().then(function (base) {
       wait.remove();
@@ -7986,15 +7991,15 @@ var DECO = (function () {
       fi.type = 'file'; fi.accept = '.3mf'; fi.multiple = true; fi.id = fid; dz.htmlFor = fid;
       dz.appendChild(el('b', '', 'Drop the expression 3MF files here')); dz.appendChild(el('span', '', 'or click to choose. You can add several at once.'));
       var bar = el('div', 'fxsave'), sv = el('button', 'go', 'Save expressions'), msg = el('p', 'note'); sv.type = 'button'; msg.setAttribute('role', 'status'); bar.appendChild(sv); bar.appendChild(msg);
-      host.appendChild(list); host.appendChild(fi); host.appendChild(dz); host.appendChild(bar);
+      host.appendChild(list); if (cx.many) bar = el('div', 'fxsave'), bar.appendChild(msg); else { host.appendChild(fi); host.appendChild(dz); } host.appendChild(bar);
       function touch() { dirty = true; paintBar(); }
-      function paintBar() { sv.disabled = busy || !dirty || rows.some(function (r) { return r.bad; }); msg.textContent = busy ? msg.textContent : rows.some(function (r) { return r.bad; }) ? 'Remove the files marked in red first.' : dirty ? 'Not saved yet.' : ''; }
+      function paintBar() { sv.disabled = busy || !dirty || rows.some(function (r) { return r.bad; }); msg.textContent = busy ? msg.textContent : rows.some(function (r) { return r.bad; }) ? 'Remove the files marked in red first.' : dirty ? 'Not saved yet.' : ''; if (cx.changed) cx.changed(); }
       function rowOf(r, i) {
         var w = el('div', 'fxrow' + (r.off ? ' off' : ''));
         if (r.thumb) { var im = el('img'); im.src = r.thumb; im.alt = ''; w.appendChild(im); } else w.appendChild(el('span', 'ph'));
         var mid = el('div'), inp = el('input'); inp.type = 'text'; inp.maxLength = 16; inp.value = r.name; inp.setAttribute('aria-label', i < 0 ? 'Name of the standard face' : 'Name of this expression');
         inp.addEventListener('input', function () { r.name = inp.value; touch(); }); mid.appendChild(inp);
-        mid.appendChild(el('small', r.bad ? 'bad' : r.warn ? 'warn' : '', i < 0 ? 'The standard file. Always first, and what everyone sees at the start.' : r.bad || r.warn || (r.buf ? 'New. Checked: fits like the standard one.' : r.off ? 'Hidden. Designs saved with it still work.' : 'Live')));
+        mid.appendChild(el('small', r.bad ? 'bad' : r.warn ? 'warn' : '', i < 0 ? 'The standard file. Always first, and what everyone sees at the start.' : r.bad || r.warn || (r.buf ? (r.again ? 'New file for this face. Checked: fits like the standard one.' : 'New. Checked: fits like the standard one.') : r.off ? 'Hidden. Designs saved with it still work.' : 'Live')));
         w.appendChild(mid); var old = i >= 0 && !r.buf && r.base && base.file && r.base !== base.file && r.seen !== base.file;
         if (old) { var sm = mid.querySelector('small'); sm.className = 'warn'; sm.textContent = r.own ? 'The standard file was replaced. Only the eyes come from this file now, the rest is new. Check it in the preview: if the eyes don\u2019t fit, add a new file.' : 'The standard file was replaced, and this one still shows the old body. Add a new file.'; }
         var ac = el('div', 'fxacts'); w.appendChild(ac); if (i < 0) return w;
@@ -8015,7 +8020,7 @@ var DECO = (function () {
       function check(r) {   // the face has to sit in the box and on the switch exactly like the standard one
         var ps; try { ps = faceBuild(base, r.buf); } catch (e) { ps = []; if (e && e.message === 'parts') { r.bad = 'The parts don\u2019t match the standard file, so the colors can\u2019t be matched.'; return; } }
         if (!ps.length) { r.bad = 'Couldn\u2019t read that file. Use a 3MF saved from Bambu Studio or OrcaSlicer.'; return; }
-        r.parts = ps; r.base = base.file || ''; r.own = ps.every(function (p) { return p.k >= 0; }) ? ps.filter(function (p) { return !p.same; }).map(function (p) { return p.k; }) : null; r.thumb = makeThumb(ps, null, true) || '';
+        r.parts = ps; r.base = base.file || ''; r.own = ps.every(function (p) { return p.k >= 0; }) ? ps.filter(function (p) { return !p.same; }).map(function (p) { return p.k; }) : null; r.thumb = makeThumb(ps, null, true, base.parts) || '';
         var A = fileFacts(base.parts, fitChar(base.parts)), B = fileFacts(ps, fitChar(ps)), so = socketProbe(ps), sb = socketProbe(base.parts);
         if (Math.ceil(r.buf.byteLength / 3) * 4 > 20 * 1048576) r.bad = mb(r.buf.byteLength) + ' is over the upload limit.';
         else if (ps.length === base.parts.length && ps.every(function (p) { return p.same; })) r.bad = 'This is the standard face again. Nothing changed in it.';
@@ -8026,16 +8031,22 @@ var DECO = (function () {
           var have = {}, extra = {}; base.parts.forEach(function (p) { have[BX.classify(p.name).group + (isGenericName(p.name) ? p.slot : '')] = 1; });
           ps.forEach(function (p) { var k = BX.classify(p.name).group + (isGenericName(p.name) ? p.slot : ''); if (!have[k]) extra[k] = p.slot; });
           if (Object.keys(extra).length) r.warn = 'Uses a filament the standard file doesn\u2019t have (' + Object.keys(extra).map(function (k) { return extra[k]; }).join(', ') + '). It keeps the color from the file.';
-          else if (ps.length !== base.parts.length) r.warn = ps.length + ' parts instead of ' + base.parts.length + '. Look at it in the preview after saving.';
+          else if (ps.length !== base.parts.length) r.warn = ps.length + ' parts instead of ' + base.parts.length + '. Is it the right character? Look at it in the preview after saving.';
         }
       }
+      function sortNew(r) {   // new faces line up in the usual order: Sleepy, Angry, Surprised, Side-eye, Asleep
+        var U = ['sleepy', 'angry', 'surprised', 'side-eye', 'asleep'], n = function (x) { return U.indexOf(x.name.trim().toLowerCase()); }, i = rows.length - 1;
+        if (n(r) >= 0) while (i > 0 && rows[i - 1].buf && !rows[i - 1].again && n(rows[i - 1]) > n(r)) { rows[i] = rows[i - 1]; rows[--i] = r; }
+      }
       function add(files) {
-        [].slice.call(files || []).reduce(function (q, f) {
+        return [].slice.call(files || []).reduce(function (q, f) {
           return q.then(function () {
             if (!/\.3mf$/i.test(f.name)) { toast(f.name + ' isn\u2019t a 3MF file.'); return; }
-            if (rows.length >= 12) { toast('Up to 12 expressions per character.'); return; }
             msg.textContent = 'Checking ' + f.name + '\u2026';
-            return f.arrayBuffer().then(function (buf) { return new Promise(function (res) { setTimeout(function () { var r = { id: newId(), name: guess(f.name), buf: buf }; check(r); rows.push(r); touch(); paint(); res(); }, 20); }); });
+            return f.arrayBuffer().then(function (buf) { return new Promise(function (res) { setTimeout(function () { var nm = guess(f.name), at = -1; rows.forEach(function (x, i) { if (x.name.trim().toLowerCase() === nm.toLowerCase()) at = i; });
+              if (at < 0 && rows.length >= 12) { toast('Up to 12 expressions per character.'); res(); return; }
+              var r = at < 0 ? { id: newId(), name: nm, buf: buf } : { id: rows[at].id, name: rows[at].name, off: rows[at].off, buf: buf, again: true };   // the same name again is a newer file for that face: saved designs keep it
+              check(r); if (at >= 0) rows[at] = r; else { rows.push(r); sortNew(r); } touch(); paint(); res(); }, 20); }); });
           });
         }, Promise.resolve()).catch(function () { toast('Couldn\u2019t read that file.'); });
       }
@@ -8043,23 +8054,93 @@ var DECO = (function () {
       ['dragenter', 'dragover'].forEach(function (t) { dz.addEventListener(t, function (e) { e.preventDefault(); dz.classList.add('over'); }); });
       ['dragleave', 'dragend'].forEach(function (t) { dz.addEventListener(t, function () { dz.classList.remove('over'); }); });
       dz.addEventListener('drop', function (e) { e.preventDefault(); dz.classList.remove('over'); add(e.dataTransfer && e.dataTransfer.files); });
-      sv.addEventListener('click', function () {
+      function saveAll() {
         var names = [zero].concat(rows).map(function (r) { return r.name.trim().toLowerCase(); });
-        if (names.some(function (n) { return !n; })) { toast('Give every expression a name.'); return; }
-        if (names.some(function (n, i) { return names.indexOf(n) !== i; })) { toast('Two expressions have the same name.'); return; }
+        if (names.some(function (n) { return !n; })) { toast('Give every expression a name.'); return Promise.resolve(false); }
+        if (names.some(function (n, i) { return names.indexOf(n) !== i; })) { toast('Two expressions have the same name.'); return Promise.resolve(false); }
         busy = true; paintBar(); var fresh = rows.filter(function (r) { return r.buf && !r.asset; }), n = 0;
-        fresh.reduce(function (q, r) { return q.then(function () { msg.textContent = 'Uploading ' + (++n) + ' of ' + fresh.length + '\u2026'; return uploadAsset(r.buf).then(function (up) { r.asset = up.id; }); }); }, Promise.resolve()).then(function () {
+        return fresh.reduce(function (q, r) { return q.then(function () { msg.textContent = 'Uploading ' + (++n) + ' of ' + fresh.length + '\u2026'; return uploadAsset(r.buf).then(function (up) { r.asset = up.id; }); }); }, Promise.resolve()).then(function () {
           msg.textContent = 'Saving\u2026';
           var faces = rows.map(function (r) { return { id: r.id, name: r.name.trim(), asset: r.asset, thumb: r.thumb || '', off: !!r.off, own: r.own || null, base: r.base || '', seen: r.seen || '' }; }), face0 = { name: zero.name.trim(), thumb: zero.thumb };
           return cx.ref.update({ faces: faces, face0: face0 }).then(function () {
             var e = cx.entry(); cx.faces = faces; cx.face0 = face0;
             if (e) { e.faceParts = e.faceParts || {}; rows.forEach(function (r) { if (r.parts) e.faceParts[r.id] = r.parts; }); e.faces = faces; e.face0 = face0; if (e.face && !faceDef(e, e.face)) { if (libSel === e.id) faceSwap(e, ''); else e.face = ''; } renderFaces(); }
-            rows.forEach(function (r) { delete r.buf; delete r.parts; }); busy = false; dirty = false; paint(); goFlash(sv); msg.textContent = 'Saved.' + (e ? ' Members can pick them now.' : ' They show up when the character is published.'); cx.saved(faces, face0);
+            rows.forEach(function (r) { delete r.buf; delete r.parts; delete r.again; }); busy = false; dirty = false; paint(); goFlash(sv); msg.textContent = 'Saved.' + (e ? ' Members can pick them now.' : ' They show up when the character is published.'); cx.saved(faces, face0); return true;
           });
-        }).catch(function (e) { busy = false; paintBar(); msg.textContent = e && e.message === 'no-assets' ? 'Uploading files needs editor access to this page.' : 'That didn\u2019t work. Try again.'; });
-      });
+        }).catch(function (e) { busy = false; paintBar(); msg.textContent = e && e.message === 'no-assets' ? 'Uploading files needs editor access to this page.' : 'That didn\u2019t work. Try again.'; return false; });
+      }
+      sv.addEventListener('click', saveAll);
       paint();
-    }).catch(function () { wait.className = 'planwarn'; wait.textContent = 'Couldn\u2019t load the standard file. Reload the page and try again.'; });
+      if (cx.many) cx.many({ add: add, save: saveAll, bad: function () { return rows.some(function (r) { return r.bad; }); }, dirty: function () { return dirty; } });
+    }).catch(function () { wait.className = 'planwarn'; wait.textContent = 'Couldn\u2019t load the standard file. Reload the page and try again.'; if (cx.many) cx.many(null); });
+  }
+  // One box for the expression files of all characters: the file name says whose face it is ("Mochi Sleepy.3mf"), then one Save for everything
+  function facesBox(box, listHost) {
+    box.appendChild(el('b', 'admsub', 'Add expressions'));
+    box.appendChild(el('p', 'note', 'Drop the faces of all your characters at once. The site sorts them by file name, so start each name with the character, like \u201cMochi Sleepy.3mf\u201d.'));
+    var fi = el('input'), dz = el('label', 'dropzone'), out = el('div', 'fxmany'), miss = el('div'), bar = el('div', 'fxsave'), sv = el('button', 'go', 'Save all expressions'), msg = el('p', 'note'), G = {}, busy = false;
+    fi.type = 'file'; fi.accept = '.3mf'; fi.multiple = true; fi.id = 'fxManyFile'; dz.htmlFor = fi.id; sv.type = 'button'; msg.setAttribute('role', 'status');
+    dz.appendChild(el('b', '', 'Drop expression 3MF files here')); dz.appendChild(el('span', '', 'or click to choose. All characters together.'));
+    bar.appendChild(sv); bar.appendChild(msg); bar.hidden = true;
+    [fi, dz, miss, out, bar].forEach(function (x) { box.appendChild(x); });
+    var plain = function (t) { return ' ' + String(t || '').toLowerCase().replace(/\.3mf$/, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' '; };
+    var groups = function () { return Object.keys(G).map(function (k) { return G[k]; }); };
+    function paint(keep) {
+      var g = groups(), bad = g.some(function (x) { return x.api && x.api.bad(); }), todo = g.filter(function (x) { return x.api && x.api.dirty(); }).length;
+      bar.hidden = !g.length; sv.disabled = busy || bad || !todo;
+      if (!busy && !keep) msg.textContent = bad ? 'Remove the files marked in red first.' : todo ? 'Ready: ' + todo + (todo === 1 ? ' character.' : ' characters.') + ' Not saved yet.' : '';
+    }
+    function group(c) {
+      if (G[c.id]) return G[c.id].ready;
+      var g = G[c.id] = { c: c, host: el('div', 'admbox') }; out.appendChild(g.host);
+      g.ready = new Promise(function (res) {
+        facesPanel(g.host, { ref: DBX.collection('characters').doc(c.doc), name: c.name, nick: c.nick, faces: c.data.faces, face0: c.data.face0, changed: function () { paint(); }, saved: function () {},
+          entry: function () { return libOf(c.id); },
+          base: function () { var e = libOf(c.id); if (c.id === 'kingkong') { e.file = KONG.asset; return Promise.resolve(e); } return e ? Promise.resolve(e) : fetchAsset(c.data.asset).then(function (buf) { var ps = applySlotNames(BX.parse3MF(buf), c.data.slots); if (!ps.length) throw new Error('empty'); return { id: c.id, parts: ps, slots: c.data.slots, file: c.data.asset }; }); },
+          many: function (api) { g.api = api; res(g); } });
+      });
+      return g.ready;
+    }
+    function add(files) {
+      files = [].slice.call(files || []); if (!files.length || busy) return; busy = true; miss.textContent = ''; bar.hidden = false; sv.disabled = true; msg.textContent = 'Reading the file names\u2026';
+      var lost = [], n = 0;
+      DBX.collection('characters').get().then(function (snap) {
+        var cs = [], kk = libOf('kingkong');
+        snap.docs.forEach(function (d) { if (d.id.charAt(0) !== '_') { var x = d.data(); cs.push({ id: 'c-' + d.id, doc: d.id, name: x.name, nick: x.nick || '', data: x }); } });
+        if (kk) cs.push({ id: 'kingkong', doc: '_kingkong', name: 'Gorilla', nick: kk.nick || '', data: kk });
+        var jobs = {};
+        files.forEach(function (f) {
+          var t = plain(f.name), best = null, len = 0, tie = false;
+          cs.forEach(function (c) { [c.nick, c.name].forEach(function (nm) { var k = plain(nm); if (k.length < 3 || t.indexOf(k) < 0) return; if (k.length > len) { best = c; len = k.length; tie = false; } else if (k.length === len && best !== c) tie = true; }); });
+          if (!/\.3mf$/i.test(f.name) || !best || tie) lost.push(f.name); else (jobs[best.id] = jobs[best.id] || { c: best, files: [] }).files.push(f);
+        });
+        var total = files.length - lost.length;
+        return Object.keys(jobs).reduce(function (q, k) {
+          return q.then(function () { return group(jobs[k].c); }).then(function (g) {
+            if (!g.api) return;
+            return jobs[k].files.reduce(function (q2, f) { return q2.then(function () { msg.textContent = 'Checking ' + (++n) + ' of ' + total + ': ' + f.name; return g.api.add([f]); }); }, Promise.resolve());
+          });
+        }, Promise.resolve());
+      }).then(function () {
+        if (lost.length) miss.appendChild(el('p', 'planwarn', 'Not added, because the name doesn\u2019t match one of your characters: ' + lost.join(', ') + '. Rename them like \u201cMochi Sleepy.3mf\u201d and drop them again.'));
+        busy = false; paint();
+      }).catch(function () { busy = false; paint(); msg.textContent = 'That didn\u2019t work. Try again.'; });
+    }
+    fi.addEventListener('change', function () { var f = [].slice.call(fi.files); fi.value = ''; add(f); });
+    ['dragenter', 'dragover'].forEach(function (t) { dz.addEventListener(t, function (e) { e.preventDefault(); dz.classList.add('over'); }); });
+    ['dragleave', 'dragend'].forEach(function (t) { dz.addEventListener(t, function () { dz.classList.remove('over'); }); });
+    dz.addEventListener('drop', function (e) { e.preventDefault(); dz.classList.remove('over'); add(e.dataTransfer && e.dataTransfer.files); });
+    sv.addEventListener('click', function () {
+      var todo = groups().filter(function (g) { return g.api && g.api.dirty(); }), n = 0, bad = []; busy = true; paint();
+      todo.reduce(function (q, g) {
+        return q.then(function () { msg.textContent = 'Saving ' + (g.c.nick || g.c.name) + ' (' + (++n) + ' of ' + todo.length + ')\u2026 Keep this page open.'; return g.api.save(); })
+          .then(function (ok) { if (ok) { g.host.remove(); delete G[g.c.id]; } else bad.push(g.c.nick || g.c.name); });
+      }, Promise.resolve()).then(function () {
+        busy = false; var ok = todo.length - bad.length; paint(true); bar.hidden = false; miss.textContent = '';
+        msg.textContent = (ok ? 'Saved ' + ok + (ok === 1 ? ' character' : ' characters') + '. Members can pick the new faces now.' : '') + (bad.length ? ' Not saved: ' + bad.join(', ') + '. Press Save again.' : ''); if (ok && !bad.length) goFlash(sv);
+        adminList(listHost);
+      });
+    });
   }
   function adminList(host) {
     if (!DBX) { host.appendChild(el('p', 'note', 'Sign in on the live page to see this.')); return; }
@@ -8155,7 +8236,17 @@ var DECO = (function () {
         function btn(t) { var b = el('button', 'galdel', t); b.type = 'button'; acts.appendChild(b); return b; }
         var tryB = btn('Try it'); if (!LIB.some(function (e) { return e.id === 'c-' + d.id; })) { tryB.disabled = true; tryB.title = 'Publish it first to try it in the preview'; }
         tryB.addEventListener('click', function () { chTry('c-' + d.id); });
-        var ed = btn('Edit'), fx = btn('Expressions'), rp = btn('Replace file'), hs = (data.history || []).length ? btn('History') : null, pub = btn(data.published ? 'Hide' : 'Publish'), del = btn('Delete'); del.classList.add('danger');
+        var ed = btn('Edit'), fx = btn('Expressions'), gf = btn('Download file'), rp = btn('Replace file'), hs = (data.history || []).length ? btn('History') : null, pub = btn(data.published ? 'Hide' : 'Publish'), del = btn('Delete'); del.classList.add('danger');
+        gf.title = 'Your original 3MF, exactly as you uploaded it';
+        // the stored file itself, unchanged (also for earlier files in History)
+        function getFile(b, asset, extra) {
+          if (!downloads) { toast('Downloads aren\u2019t available in this view.'); return; }
+          var t = b.textContent; b.disabled = true; b.textContent = 'Getting it\u2026';
+          fetchAsset(asset).then(function (buf) {
+            return downloads.save({ filename: String(data.name || 'Character').replace(/[^\w -]+/g, '').trim().replace(/\s+/g, '_') + '_Boxedables' + (extra || '') + '.3mf', data: new Blob([buf], { type: 'model/3mf' }) });
+          }).catch(function (e) { if (!(e && e.code === 'declined')) toast('Couldn\u2019t get that file. Try again.'); }).then(function () { b.disabled = false; b.textContent = t; });
+        }
+        gf.addEventListener('click', function () { getFile(gf, data.asset); });
         if (hs) hs.addEventListener('click', function () { open('history'); });
         function open(which) {
           if (!panel.hidden && panel.dataset.which === which) { panel.hidden = true; return; }
@@ -8183,6 +8274,7 @@ var DECO = (function () {
             panel.appendChild(el('p', 'note', 'Restoring swaps the current file with an earlier one. The current file goes into this list, so you can switch back.'));
             (data.history || []).forEach(function (h, hi) {
               var r = el('div', 'admrow'); r.appendChild(el('span', '', 'Version from ' + new Date(h.at).toLocaleString([], { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })));
+              var hg = el('button', 'galdel', 'Download'); hg.type = 'button'; r.appendChild(hg); hg.addEventListener('click', function () { getFile(hg, h.asset, '_' + new Date(h.at).toISOString().slice(0, 10)); });
               var rb = el('button', 'galdel', 'Restore'); rb.type = 'button'; r.appendChild(rb); panel.appendChild(r);
               rb.addEventListener('click', function () {
                 rb.disabled = true; rb.textContent = 'Restoring\u2026';
@@ -12359,7 +12451,7 @@ var DECO = (function () {
   function pieceThumb(piece) {   // the piece as it will print, in its chosen colors
     return makeThumb((piece.parts || []).filter(function (p) { return !p.enforcer; }).map(function (p) { return { name: 'fixed-x', geom: p.geom, filColor: p.color }; }), piece.box ? 'box' : 'char');
   }
-  function makeThumb(parts, view, face) {
+  function makeThumb(parts, view, face, std) {
     // small studio render of the character in its default colors
     try {
       var eyeM = [], size = face ? 112 : 220, r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -12391,6 +12483,7 @@ var DECO = (function () {
       var cam = new THREE.PerspectiveCamera(28, 1, 0.5, 2000), dist = (sz.length() / 2) / Math.sin(THREE.MathUtils.degToRad(14)) * (view ? 1.08 : 0.77);   // character selection sits about 30% closer   // fits the whole piece from any angle
       cam.position.copy(ctr).add(new THREE.Vector3(0.354, 0.707, 0.612).normalize().multiplyScalar(dist)); cam.lookAt(ctr);
       if (face) {   // straight on, zoomed in on the eyes and the mouth
+        if (std) { var em = std.filter(function (p) { return /^(eyes?|eyewhites?|eyeballs?|whites?|sclera|iris(es)?|pupils?|eyelids?|lids?)$/.test(BX.classify(p.name).group); }); if (em.length) eyeM = em.map(function (p) { var m = new THREE.Mesh(p.geom); m.matrixAutoUpdate = false; m.matrix.copy(grp.matrixWorld); m.updateMatrixWorld(true); return m; }); }
         var eb = new THREE.Box3();
         eyeM.forEach(function (m) { m.geometry.computeBoundingBox(); eb.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld)); });
         if (eb.isEmpty()) { eb.copy(bb); eb.min.y = ctr.y; }
@@ -12541,14 +12634,22 @@ var DECO = (function () {
   // read an expression file: color names come from the character, and parts that didn't change reuse the shapes already on screen
   // f.own lists the parts that differ from the standard file, f.base the standard file it was made for: when that file is replaced later, every other part comes from the new one
   function faceBuild(e, buf, f) {
-    var parts = BX.parse3MF(buf), base = e.parts, free = base.slice();
+    var parts = BX.parse3MF(buf), base = e.parts, free = base.slice(); if (!parts.length) return parts;
     if (e.id === 'kingkong') {   // his stored file has named parts (Fur, Skin...): find each part's twin by size and place
       var mid = function (g) { g.computeBoundingBox(); return g.boundingBox.getCenter(new THREE.Vector3()); };
-      parts = parts.map(function (p) {
-        var c = mid(p.geom), best = null, bd = 1e9;
-        free.forEach(function (b) { if (triCountOf(b.geom) !== triCountOf(p.geom)) return; var d = mid(b.geom).distanceTo(c); if (d < bd) { bd = d; best = b; } });
-        if (!best) throw new Error('parts');
-        free.splice(free.indexOf(best), 1); var q = {}; Object.keys(best).forEach(function (k) { q[k] = best[k]; }); q.geom = p.geom; q.k = base.indexOf(best); return q;
+      if (parts.length !== base.length) throw new Error('parts');
+      var twin = [], far = function (x, y) { var d = mid(x).distanceTo(mid(y)), m = x.boundingBox.getSize(new THREE.Vector3()), n = y.boundingBox.getSize(new THREE.Vector3()); return d + m.distanceTo(n) * 0.5; };
+      parts.forEach(function (p, i) {
+        var best = null, bd = 1e9; free.forEach(function (b) { if (triCountOf(b.geom) !== triCountOf(p.geom)) return; var d = mid(b.geom).distanceTo(mid(p.geom)); if (d < bd) { bd = d; best = b; } });
+        if (best) { twin[i] = best; free.splice(free.indexOf(best), 1); }
+      });
+      var pairs = []; parts.forEach(function (p, i) { if (!twin[i]) free.forEach(function (b) { pairs.push([far(b.geom, p.geom), i, b]); }); });   // eyelids and closed eyes are cut differently: the nearest one of about the same size
+      pairs.sort(function (x, y) { return x[0] - y[0]; }).forEach(function (q) { if (q[0] < 9 && !twin[q[1]] && free.indexOf(q[2]) >= 0) { twin[q[1]] = q[2]; free.splice(free.indexOf(q[2]), 1); } });
+      if (parts.some(function (p, i) { return !twin[i]; })) throw new Error('parts');
+      var votes = {}, reps = {}; parts.forEach(function (p, i) { var g = BX.classify(twin[i].name).group, v = votes[p.slot] = votes[p.slot] || {}; v[g] = (v[g] || 0) + 1; reps[g] = reps[g] || twin[i]; });
+      parts = parts.map(function (p, i) {   // a closed eye is printed with the skin filament, so it takes the skin's name and color
+        var t = twin[i], v = votes[p.slot], g = BX.classify(t.name).group, top = Object.keys(v).sort(function (x, y) { return v[y] - v[x]; })[0], from = v[top] > v[g] ? reps[top] : t, q = {};
+        Object.keys(from).forEach(function (k) { q[k] = from[k]; }); q.geom = p.geom; q.k = base.indexOf(t); return q;
       });
     } else { parts = applySlotNames(parts, e.slots); if (parts.length === base.length) parts.forEach(function (p, i) { p.k = i; }); }
     if (f && f.own && f.base && e.file && f.base !== e.file && parts.length === base.length) return faceMerge(base, parts, f.own);
