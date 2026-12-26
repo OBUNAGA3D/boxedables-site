@@ -8,21 +8,27 @@ def rep(a, b, n=1):
 
 # ---------- look ----------
 rep(".libtile.soon .ph { font: 700 26px \"Fredoka\", sans-serif; }", """.libtile.soon .ph { font: 700 26px "Fredoka", sans-serif; }
-.faces { margin: 2px 0 8px; padding: 8px 10px 9px; border: 3px solid var(--ink-dark); border-radius: 16px; background: #FFFFFF; box-shadow: 0 3px 0 var(--ink-dark); }
+.faces { position: relative; margin: 4px 0 10px; padding: 9px 11px 12px; border: 3px solid var(--ink-dark); border-radius: 18px; background: radial-gradient(rgba(255,255,255,.09) 1.6px, transparent 2px) 0 0 / 13px 13px, linear-gradient(180deg, #1FA79C 0%, #0F7F77 55%, #0A5F59 100%); box-shadow: inset 0 2px 0 rgba(255,255,255,.35), inset 0 -4px 0 rgba(0,0,0,.14), 0 4px 0 var(--ink-dark); }
 .faces[hidden] { display: none; }
-.faces > b { display: block; margin: 0 0 6px; font: 400 15px "Lilita One", sans-serif; color: var(--ink-dark); }
-.facegrid { display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 5px; scroll-snap-type: x proximity; }
-.facebtn { flex: 0 0 66px; scroll-snap-align: start; position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px 5px; border: 2.5px solid var(--ink-dark); border-radius: 13px; background: radial-gradient(circle at 50% 30%, #EAF6FF 0%, #74C2F5 55%, #2A82D0 100%); box-shadow: 0 3px 0 var(--ink-dark); color: var(--ink-dark); font: 700 11.5px "Figtree", sans-serif; cursor: pointer; transition: transform .08s, box-shadow .08s; }
-.facebtn:hover { transform: translateY(-1px); box-shadow: 0 4px 0 var(--ink-dark); }
-.facebtn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink-dark); }
-.facebtn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-.facebtn img, .facebtn .ph { width: 52px; height: 52px; object-fit: contain; display: grid; place-items: center; font: 700 22px "Fredoka", sans-serif; }
-.facebtn span:last-child { max-width: 100%; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
-.facebtn[aria-pressed="true"] { background: radial-gradient(circle at 50% 30%, #FFFFFF 0%, #FFE45C 55%, #F5B000 100%); }
-.facebtn.busy img { opacity: .45; }
-.facebtn.busy::before { content: ""; position: absolute; z-index: 2; top: 24px; left: 50%; width: 16px; height: 16px; margin-left: -10px; border: 3px solid rgba(16,48,45,.25); border-top-color: var(--ink-dark); border-radius: 50%; animation: libSpin .8s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .facebtn.busy::before { animation: none; } .facebtn { transition: none; } }
-@media (min-width: 901px) { .facegrid { display: grid; grid-template-columns: repeat(var(--fc, 4), minmax(0, 1fr)); overflow: visible; } .facebtn img, .facebtn .ph { width: 66px; height: 62px; object-fit: cover; object-position: 50% 30%; } }
+.facehead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.facehead b { font: 400 18px "Lilita One", sans-serif; letter-spacing: .4px; color: #FFFFFF; -webkit-text-stroke: 4px var(--ink-dark); paint-order: stroke fill; }
+.facenow { min-width: 0; max-width: 60%; padding: 3px 12px 4px; border: 2.5px solid var(--ink-dark); border-radius: 999px; background: var(--pick); box-shadow: inset 0 2px 0 rgba(255,255,255,.55), 0 2px 0 var(--ink-dark); color: var(--ink-dark); font: 400 14.5px "Lilita One", sans-serif; letter-spacing: .3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.facenow.peek { background: linear-gradient(180deg, #FFFFFF, #DDE9EB); }
+.facegrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px 6px; }
+.facebtn { position: relative; display: block; width: 100%; max-width: 62px; aspect-ratio: 1; margin: 0 auto; padding: 0; overflow: hidden; border: 3px solid var(--ink-dark); border-radius: 50%; background: radial-gradient(circle at 50% 30%, #EAF6FF 0%, #74C2F5 55%, #2A82D0 100%); box-shadow: inset 0 0 0 2px rgba(255,255,255,.75), 0 3px 0 var(--ink-dark); cursor: pointer; transition: transform .12s, box-shadow .12s; }
+.facebtn img { position: absolute; left: 50%; top: 53%; width: 112%; height: 112%; max-width: none; transform: translate(-50%, -50%); object-fit: contain; pointer-events: none; }
+.facebtn .ph { position: absolute; inset: 0; display: grid; place-items: center; font: 700 20px "Fredoka", sans-serif; color: var(--ink-dark); }
+.facebtn:hover:not(.soon) { transform: translateY(-2px); box-shadow: inset 0 0 0 2px rgba(255,255,255,.9), 0 5px 0 var(--ink-dark); }
+.facebtn:active:not(.soon) { transform: translateY(3px); box-shadow: inset 0 0 0 2px rgba(255,255,255,.75), 0 0 0 var(--ink-dark); }
+.facebtn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.facebtn[aria-pressed="true"] { background: radial-gradient(circle at 50% 30%, #FFFFFF 0%, #FFE45C 55%, #F5B000 100%); box-shadow: 0 0 0 3px #FFD000, 0 0 0 5.5px var(--ink-dark), 0 7px 0 var(--ink-dark); animation: tilePop .35s cubic-bezier(.3,1.6,.5,1); }
+.facebtn.soon { border-style: dashed; background: rgba(255,255,255,.16); box-shadow: none; cursor: default; }
+.facebtn.soon .ph { color: rgba(255,255,255,.75); }
+.facebtn.busy img { opacity: .4; }
+.facebtn.busy::before { content: ""; position: absolute; z-index: 2; top: 50%; left: 50%; width: 16px; height: 16px; margin: -11px 0 0 -11px; border: 3px solid rgba(16,48,45,.25); border-top-color: var(--ink-dark); border-radius: 50%; animation: libSpin .8s linear infinite; }
+.facesoon { margin: 9px 0 0; font: 600 13px "Figtree", sans-serif; color: #FFFFFF; }
+.facesoon[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .facebtn.busy::before, .facebtn[aria-pressed="true"] { animation: none; } .facebtn { transition: none; } }
 .fxrow { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 0; border-top: 2px solid var(--parch-d); }
 .fxrow img, .fxrow .ph { width: 60px; height: 60px; border-radius: 12px; border: 3px solid var(--ink-dark); background: radial-gradient(circle at 50% 30%, #EAF6FF 0%, #74C2F5 55%, #2A82D0 100%); object-fit: contain; }
 .fxrow input[type="text"] { width: 100%; max-width: 240px; }
@@ -35,8 +41,12 @@ rep(".libtile.soon .ph { font: 700 26px \"Fredoka\", sans-serif; }", """.libtile
 .fxsave .note { margin: 0; }
 @media (max-width: 560px) { .fxrow { grid-template-columns: 60px minmax(0, 1fr); } .fxacts { grid-column: 1 / -1; justify-content: flex-start; } }""")
 
-# ---------- the row under the characters ----------
-rep("""      <input type="file" id="libFile" accept=".3mf,.stl" hidden>""", """      <div class="faces" id="faceRow" role="group" aria-labelledby="faceLab" hidden><b id="faceLab">Expression</b><div class="facegrid" id="faceGrid"></div></div>
+# ---------- the tray under the characters ----------
+rep("""      <input type="file" id="libFile" accept=".3mf,.stl" hidden>""", """      <div class="faces" id="faceRow" role="group" aria-labelledby="faceLab" hidden>
+        <div class="facehead"><b id="faceLab">Expression</b><span class="facenow" id="faceNow" aria-live="polite"></span></div>
+        <div class="facegrid" id="faceGrid"></div>
+        <p class="facesoon" id="faceSoon" hidden></p>
+      </div>
       <input type="file" id="libFile" accept=".3mf,.stl" hidden>""")
 
 # ---------- small face pictures: the same studio, camera on the eyes ----------
@@ -136,28 +146,31 @@ rep("  function selectChar(id) {\n    var e = LIB.filter(function (x) { return x
     return ready || SHELF.quiet ? null : function () { facePick(e, want); };
   }
   function renderFaces() {
-    var row = document.getElementById('faceRow'), g = document.getElementById('faceGrid'), e = libOf(libSel);
-    var list = e ? (e.faces || []).filter(function (f) { return !f.off || f.id === e.face; }) : [];
-    row.hidden = !list.length; if (!list.length) { g.textContent = ''; return; }
-    if (!(e.face0 && e.face0.thumb) && !e.thumb0) e.thumb0 = makeThumb(e.parts, null, true) || e.thumb;
-    var was = g.contains(document.activeElement) ? document.activeElement.dataset.face : null, x = g.scrollLeft; g.textContent = '';
-    [{ id: '', name: faceName0(e), thumb: (e.face0 && e.face0.thumb) || e.thumb0 }].concat(list).forEach(function (f) {
-      var b = el('button', 'facebtn'); b.type = 'button'; b.dataset.face = f.id; b.title = f.name;
-      var wait = FACE.want && FACE.want.c === e.id, on = wait ? FACE.want.f === f.id : (e.face || '') === f.id;
-      b.setAttribute('aria-pressed', String(on)); if (wait && on && !faceReady(e, f.id)) { b.classList.add('busy'); b.setAttribute('aria-busy', 'true'); }
-      if (f.thumb) { var im = el('img'); im.src = f.thumb; im.alt = ''; b.appendChild(im); } else b.appendChild(el('span', 'ph', f.name.charAt(0)));
-      b.appendChild(el('span', '', f.name));
+    var row = document.getElementById('faceRow'), g = document.getElementById('faceGrid'), now = document.getElementById('faceNow'), soon = document.getElementById('faceSoon'), e = libOf(libSel);
+    row.hidden = !e || /^u\\d/.test(e.id); if (row.hidden) { g.textContent = ''; return; }   // not for a member's own test file
+    var list = (e.faces || []).filter(function (f) { return !f.off || f.id === e.face; }), t0 = (e.face0 && e.face0.thumb) || e.thumb0;
+    if (!t0) setTimeout(function () { if (!e.thumb0) { e.thumb0 = makeThumb(e.parts, null, true) || e.thumb; if (libSel === e.id) renderFaces(); } }, 350);   // drawn once, after the character is on screen
+    var was = g.contains(document.activeElement) ? document.activeElement.dataset.face : null, wait = FACE.want && FACE.want.c === e.id, sel = wait ? FACE.want.f : e.face || '';
+    function label(n, peek) { now.textContent = n; now.classList.toggle('peek', !!peek); }
+    var all = [{ id: '', name: faceName0(e), thumb: t0 }].concat(list), cur = all.filter(function (f) { return f.id === sel; })[0] || all[0];
+    g.textContent = ''; label(cur.name);
+    all.forEach(function (f) {
+      var b = el('button', 'facebtn'), on = f === cur; b.type = 'button'; b.dataset.face = f.id; b.title = f.name; b.setAttribute('aria-label', f.name); b.setAttribute('aria-pressed', String(on));
+      if (wait && on && !faceReady(e, f.id)) { b.classList.add('busy'); b.setAttribute('aria-busy', 'true'); }
+      if (f.thumb) { var im = el('img'); im.src = f.thumb; im.alt = ''; b.appendChild(im); }
       b.addEventListener('click', function () { if ((e.face || '') === f.id && !FACE.want) return; facePick(e, f.id, true); });
-      b.addEventListener('pointerenter', function (ev) { if (ev.pointerType === 'mouse') faceLoad(e, f.id).catch(function () {}); });   // start early, so the tap feels instant
+      b.addEventListener('pointerenter', function (ev) { if (ev.pointerType !== 'mouse') return; if (!on) label(f.name, true); faceLoad(e, f.id).catch(function () {}); });   // show its name and start loading early
+      b.addEventListener('pointerleave', function () { label(cur.name); });
+      b.addEventListener('focus', function () { if (!on) label(f.name, true); }); b.addEventListener('blur', function () { label(cur.name); });
       g.appendChild(b); if (was === f.id) b.focus({ preventScroll: true });
     });
-    g.style.setProperty('--fc', list.length + 1 <= 4 ? 4 : list.length + 1 <= 6 ? 3 : 4); g.scrollLeft = x;
-    var cur = g.querySelector('[aria-pressed="true"]'); if (cur && g.scrollWidth > g.clientWidth + 4) { var l = cur.offsetLeft - g.offsetLeft; if (l < g.scrollLeft || l + cur.offsetWidth > g.scrollLeft + g.clientWidth) g.scrollLeft = Math.max(0, l - 30); }
+    soon.hidden = list.length > 0;
+    if (!list.length) { for (var i = 0; i < 5; i++) { var q = el('span', 'facebtn soon'); q.setAttribute('aria-hidden', 'true'); q.appendChild(el('span', 'ph', '?')); g.appendChild(q); } soon.textContent = 'More faces for ' + shownName(e) + ' are coming soon!'; }
   }
   function selectChar(id) {
     var e = LIB.filter(function (x) { return x.id === id; })[0]; if (!e) return;
     if (id !== libSel) { e.keepCols = null; e.face = FACE.next && faceDef(e, FACE.next) && faceReady(e, FACE.next) ? FACE.next : ''; if (FACE.want && FACE.want.c !== id) { FACE.tok++; FACE.want = null; } }   // a new character starts with its normal face
-    FACE.next = '';
+    FACE.next = ''; var sameChar = id === libSel;
 """)
 rep("    var place = fitChar(e.parts);\n    var objs", "    var place = fitChar(partsOf(e));\n    var objs")
 rep("    renderColors(); syncDownload();\n    libNote.textContent = shownName(e)", "    renderColors(); syncDownload(); renderFaces();\n    libNote.textContent = shownName(e)")
@@ -296,4 +309,5 @@ rep("        kb.addEventListener('click', function () {\n          kp.hidden = !
           if (!kp.hidden && kp.dataset.which === 'edit') { kp.hidden = true; return; } kp.hidden = false; kp.dataset.which = 'edit'; kp.textContent = '';""")
 rep("              var upd = Object.assign(out, extra || {}, { updated: Date.now() });", "              var upd = Object.assign(out, extra || {}, { updated: Date.now() }), fxOn = (data.faces || []).length;\n              if (fxOn) try { upd.face0 = { name: (data.face0 && data.face0.name) || 'Grumpy', thumb: makeThumb(applySlotNames(BX.parse3MF(buf), upd.slots || data.slots), null, true) || '' }; } catch (e) {}   // the normal face's small picture")
 rep("'Replaced. Saved and shared designs keep working with the new file.'", "'Replaced. Saved and shared designs keep working with the new file.' + (fxOn ? ' Open Expressions to check the faces with it.' : '')")
+rep("if (cc && !cc.hidden) cc.open = true;   // show the colors right away", "if (cc && !cc.hidden && !sameChar) cc.open = true;   // show the colors right away; another face keeps the open card open")
 open(p, 'w', encoding='utf-8').write(s)

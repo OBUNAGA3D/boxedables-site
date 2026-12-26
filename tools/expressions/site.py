@@ -1,6 +1,6 @@
 import sys; sys.path.insert(0,'/home/claude/vid7'); from ten import *
 D='/home/claude/duck/'
-for n in ('Grumpy','Sleepy','Angry','Surprised','Side-eye'):
+for n in ('Grumpy','Sleepy','Angry','Surprised','Side-eye','Asleep'):
     FILES[n]=('c-duck','Duck',D+('in/duck.3mf' if n=='Grumpy' else f'out/Duck {n}.3mf')); BX[n]=('#2F62DB','waves',0,LT)
     with sync_playwright() as p:
         b,g,e=studio(p,n); st(g,n,name='Duck',cols={'slot4':'#F37D2C'})
