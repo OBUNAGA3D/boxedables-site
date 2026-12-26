@@ -54,3 +54,15 @@ def sleep2(P,**k):
     for i,g in((6,1),(16,-1)): c=E0*[g,1,1]; v,f=finer(P[i]['v']-c,P[i]['f']); R[i]['v']=v+c; R[i]['f']=f
     return sleep(R,**k)
 def build(P,n): return sleep2(P,d=36) if n=='Asleep' else own(P,**OWN[n])
+def even(P,d=14,down=0,skew=0,lo=0,ld=0,look=0,side=0):
+    """like sleep(), but with the eye still open: the whole edge moves the same way, so it stays one clean line to the corner"""
+    Q=own(P,look=look,side=side); a,th0,_=lid_axis(P[6]['v']-E0)
+    for i,g in((6,1),(16,-1)): Q[i]['v']=(rot(grow(P[i]['v']*[g,1,1]-E0,a,th0,d,start=0),0*E0,rx=down,ry=skew)+E0)*[g,1,1]
+    for i,g in((5,1),(15,-1)): Q[i]['v']=(rot(slide(P[i]['v']*[g,1,1]-E0,LE,lo,False),0*E0,rx=-ld)+E0)*[g,1,1]
+    return Q
+EVEN={'Sleepy':dict(d=24,down=11,skew=-5,lo=7,look=18),'Side-eye':dict(d=8,down=6,lo=4,look=12,side=27)}
+def fine_lids(P):
+    R=copy.deepcopy(P)
+    for i,g in((6,1),(16,-1)): c=E0*[g,1,1]; v,f=finer(P[i]['v']-c,P[i]['f']); R[i]['v']=v+c; R[i]['f']=f
+    return R
+def build(P,n): return sleep2(P,d=36) if n=='Asleep' else even(fine_lids(P),**EVEN[n]) if n in EVEN else own(P,**OWN[n])
