@@ -2,7 +2,7 @@ import sys,re,glob,zipfile,json; sys.path.insert(0,'/home/claude/duck')
 import numpy as np, xml.etree.ElementTree as ET
 from rend import *
 NS='{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}'; U='/mnt/user-data/uploads/'
-FILES={'Rocco':'d367193b-KingKong_Boxedables.3mf','Mochi':'80adecb5-Mouse_Boxedables.3mf','Nugget':'861b3d7e-Chicken_Boxedables.3mf','Churro':'567b6b9c-Capybara_Boxedables.3mf','Peanut':'affa9e26-Boxedable-Elephant-Clicker-Peanut-Character.3mf','Mallow':'21a93837-Polar_Bear_Boxedables.3mf','Finn':'19e65f0b-Shark_Boxedables.3mf','Bluebell':'41caf578-Cat_Boxedables.3mf','Pebble':'5fb9c44e-Rhino_Boxedables.3mf','Taro':'e8eae383-Hippo_Boxedables.3mf'}
+FILES={'Rocco':'d367193b-KingKong_Boxedables.3mf','Mochi':'80adecb5-Mouse_Boxedables.3mf','Nugget':'861b3d7e-Chicken_Boxedables.3mf','Churro':'567b6b9c-Capybara_Boxedables.3mf','Peanut':'57aae541-Elephant_Boxedables.3mf','Mallow':'21a93837-Polar_Bear_Boxedables.3mf','Finn':'19e65f0b-Shark_Boxedables.3mf','Bluebell':'41caf578-Cat_Boxedables.3mf','Pebble':'5fb9c44e-Rhino_Boxedables.3mf','Taro':'e8eae383-Hippo_Boxedables.3mf'}
 def loadc(n):
     z=zipfile.ZipFile(U+FILES[n]); cfg=z.read('Metadata/model_settings.config').decode(); col=json.loads(z.read('Metadata/project_settings.config'))['filament_colour']
     ob=cfg[:cfg.index('<part ')]; dfl=re.findall(r'key="extruder" value="(\d+)"',ob); dfl=int(dfl[-1]) if dfl else 1; ext={}

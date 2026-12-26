@@ -1,7 +1,7 @@
 from carry import *
 from PIL import Image,ImageDraw,ImageFont
 f=ImageFont.truetype(glob.glob('/usr/share/fonts/**/*Sans-Bold.ttf',recursive=True)[0],30); g=ImageFont.truetype(glob.glob('/usr/share/fonts/**/*Sans-Bold.ttf',recursive=True)[0],26)
-SK={'Peanut':(29,30,31)}; BG=(90,185,245)
+SK={}; BG=(90,185,245)
 def cell(P,n,B,W=330,az=-14,el=10,half=16.5):
     P={i:p for i,p in P.items() if i not in SK.get(n,())}; E=eyes_of(B); c=(B[E['R']['ball']]['v'].mean(0)+B[E['L']['ball']]['v'].mean(0))/2; return Image.fromarray(view(P,az,el,c=(0,c[1],c[2]-3.6),half=half,W=W,bg=BG))
 def make(ch,path,**k):
