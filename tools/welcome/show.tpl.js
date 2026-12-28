@@ -46,7 +46,7 @@
   // everything was taken by the same camera, in a frame of 1100 x 1150. Moving parts are two small videos; things that stand still are pictures on top of the board. R = where each group sits in the frame
   var R = /*RECTS*/{}/*END*/, IM = {}, two = function (n) { return (n < 10 ? '0' : '') + n; };
   function grp(k) { return k === 'board' ? 'board' : /^[bhrld]\d\d$/.test(k) ? k.charAt(0) : /^dv/.test(k) ? 'd' : /^t[ev\d]/.test(k) ? 't' : /^[cpz][A-Z]/.test(k) ? 'c' : 'q'; }
-  var FACE = ['Grumpy', 'Sleepy', 'Angry', 'Surprised', 'Side-eye', 'Asleep'], MOODS = ['grumpy', 'sleepy', 'angry', 'surprised', 'judging you', 'asleep'], TEX = ['Waves', 'Bricks', 'Honeycomb', 'Knitted', 'Smooth'];
+  var FACE = ['Grumpy', 'Sleepy', 'Angry', 'Surprised', 'Side-eye', 'Asleep'], MOODS = ['grumpy', 'sleepy', 'angry', 'surprised', 'side-eye', 'asleep'], TEX = ['Waves', 'Bricks', 'Honeycomb', 'Knitted', 'Smooth'];
   var COL = [['Blue', '#2F62DB'], ['Pink', '#FF7E9E'], ['Lime', '#A6D93B'], ['Purple', '#7A4CC9'], ['Red', '#E5484D']], LOOKS = [[0, 0], [1, 0], [1, 2], [2, 4], [2, 1], [3, 3], [4, 1]];
   var CAST = ['Quack', 'Rocco', 'Bluebell', 'Finn', 'Mochi', 'Nugget', 'Taro', 'Peanut', 'Mallow', 'Churro', 'Pebble'];
   var DUO = [['Orange and cream', '#FF8A3D', '#F7E3BF', 'd33'], ['Teal and yellow', '#12908A', '#F9C22B', 'dv0'], ['Purple and pink', '#7A4CC9', '#FF7E9E', 'dv1'], ['White and blue', '#F4F4F2', '#2F62DB', 'dv2']];
@@ -122,10 +122,10 @@
   }
   ['hand:hd', 'board:bd'].forEach(function (x) { x = x.split(':'); var b = R[x[0]], e = $(x[1]).style; e.left = b[0] + 'px'; e.top = b[1] + 'px'; e.width = b[2] + 'px'; e.height = b[3] + 'px'; });
   var HAND = clip('hand', 'hand'), SHOW = clip('scenes', 'show');
-  if (G) HAND.load(function () { pictures(); SHOW.load(); }); else pictures();
+  if (G) HAND.load(function () { setTimeout(function () { pictures(); setTimeout(SHOW.load, 700); }, 500); }); else pictures();
 
   // ---------- chapters: the show runs on beats tied to the scroll ----------
-  var B = { place: 0.35, spin: 1.95, lift: 3.05, mood: 4.75, yours: 7.0, cast: 9.5, disp: 12.35, tray: 15.0, end: 17.6 }, MOOD = 0.35, PER = 0.235;
+  var B = { place: 0.35, spin: 1.95, lift: 3.05, mood: 4.75, yours: 7.0, cast: 9.5, disp: 11.0, tray: 13.65, end: 16.25 }, MOOD = 0.35, PER = 0.27, TOUR = [0, 1, 3, 6];   // the scroll shows only a few characters; the rest are one tap away
   var CH = [['Start', 0], ['Quack', 2.1], ['Switch inside', 3.75], ['Moods', B.mood + 0.3], ['Make it yours', B.yours + 0.9], ['Characters', B.cast + 0.25], ['Display box', B.disp + 1.45], ['Storage', B.tray + 1.4]];
   function chips(host, names, fn) { names.forEach(function (x, k) { var b = document.createElement('button'); b.type = 'button'; b.textContent = x; b.setAttribute('aria-pressed', String(!k)); b.addEventListener('click', function () { fn(k); }); host.appendChild(b); }); }
   function mark(host, k) { if (host._k === k) return; host._k = k; [].forEach.call(host.children, function (b, i) { b.setAttribute('aria-pressed', String(i === k)); }); }
@@ -188,14 +188,14 @@
     else if (c < B.lift) { q = Math.round(ease(seg(c, B.spin, B.lift - 0.1)) * AT.r[1]) % AT.r[1]; if (q) { film = SHOW; fr = AT.r[0] + q; } else idle = 'Q'; }
     else if (c < B.mood - 0.1) { up = ease(seg(c, B.lift, B.lift + 0.6)) * (1 - Math.pow(seg(c, B.mood - 0.62, B.mood - 0.34), 2)); q = Math.round(up * (AT.l[1] - 1)); if (q) { film = SHOW; fr = AT.l[0] + q; } else if (c > B.mood - 0.34 && c < B.mood - 0.24) key = 'dn'; if (key === 'dn' && !wasDown) { wasDown = true; click(true); plus($('main'), 'Click!'); } if (q > 3) wasDown = false; }
     else if (c < B.yours) { k = chosen('mood', clamp(Math.floor((c - B.mood - 0.1) / MOOD), 0, 5)); key = k ? 'f' + FACE[k] : 'up'; if (!k) idle = 'Q'; mark($('faces'), k); var mw = $('mood'); if (mw._m !== k) { mw._m = k; mw.textContent = MOODS[k]; mw.classList.remove('go'); void mw.offsetWidth; if (!calm) mw.classList.add('go'); } }
-    else if (c < B.cast - 0.18) { q = Math.floor(seg(c, B.yours + 0.15, B.yours + 0.72) * 5.99); if (q < 1 && !pick.look) key = 'up'; else if (q < 5 && !pick.look) key = 'n' + (q - 1); else { a = chosen('look', autoLook()); key = 'm' + a[0] + a[1]; mark($('sw'), a[0]); mark($('tx'), a[1]); } }
+    else if (c < B.cast - 0.18) { q = Math.floor(seg(c, B.yours + 0.15, B.yours + 0.72) * 5.99); var nf = pick.look || q >= 5 ? 'Luna' : ['Quack', 'Quac', 'Qu', '', 'Lu'][q]; if ($('nmf').textContent !== nf) $('nmf').textContent = nf; if (q < 1 && !pick.look) key = 'up'; else if (q < 5 && !pick.look) key = 'n' + (q - 1); else { a = chosen('look', autoLook()); key = 'm' + a[0] + a[1]; mark($('sw'), a[0]); mark($('tx'), a[1]); } }
     else if (c < B.disp - 0.12) {   // character select: the old one hops off, the new one drops in
-      k = chosen('cast', clamp(Math.floor((c - B.cast - 0.12) / PER), 0, CAST.length - 1)); if (k !== who) { whoOld = who; who = k; whoAt = now; busyUntil = now + 700; }
+      k = chosen('cast', TOUR[clamp(Math.floor((c - B.cast - 0.12) / PER), 0, TOUR.length - 1)]); if (k !== who) { whoOld = who; who = k; whoAt = now; busyUntil = now + 700; }
       mark($('tiles'), k); q = calm ? 1 : (now - whoAt) / 1000; key = who ? 'c' + CAST[who] : 'up'; idle = CAST[who];
       if (q < 0.13) { key = whoOld ? 'c' + CAST[whoOld] : 'up'; a = q / 0.13; dy = -60 * a; al = 1 - a; } else if (q < 0.62) { a = q - 0.13; if (a < 0.2) { dy = -330 * (1 - Math.pow(a / 0.2, 2)); al = Math.min(1, a / 0.06); sx = 0.97; sy = 1.05; } else { a = (a - 0.2) / 0.29; var w = Math.exp(-4 * a) * Math.cos(a * 11); sx = 1 + 0.085 * w; sy = 1 - 0.13 * w; } }
       var nm = $('who'); if (nm._k !== k) { nm._k = k; nm.children[0].textContent = CAST[k]; nm.children[1].textContent = KIND[CAST[k]].replace(/(^| )[a-z]/g, function (m) { return m.toUpperCase(); }); }
     }
-    else if (c < B.tray - 0.1) { q = Math.round(seg(c, B.disp, B.disp + 1.3) * (AT.d[1] - 1)); k = chosen('duo', c < B.disp + 1.72 ? 0 : clamp(1 + Math.floor((c - B.disp - 1.72) / 0.22), 1, 3)); if (q < AT.d[1] - 1 && pick.duo == null) { film = SHOW; fr = AT.d[0] + q; key = ''; } else key = DUO[k][3]; mark($('duo'), k); if (key === 'd33' && !wasDown) { wasDown = true; click(true); } if (q < AT.d[1] * 0.75) wasDown = false; }
+    else if (c < B.tray - 0.1) { q = Math.round(seg(c, B.disp, B.disp + 1.3) * (AT.d[1] - 1)); k = chosen('duo', c < B.disp + 1.72 ? 0 : clamp(1 + Math.floor((c - B.disp - 1.72) / 0.22), 1, 3)); if (q < AT.d[1] - 1 && pick.duo == null) { film = SHOW; fr = AT.d[0] + q; key = ''; } else key = DUO[k][3]; mark($('duo'), k); var sn = q < AT.d[1] * 0.42 ? 0 : q < AT.d[1] * 0.68 ? 1 : 2; if ($('stp')._n !== sn) { $('stp')._n = sn; [].forEach.call($('stp').children, function (li, i) { li.classList.toggle('on', i <= sn); }); } if (key === 'd33' && !wasDown) { wasDown = true; click(true); } if (q < AT.d[1] * 0.75) wasDown = false; }
     else { q = Math.floor(seg(c, B.tray + 0.05, B.tray + 1.15) * AT.t[1]); k = chosen('tray', c < B.tray + 1.45 ? 0 : clamp(1 + Math.floor((c - B.tray - 1.45) / 0.19), 1, 5)); mark($('trays'), k); if (pick.tray != null || q >= AT.t[1]) key = TRAY[k][1]; else { film = SHOW; fr = AT.t[0] + q; key = ''; } }
     if (idle && now < pressUntil) key = idle === 'Q' || idle === 'Quack' ? 'dn' : 'p' + idle; else if (idle && now < blinkUntil && !sx && !dy) key = idle === 'Q' || idle === 'Quack' ? 'fAsleep' : 'z' + idle;
     camera(c);
@@ -230,7 +230,6 @@
     r = steps.getBoundingClientRect(); p = seg(vh * 0.78 - r.top, 0, Math.max(r.height, vh * 0.42)); steps.firstElementChild.style.transform = innerWidth > 640 ? 'scaleX(' + p + ')' : 'scaleY(' + p + ')'; lis.forEach(function (l, i) { l.classList.toggle('on', p > i / 3.1); });
 wood();
     r = $('vid').getBoundingClientRect(); if (r.top < vh * 1.3 && r.bottom > -100) $('vid').style.transform = calm ? '' : 'scale(' + mix(0.62, 1, ease(seg(vh - r.top, 0, vh * 0.75))) + ')';
-    r = $('last').getBoundingClientRect(); if (r.top < vh && !calm) $('last').firstElementChild.style.transform = 'translate3d(0,' + mix(-6, 5, seg(vh - r.top, 0, r.height + 100)) + '%,0)';
     $('bar').style.transform = 'scaleX(' + clamp(scrollY / (document.documentElement.scrollHeight - vh), 0, 1) + ')';
   }
 

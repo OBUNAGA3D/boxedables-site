@@ -73,7 +73,7 @@ section { position: relative; padding: var(--pad) 0; }
 /* ================= the show: one pinned stage, scroll plays it ================= */
 .top { position: fixed; left: 0; right: 0; }
 .bar { position: absolute; left: 0; bottom: -5px; height: 5px; width: 100%; background: linear-gradient(90deg, #34C759, #2FC4B8); transform-origin: 0 50%; transform: scaleX(0); }
-.show { position: relative; padding: 0; height: 1560vh; }
+.show { position: relative; padding: 0; height: 1448vh; }
 .pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; overflow: clip; background: var(--sky); color: #06283F; }
 .stage { position: absolute; left: 0; top: 0; width: 1100px; height: 1150px; transform-origin: 0 0; will-change: transform; pointer-events: none; } .stage > * { position: absolute; max-width: none; } #cv { left: 0; top: 0; width: 1100px; height: 1150px; visibility: hidden; transform-origin: 46.2% 85.6%; will-change: transform; } #gv { visibility: hidden; } #bd, #hd { visibility: hidden; }
 .main { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: pan-y; }
@@ -105,6 +105,12 @@ section { position: relative; padding: var(--pad) 0; }
 .tile.soon { place-content: center; border-style: dashed; background: rgba(255,255,255,.5); box-shadow: none; cursor: default; } .tile.soon i { font: 400 clamp(30px, 3.4vw, 58px)/1 "Lilita One", sans-serif; } .tile.soon:hover { transform: none; }
 .who { position: absolute; z-index: 5; left: 0; top: 0; padding: 8px 26px 9px; border: 4px solid var(--ink); border-radius: 18px; background: linear-gradient(180deg, #FFDF5E, #F7B500 60%, #EE9F00); box-shadow: inset 0 3px 0 rgba(255,255,255,.55), 0 5px 0 var(--ink); color: #FFFFFF; text-align: center; visibility: hidden; } .who b { display: block; font: 400 clamp(24px, 2.6vw, 46px)/1 "Lilita One", sans-serif; -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; } .who span { font: 700 15px "Figtree", sans-serif; color: var(--ink); }
 .facts { display: flex; flex-wrap: wrap; gap: clamp(10px, 1.6vw, 32px); margin: 0; padding: 0; list-style: none; } .facts li { font-weight: 700; font-size: clamp(14px, 1.1vw, 20px); } .facts b { display: block; font: 400 clamp(32px, min(3.8vw, 6.6vh), 78px)/1 "Lilita One", sans-serif; color: #FFFFFF; -webkit-text-stroke: .15em var(--ink); paint-order: stroke fill; }
+.sel p { margin: 0; } .sel .pick { gap: clamp(6px, 1vh, 12px); padding: clamp(9px, 1.4vh, 18px) clamp(10px, 1vw, 20px) clamp(11px, 1.6vh, 20px); border: 3px solid var(--ink); border-radius: 18px; background: rgba(255,255,255,.55); color: var(--ink); }
+.pts, .stp { display: grid; gap: clamp(6px, 1.1vh, 14px); margin: 0; padding: 0; list-style: none; color: #10302D; font-weight: 700; font-size: clamp(15px, min(1.35vw, 2.4vh), 27px); line-height: 1.3; } .pts li, .stp li { display: grid; grid-template-columns: auto 1fr; gap: .6em; align-items: center; }
+.pts li::before { content: ""; width: 1.5em; height: 1.5em; border: 3px solid var(--ink); border-radius: 50%; background: #34C759 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 10.500 3.500 3.500L15 7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%; }
+.stp { counter-reset: s; } .stp li { counter-increment: s; opacity: .5; transition: opacity .25s; } .stp li::before { content: counter(s); display: grid; place-items: center; width: 1.7em; height: 1.7em; border: 3px solid var(--ink); border-radius: 50%; background: #FFFFFF; font: 400 1em "Lilita One", sans-serif; transition: background-color .25s; } .stp li.on { opacity: 1; } .stp li.on::before { background: var(--sun); }
+.fld { padding: 6px 16px; border: 3px solid var(--ink); border-radius: 13px; background: #FFFFFF; font: 400 clamp(17px, min(1.6vw, 2.8vh), 30px)/1.3 "Lilita One", sans-serif; min-height: 1.3em; } .fld::after { content: ""; display: inline-block; width: 3px; height: 1em; margin-left: 3px; vertical-align: -.12em; background: #01948C; animation: car 1s steps(2) infinite; }
+.sel .nm { grid-template-columns: auto 1fr; align-items: center; gap: 14px; } .sel .facts { gap: 8px; display: grid; grid-template-columns: repeat(3, 1fr); } .sel .facts li { padding: clamp(6px, 1vh, 14px) 6px; border: 3px solid var(--ink); border-radius: 16px; background: rgba(255,255,255,.55); color: #10302D; text-align: center; line-height: 1.2; } .sel .facts b { font-size: clamp(22px, min(2.2vw, 4vh), 46px); color: var(--ink); -webkit-text-stroke: 0; }
 /* chapters */
 .dots { position: absolute; z-index: 7; right: 18px; top: 50%; transform: translateY(-50%); display: grid; gap: 4px; } .dots button { width: 34px; height: 30px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; } .dots button::before { content: ""; width: 13px; height: 13px; border: 3px solid var(--ink); border-radius: 9px; background: #FFFFFF; transition: height .3s, background-color .2s; } .dots button[aria-current="true"]::before { height: 28px; background: var(--sun); }
 @media (max-height: 760px) and (min-width: 1001px) { #c0 .btn { min-height: 50px; padding: 6px 22px; font-size: 19px; } .cap .chips button { min-height: 42px; font-size: 16px; padding: 4px 13px; } .cap .sw button { width: 44px; height: 44px; } }
@@ -173,8 +179,8 @@ section.flow { padding: var(--pad) 0; }
 .faq .wrap { display: grid; grid-template-columns: .7fr 1.3fr; gap: 30px 60px; align-items: start; }
 .qa { border-bottom: 2px solid rgba(255,255,255,.22); } .qa button { width: 100%; display: flex; gap: 16px; justify-content: space-between; align-items: center; padding: 19px 2px; border: 0; background: none; text-align: left; font: 400 23px/1.2 "Lilita One", sans-serif; cursor: pointer; } .qa button::after { content: "+"; color: var(--sun); font-size: 32px; line-height: 1; transition: transform .35s cubic-bezier(.3,1.6,.5,1); } .qa button[aria-expanded="true"]::after { transform: rotate(135deg); }
 .qa div { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(.16,1,.3,1); } .qa div > p { overflow: hidden; min-height: 0; visibility: hidden; transition: visibility .4s; } .qa button[aria-expanded="true"] + div { grid-template-rows: 1fr; } .qa button[aria-expanded="true"] + div > p { visibility: visible; } .qa div > p span { display: block; padding: 0 40px 20px 2px; }
-.last { padding: 0; height: clamp(440px, 58vw, 860px); overflow: hidden; background: #4FC6FF; } .last > img { position: absolute; inset: -9% 0; width: 100%; height: 118%; object-fit: cover; object-position: 50% 30%; will-change: transform; }
-.last .over { position: absolute; left: 0; right: 0; bottom: 0; padding: 130px 20px 46px; display: grid; justify-items: center; gap: 18px; text-align: center; background: linear-gradient(180deg, transparent, rgba(3,48,45,.94) 74%); }
+.last { padding: 0; overflow: hidden; background: #0B4F4A; } .last > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.last .over { padding: clamp(26px, 3.4vw, 54px) 20px clamp(34px, 4.4vw, 70px); display: grid; justify-items: center; gap: 18px; text-align: center; border-top: 5px solid var(--ink); }
 footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; } footer img { width: 180px; height: auto; }
 
 @media (max-height: 760px) and (min-width: 1001px) { #c0 .btn { min-height: 48px; padding: 6px 22px; font-size: 19px; } .cap .chips button { min-height: 42px; font-size: 16px; padding: 4px 13px; } .cap .sw button { width: 44px; height: 44px; } .cap .pick { gap: 6px; } .cap .pick > b { font-size: 17px; } }
@@ -188,7 +194,7 @@ footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } foote
   .nav { display: none; } .icob { margin-left: auto; } .dots { display: none; }
   .cap { left: 50%; top: 82px; width: min(640px, calc(100% - 32px)); text-align: center; justify-items: center; gap: 11px; } .cap .chips, .cap .sw, .cap .row, .facts { justify-content: center; }
   #c0 { top: auto; bottom: 26px; } .cap h1 { font-size: clamp(38px, 11vw, 84px); } .cap h2 { font-size: clamp(33px, 8.4vw, 64px); } .cap p { font-size: 17px; line-height: 1.42; }
-  .sel { padding: 11px 12px 14px; width: calc(100% - 20px); } .sel p { display: none; } .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; width: 100%; } .tile { padding: 1px 1px 5px; border-radius: 12px; } .tile b { font-size: 12.5px; } .tile[aria-pressed="true"]::after { width: 21px; height: 21px; right: -5px; top: -7px; }
+  .sel { padding: 11px 12px 14px; width: calc(100% - 20px); } .sel .more { display: none; } .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; width: 100%; } .tile { padding: 1px 1px 5px; border-radius: 12px; } .tile b { font-size: 12.5px; } .tile[aria-pressed="true"]::after { width: 21px; height: 21px; right: -5px; top: -7px; }
   .long { display: none; } .shrt { display: inline; }
   .story .wrap, .faq .wrap, .talk .wrap, .job { grid-template-columns: minmax(0, 1fr); } .story .toyw { max-width: 440px; margin: 0 auto; width: 100%; } .bed { max-width: 460px; width: 100%; margin: 0 auto; }
   .wood .txt .wrap { grid-template-columns: minmax(0, 1fr); } .talk .party { margin-top: 90px; } .party > img { width: 24%; } .party > img:nth-of-type(1) { left: -2%; bottom: auto; top: -84px; } .party > img:nth-of-type(2) { right: 28%; bottom: auto; top: -84px; z-index: 1; } .party > img:nth-of-type(1) { z-index: 1; } .party > img:nth-of-type(3) { right: 0; top: -84px; }
@@ -198,6 +204,7 @@ footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } foote
   .top .wrap { gap: 10px; min-height: 64px; } .top .btn { padding: 6px 14px; }
   .chips { gap: 7px; } .chips button { min-height: 44px; padding: 4px 12px; font-size: 16px; } .sw button { width: 46px; height: 46px; } .sw { gap: 10px; } .pick { gap: 7px; } .facts { gap: 18px; }
   .tagline i { display: none; } .tagline::before { width: 15px; height: 15px; border-width: 3px; } .tagline b { position: absolute; left: 0; top: 14px; transform: translateX(-66%); padding: 5px 9px; } .tagline.l b { left: auto; right: -52px; top: auto; bottom: 14px; transform: translateX(96%); }
+  .sel { gap: 8px !important; } #lc, #lt { display: none; } .cap.sel p { font-size: 15.5px; line-height: 1.35; } .sel .pick { padding: 8px 9px 10px; gap: 7px; justify-items: center; } .pts, .stp { font-size: 14.5px; text-align: left; gap: 6px; } .stp { grid-template-columns: repeat(3, 1fr); } .stp li { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 4px; font-size: 13px; line-height: 1.2; align-content: start; } .chips { justify-content: center; } .cap.sel .chips button { min-height: 44px; padding: 3px 10px; font-size: 15px; } .sel .nm { width: 100%; box-sizing: border-box; }
   .hint { display: none; } #c0 .btn { min-height: 52px; font-size: 20px; padding: 8px 20px; }
   .steps { grid-template-columns: minmax(0, 1fr); gap: 26px; } .steps li { grid-template-columns: 92px 1fr; justify-items: start; text-align: left; gap: 4px 18px; } .steps .ic { width: 88px; height: 88px; grid-row: 1 / 3; } .steps .ic img { width: 54px; } .steps h3 { align-self: end; }
   .steps::before, .steps .run { left: 40px; right: auto; top: 6%; bottom: 10%; width: 8px; height: auto; } .steps .run { transform-origin: 50% 0; transform: scaleY(0); }
@@ -223,19 +230,21 @@ footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } foote
   <div class="tagline" id="t1"><i></i><b>Your switch</b></div><div class="tagline" id="t2"><i></i><b>Clear front sheet</b></div><div class="tagline l" id="t3"><i></i><b>Lid clicks on</b></div><div class="tagline" id="t4"><i></i><b>Leans back 10°</b></div>
   <div class="who" id="who"><b></b><span></span></div>
 
-  <div class="cap" id="c0"><h1 class="out">Cute characters in boxes that <span class="y">click</span></h1><p>Every one sits on a real clicky switch, so it clicks when you press it. Pick a character, style its box, and print your own.</p><div class="row"><a class="btn" href="/customize">Start customizing</a><a class="btn white" href="#teaser">Watch the teaser</a></div></div>
-  <div class="cap" id="c1"><h2 class="out">This is <span class="y">Quack</span></h2><p>The very first Boxedable was a duck. He’s back with a new look, and he has opinions about it.</p></div>
-  <div class="cap" id="c2"><h2 class="out">There’s a real <span class="y">switch inside</span></h2><p>Any MX-style keyboard switch fits under the character. Pick the click you like best.</p></div>
-  <div class="cap" id="c3"><h2 class="out">Today he’s <span class="y roll" id="mood">grumpy</span></h2><p>Same character, new face. Pick the mood you like.</p><div class="chips" id="faces" role="group" aria-label="Expression"></div></div>
-  <div class="cap" id="c4"><h2 class="out">Make it <span class="y">yours</span></h2><p>Change the name, the box and its texture. The character’s own colors too.</p>
-    <div class="pick"><b id="lc">Box color</b><div class="sw" id="sw" role="group" aria-labelledby="lc"></div></div>
-    <div class="pick"><b id="lt">Texture</b><div class="chips" id="tx" role="group" aria-labelledby="lt"></div></div></div>
-  <div class="cap sel" id="c5"><h2 class="out">Pick your <span class="y">character</span></h2><div class="tiles" id="tiles" role="group" aria-label="Characters"></div><p>New characters come every month.</p></div>
-  <div class="cap" id="c6"><h2 class="out">Give it a <span class="y">display box</span></h2><p>A little window box that stands your Boxedable up. Slide in a clear sheet, press the lid on until it clicks, and it’s ready for your desk.</p>
-    <div class="pick"><b id="ld">Box and lid colors</b><div class="sw duo" id="duo" role="group" aria-labelledby="ld"></div></div><p>Prints without supports.</p></div>
-  <div class="cap" id="c7"><h2 class="out">Or keep the <span class="y">gang together</span></h2><p>A storage tray for characters out of their boxes. Every slot fits any character and has its own switch, so they all stay clicky.</p>
+  <div class="cap" id="c0"><h1 class="out">Cute characters in boxes that <span class="y">click</span></h1><p>Pick a character, style its box and 3D print it at home. Press it and it really clicks.</p><div class="row"><a class="btn" href="/customize">Start customizing</a><a class="btn white" href="#teaser">Watch the teaser</a></div></div>
+  <div class="cap sel" id="c1"><h2 class="out">Meet <span class="y">Quack</span></h2><p>A 3D printed character in his own little box.</p><ul class="pts"><li>The colors are printed in, no painting</li><li>His name is on the box</li><li>Small enough to hold two in one hand</li></ul></div>
+  <div class="cap sel" id="c2"><h2 class="out">He really <span class="y">clicks</span></h2><p>There’s a keyboard switch under him. Press him down and he clicks like a key.</p><ul class="pts"><li>Fits any MX-style switch</li><li>You choose the switch, it’s not included</li></ul></div>
+  <div class="cap sel" id="c3"><h2 class="out">Change his <span class="y">mood</span></h2><p>Same character, different face.</p><div class="pick"><b>Right now: <span class="roll" id="mood">grumpy</span></b><div class="chips" id="faces" role="group" aria-label="Mood"></div></div></div>
+  <div class="cap sel" id="c4"><h2 class="out">Style the <span class="y">box</span></h2><p>Pick a color and a texture, then add any name.</p>
+    <div class="pick"><b id="lc">Color</b><div class="sw" id="sw" role="group" aria-labelledby="lc"></div></div>
+    <div class="pick"><b id="lt">Texture</b><div class="chips" id="tx" role="group" aria-labelledby="lt"></div></div>
+    <div class="pick nm"><b>Name</b><span class="fld" id="nmf">Quack</span></div></div>
+  <div class="cap sel" id="c5"><h2 class="out">Pick your <span class="y">character</span></h2><p>Tap one to see it.</p><div class="tiles" id="tiles" role="group" aria-label="Characters"></div><p class="more">New characters come every month.</p></div>
+  <div class="cap sel" id="c6"><h2 class="out">Add a <span class="y">display box</span></h2><p>A window box to show him off on your desk.</p>
+    <ol class="stp" id="stp"><li>Put him in</li><li>Slide in the clear front</li><li>Press the lid on</li></ol>
+    <div class="pick"><b id="ld">Box and lid colors</b><div class="sw duo" id="duo" role="group" aria-labelledby="ld"></div></div></div>
+  <div class="cap sel" id="c7"><h2 class="out">Store them <span class="y">together</span></h2><p>One tray for the whole gang. Every slot has its own switch, so they still click.</p>
     <ul class="facts"><li><b>2 to 10</b>slots</li><li><b>6</b>designs</li><li><b>11</b>side patterns</li></ul>
-    <div class="chips" id="trays" role="group" aria-label="Tray design"></div></div>
+    <div class="pick"><b>Tray design</b><div class="chips" id="trays" role="group" aria-label="Tray design"></div></div></div>
   <div class="hint" id="hint">Scroll<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.500 8 10.500l5-5" fill="none" stroke="#0B3B38" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <div class="dots" id="dots" role="group" aria-label="Chapters"></div>
 </div></section>
@@ -250,7 +259,7 @@ footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } foote
     <li><span class="ic"><img src="img/palette.svg" alt=""></span><h3>Design it</h3><p>Style your character in the browser and see it in 3D the whole time.</p></li>
     <li><span class="ic"><img src="img/floppy.svg" alt=""></span><h3>Download it</h3><p>Get files with the colors already set, plus STL files.</p></li>
     <li><span class="ic"><img src="img/printer.svg" alt=""></span><h3>Print it</h3><p>Print the character and its box on your own 3D printer.</p></li>
-    <li><span class="ic"><img src="img/tapKey.svg" alt=""></span><h3>Click it</h3><p>Pop in a switch, put your character on top, and press.</p></li>
+    <li><span class="ic"><img src="img/clickKey.svg" alt=""></span><h3>Click it</h3><p>Pop in a switch, put your character on top, and press.</p></li>
   </ol></div></section>
 
 <section class="flow plan" id="features"><div class="wrap">
@@ -285,9 +294,9 @@ footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } foote
 
 <section class="flow faq" id="faq"><div class="wrap"><h2 class="rv">Good <span class="y">questions</span></h2><div id="qas"></div></div></section>
 
-<section class="last" id="last"><img src="img/art.webp" width="1344" height="756" loading="lazy" alt="Boxedables characters flying out of their boxes under a claw"><div class="over"><h2 class="out rv">Which one is <span class="y">yours?</span></h2><a class="btn rv" href="/customize">Start customizing</a></div></section>
+<section class="last" id="last"><img src="img/thumb.webp" width="1920" height="1080" loading="lazy" alt="Boxedables characters flying out of their boxes under a claw"><div class="over"><h2 class="out rv">Which one is <span class="y">yours?</span></h2><a class="btn rv" href="/customize">Start customizing</a></div></section>
 </main>
 <footer><div class="wrap"><img src="img/logo.webp" width="660" height="131" alt="Boxedables"><span>Original designs by Obunaga3D</span></div></footer>
-<script src="/show.js?v=9c639673"></script>
+<script src="/show.js?v=e0dba167"></script>
 </body>
 </html>

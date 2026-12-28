@@ -1,0 +1,1 @@
+Dec 29: icon "tapKey" (clicks) redrawn as a pressed key; the old pointing glove looked rude. Source: welcome/img/clickKey.svg
