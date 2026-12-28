@@ -18,9 +18,9 @@
   --pad: clamp(64px, 9vw, 120px);
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 88px; }
-body { margin: 0; background: var(--deep); color: #E9FBF8; font: 500 18px/1.55 "Figtree", system-ui, sans-serif; overflow-x: hidden; }
-img, video { display: block; max-width: 100%; }
+html { scroll-padding-top: 70px; }
+body { margin: 0; background: var(--deep); color: #E9FBF8; font: 500 18px/1.55 "Figtree", system-ui, sans-serif; overflow-x: clip; }
+img, video { display: block; max-width: 100%; height: auto; }
 button { font: inherit; color: inherit; }
 .wrap { width: min(1200px, calc(100% - 40px)); margin: 0 auto; }
 h1, h2, h3 { margin: 0; font-family: "Lilita One", "Figtree", sans-serif; font-weight: 400; letter-spacing: .3px; text-wrap: balance; }
@@ -53,17 +53,6 @@ section { position: relative; padding: var(--pad) 0; }
 .icob svg { width: 24px; height: 24px; }
 .icob .off { display: none; } .mute .icob .on { display: none; } .mute .icob .off { display: block; }
 
-/* hero: sky + the green cutting board */
-.hero { padding: clamp(40px, 5.5vw, 76px) 0 0; background: var(--sky); overflow: hidden; }
-.hero .copy { position: relative; z-index: 2; text-align: center; display: grid; justify-items: center; gap: 22px; }
-.hero .lead { color: #06283F; font-weight: 700; }
-.hero .row { justify-content: center; }
-.stage { position: relative; margin-top: clamp(8px, 2vw, 26px); }
-.stage::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 52%; background: var(--grid), linear-gradient(180deg, #24826F, #17604F); background-size: 46px 46px, 46px 46px, auto; border-top: 5px solid rgba(11,59,56,.55); }
-.line { position: relative; display: flex; justify-content: center; width: min(1500px, 112vw); left: 50%; transform: translateX(-50%); padding-bottom: 104px; }
-.line .toy { flex: 0 0 23.5%; margin: 0 -1.9%; }
-.line .toy:nth-child(even) { transform: translateY(9%); z-index: 2; }
-
 /* a character you can press: two pictures on top of each other */
 .toy { position: relative; display: block; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .toy .pic { position: relative; display: block; aspect-ratio: 1; }
@@ -74,290 +63,181 @@ section { position: relative; padding: var(--pad) 0; }
 .toy:focus-visible { box-shadow: none; border-radius: 24px; outline-offset: -8px; }
 .plus { position: absolute; left: 50%; top: 12%; z-index: 5; pointer-events: none; font: 400 34px "Lilita One", sans-serif; animation: up .75s ease-out forwards; }
 @keyframes up { from { transform: translate(-50%, 0) scale(.7); } 70% { opacity: 1; } to { transform: translate(-50%, -64px); opacity: 0; } }
-.count { position: absolute; z-index: 6; left: 50%; transform: translateX(-50%); bottom: 18px; min-width: 176px; white-space: nowrap; padding: 8px 18px; border: 3px solid var(--ink); border-radius: 16px; background: var(--white); color: var(--ink); text-align: center; box-shadow: 0 4px 0 var(--ink); }
-.count b { display: block; font: 400 24px/1.05 "Lilita One", sans-serif; font-variant-numeric: tabular-nums; }
-.count span { font-size: 14px; font-weight: 700; }
-
-/* real prints */
-.real { background: #000000; }
-.real .wrap { display: grid; grid-template-columns: .62fr 1.38fr; gap: clamp(24px, 5vw, 72px); align-items: center; }
-.real .txt { display: grid; gap: 18px; }
-.real .shots { display: grid; grid-template-columns: 1.47fr 1fr; gap: 6px 14px; }
-.real .shots img { width: 100%; height: 100%; object-fit: cover; border-radius: 22px; }
-.real .shots img:first-child { grid-row: 1 / 3; }
-
-/* make it yours */
-.yours { background: var(--sky); color: #06283F; }
-.yours .wrap, .mood .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(20px, 4vw, 60px); align-items: center; }
-.yours .txt, .mood .txt { display: grid; gap: 22px; }
-.yours .lead { font-weight: 600; }
 .pick { display: grid; gap: 10px; }
 .pick > b { font: 400 20px "Lilita One", sans-serif; }
 .sw { display: flex; flex-wrap: wrap; gap: 12px; }
 .sw button { width: 54px; height: 54px; border: 4px solid var(--ink); border-radius: 50%; cursor: pointer; background: var(--c); }
 .sw button[aria-pressed="true"] { box-shadow: 0 0 0 5px #FFFFFF; }
-.tx { display: flex; flex-wrap: wrap; gap: 10px; }
-.tx button { min-height: 48px; padding: 6px 18px; border: 3px solid var(--ink); border-radius: 14px; background: #FFFFFF; color: var(--ink); font: 400 18px "Lilita One", sans-serif; cursor: pointer; }
-.tx button[aria-pressed="true"] { background: var(--gold); }
-.small { font-size: 16px; font-weight: 600; }
 
-/* moods */
-.mood { background: var(--grid), var(--board); background-size: 46px 46px, 46px 46px, auto; }
-.mood .wrap { grid-template-columns: .95fr 1.05fr; }
-.faces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 460px; }
-.faces button { padding: 0 0 9px; border: 4px solid var(--ink); border-radius: 18px; background: var(--white); color: var(--ink); font: 400 18px "Lilita One", sans-serif; cursor: pointer; overflow: hidden; }
-.faces button i { display: block; aspect-ratio: 1.35; margin-bottom: 7px; background: #6CC9F7 no-repeat 47% 21% / 215%; }
-.faces button[aria-pressed="true"] { background: var(--gold); }
+/* ================= the show: one pinned stage, scroll plays it ================= */
+.top { position: fixed; left: 0; right: 0; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.bar { position: absolute; left: 0; bottom: -5px; height: 5px; width: 100%; background: linear-gradient(90deg, #34C759, #2FC4B8); transform-origin: 0 50%; transform: scaleX(0); }
+.show { position: relative; padding: 0; height: 1180vh; }
+.pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; overflow: clip; background: var(--sky); color: #06283F; }
+.roll { display: inline-block; } .roll.go { animation: roll .42s cubic-bezier(.2,1.5,.4,1); } @keyframes roll { from { transform: translateY(.55em) rotate(-3deg) scale(.86); opacity: 0; } }
+.floor { position: absolute; left: 0; right: 0; bottom: 0; height: 36%; overflow: hidden; background: linear-gradient(180deg, #1C6C5E 0%, #24826F 40%, #1F7665 100%); border-top: 5px solid rgba(11,59,56,.5); }
+.floor i { position: absolute; left: -60%; right: -60%; top: 0; height: 260%; transform-origin: 50% 0; transform: perspective(700px) rotateX(58deg); background: linear-gradient(rgba(255,255,255,.2) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.2) 2px, transparent 2px); background-size: 84px 84px; will-change: background-position; }
+.floor::after { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 90% at 50% 45%, transparent 40%, rgba(3,48,45,.45)); }
+.shade { position: absolute; left: 0; top: 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(2,30,28,.62), rgba(2,30,28,.3) 55%, transparent); will-change: transform; pointer-events: none; }
+.main { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; cursor: pointer; will-change: transform; -webkit-tap-highlight-color: transparent; touch-action: pan-y; }
+.main canvas { display: block; width: 100%; height: 100%; }
+.main:focus-visible { box-shadow: none; border-radius: 30px; outline-offset: -20px; }
+.cast { position: absolute; left: 0; top: 0; will-change: transform; }
+.cast .toy { position: absolute; left: 0; top: 0; will-change: transform; }
+.toy .z { visibility: hidden; } .toy.blink .up { visibility: hidden; } .toy.blink .z { visibility: visible; } .toy.press .z { visibility: hidden !important; } .toy.press .dn { visibility: visible; }
+.toy .pic img { filter: none; }
+.toy .pic::before { content: ""; position: absolute; left: 8%; right: 6%; bottom: -3%; height: 20%; border-radius: 50%; background: radial-gradient(closest-side, rgba(2,30,28,.5), rgba(2,30,28,.22) 58%, transparent); }
+.cap { position: absolute; z-index: 6; left: max(20px, calc(50% - 600px)); top: max(100px, 17%); width: min(470px, 42vw); display: grid; gap: 18px; visibility: hidden; will-change: transform, opacity; }
+.cap h2 { font-size: clamp(36px, 5vw, 68px); }
+.cap p { font-size: clamp(17px, 1.45vw, 21px); font-weight: 600; }
+.cap.mid { left: 50%; top: 0; width: min(900px, calc(100% - 40px)); text-align: center; justify-items: center; }
+#c0 { visibility: visible; }
+.cap .row { justify-content: center; }
+.hint { position: absolute; z-index: 5; left: 50%; bottom: 14px; display: flex; align-items: center; gap: 14px; padding: 8px 18px; border: 3px solid var(--ink); border-radius: 16px; background: var(--white); color: var(--ink); box-shadow: 0 4px 0 var(--ink); white-space: nowrap; will-change: transform, opacity; }
+.hint b { font: 400 23px/1.05 "Lilita One", sans-serif; font-variant-numeric: tabular-nums; }
+.hint span { font-size: 15px; font-weight: 700; }
+.hint svg { width: 16px; animation: nudge 1.6s ease-in-out infinite; } @keyframes nudge { 50% { transform: translateY(5px); } }
+.tagline { position: absolute; z-index: 6; left: 0; top: 0; display: flex; align-items: center; gap: 0; visibility: hidden; pointer-events: none; }
+.tagline i { width: clamp(24px, 5vw, 78px); height: 4px; background: var(--ink); transform-origin: 0 50%; } .tagline::before { content: ""; width: 18px; height: 18px; margin-right: -2px; border: 4px solid var(--ink); border-radius: 50%; background: var(--sun); }
+.shrt { display: none; } .tagline b { padding: 7px 14px; border: 3px solid var(--ink); border-radius: 13px; background: var(--gold); color: var(--ink); font: 400 clamp(16px, 1.5vw, 21px)/1.1 "Lilita One", sans-serif; }
+.chips { display: flex; flex-wrap: wrap; gap: 9px; }
+.chips button { min-height: 46px; padding: 6px 16px; border: 3px solid var(--ink); border-radius: 14px; background: #FFFFFF; color: var(--ink); font: 400 18px "Lilita One", sans-serif; cursor: pointer; transition: transform .2s cubic-bezier(.3,1.6,.5,1), background-color .15s; }
+.chips button[aria-pressed="true"] { background: var(--sun); transform: translateY(-3px); box-shadow: 0 4px 0 var(--ink); }
+.sw button { transition: transform .2s cubic-bezier(.3,1.6,.5,1); } .sw button[aria-pressed="true"] { transform: scale(1.12); }
+.more1 { position: absolute; display: grid; place-content: center; text-align: center; border: 5px dashed var(--ink); border-radius: 26px; background: rgba(255,255,255,.45); font: 400 90px/1 "Lilita One", sans-serif; } .more1 small { font: 700 16px "Figtree", sans-serif; }
 
-/* characters */
-.chars { background: var(--sky); color: #06283F; }
-.head { display: grid; gap: 14px; margin-bottom: clamp(20px, 3vw, 40px); justify-items: center; text-align: center; }
-.head .lead { font-weight: 600; }
-.lib { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 34px 6px; }
-.lib .toy { text-align: center; }
-.lib .toy b { display: block; margin-top: 4px; font: 400 27px/1.15 "Lilita One", sans-serif; color: #FFFFFF; -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; }
-.lib .toy small { font-size: 16px; font-weight: 700; color: #FFFFFF; }
-.q { display: grid; place-content: center; text-align: center; margin: 14% 8% 24%; border: 5px dashed var(--ink); border-radius: 26px; background: rgba(255,255,255,.4); font: 400 clamp(60px, 8vw, 104px)/1 "Lilita One", sans-serif; }
-.q small { font: 700 16px "Figtree", sans-serif; }
+/* ================= the rest of the page ================= */
+section.flow { padding: var(--pad) 0; }
+.rv { opacity: 0; transform: translateY(46px); transition: opacity .7s ease, transform .9s cubic-bezier(.16,1,.3,1); transition-delay: calc(var(--d, 0) * 90ms); } .rv.in { opacity: 1; transform: none; }
+.real { background: #000000; overflow: hidden; }
+.words span { opacity: .16; transition: opacity .25s; } .words span.lit { opacity: 1; }
+.real .wrap { display: block; } .real h2 { font-size: clamp(38px, 6.4vw, 92px); max-width: 13em; }
+.pics { display: grid; grid-template-columns: 1.3fr 1fr; gap: 0 clamp(16px, 4vw, 60px); margin-top: clamp(20px, 4vw, 60px); align-items: center; }
+.pics img { width: 100%; will-change: transform; } .pics .big { grid-row: 1 / 3; }
 
-/* how it works */
 .how { background: var(--deep); }
-.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px; margin: 0; padding: 0; list-style: none; counter-reset: s; }
-.steps li { counter-increment: s; display: grid; gap: 10px; align-content: start; }
-.steps img { width: 92px; height: 92px; }
-.steps h3::before { content: counter(s) ". "; color: var(--sun); }
+.how h2 { margin-bottom: clamp(36px, 5vw, 70px); text-align: center; }
+.steps { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px; margin: 0; padding: 0; list-style: none; }
+.steps::before, .steps .run { content: ""; position: absolute; left: 12.5%; right: 12.5%; top: 52px; height: 8px; border-radius: 8px; background: rgba(255,255,255,.14); }
+.steps .run { background: var(--sun); transform-origin: 0 50%; transform: scaleX(0); }
+.steps li { position: relative; display: grid; gap: 10px; justify-items: center; text-align: center; }
+.steps .ic { width: 112px; height: 112px; display: grid; place-items: center; border: 5px solid var(--ink); border-radius: 50%; background: #164F4A; box-shadow: 0 0 0 6px var(--deep); transform: scale(.72); transition: transform .5s cubic-bezier(.3,1.6,.5,1), background-color .3s; } .steps .ic img { width: 70px; }
+.steps li.on .ic { transform: none; background: var(--sun); }
 
-/* teaser */
-.film { background: var(--grid), var(--board); background-size: 46px 46px, 46px 46px, auto; }
-.film video { width: 100%; aspect-ratio: 16 / 9; border: 6px solid var(--ink); border-radius: 26px; background: #1092EF; box-shadow: 0 10px 0 var(--ink); }
+/* cards that pile up */
+.pile { background: var(--deep); padding: 0 0 var(--pad); } .fc:last-child { margin-bottom: 0; }
+.pile h2.t { text-align: center; padding: 0 20px clamp(30px, 5vw, 64px); }
+.fc { position: sticky; top: calc(92px + var(--i) * 12px); height: min(680px, calc(100vh - 170px)); height: min(680px, calc(100svh - 170px)); margin: 0 auto 42vh; width: min(1200px, calc(100% - 32px)); display: grid; grid-template-columns: .82fr 1.18fr; border: 5px solid var(--ink); border-radius: 34px; overflow: hidden; background: #F3F7F6; color: #10302D; box-shadow: 0 -10px 40px rgba(0,20,18,.35); transform-origin: 50% 0; will-change: transform; }
+.fc .tx1 { display: grid; align-content: center; gap: 16px; padding: clamp(20px, 3.4vw, 52px); }
+.fc h3 { font-size: clamp(29px, 3.4vw, 46px); line-height: 1.05; }
+.fc .vis { position: relative; overflow: hidden; background: var(--sky); display: grid; place-items: center; min-width: 0; min-height: 0; }
+.fc .vis.board { background: var(--grid), var(--board); background-size: 46px 46px, 46px 46px, auto; }
+.vis .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .45s; } .vis .shot.on { opacity: 1; }
+.vis .plan { position: absolute; width: 92%; left: 4%; top: 6%; opacity: 0; transform: translateY(26px) scale(.98); transition: opacity .35s, transform .6s cubic-bezier(.16,1,.3,1); } .vis .plan.on { opacity: 1; transform: none; }
+.turn { width: min(94%, 600px); cursor: grab; touch-action: pan-y; } .turn:active { cursor: grabbing; }
+.store { width: min(104%, 660px); }
+.chat1 { width: min(88%, 470px); display: grid; gap: 14px; } .msg { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: end; opacity: 0; transform: translateY(24px) scale(.94); transform-origin: 0 100%; transition: opacity .3s, transform .5s cubic-bezier(.3,1.5,.5,1); } .msg.in { opacity: 1; transform: none; }
+.msg i { width: 52px; height: 52px; border: 3px solid var(--ink); border-radius: 50%; background: #6CC9F7 no-repeat 47% 22% / 230%; } .msg p { padding: 10px 15px; border: 3px solid var(--ink); border-radius: 18px 18px 18px 5px; background: #FFFFFF; font-size: 17px; line-height: 1.35; } .msg p b { display: block; font: 400 16px "Lilita One", sans-serif; color: #01807A; }
+.msg.me { grid-template-columns: 1fr 52px; transform-origin: 100% 100%; } .msg.me i { order: 2; } .msg.me p { justify-self: end; border-radius: 18px 18px 5px 18px; background: #FFE98A; }
+.lic { width: min(86%, 520px); display: grid; gap: 16px; perspective: 1200px; } .lic .f { display: flex; gap: 10px; } .lic .in { flex: 1; min-width: 0; min-height: 54px; display: flex; align-items: center; padding: 0 16px; border: 4px solid var(--ink); border-radius: 15px; background: #FFFFFF; font: 700 clamp(17px, 1.7vw, 22px) "Figtree", sans-serif; letter-spacing: 1px; } .lic .in::after { content: ""; width: 3px; height: 26px; margin-left: 3px; background: #01948C; animation: car 1s steps(2) infinite; } @keyframes car { 50% { opacity: 0; } }
+.lic .ok { display: flex; gap: 10px; align-items: center; padding: 11px 16px; border: 3px solid var(--ink); border-radius: 15px; background: #D6F8DD; font-weight: 700; opacity: 0; transform: translateY(12px); transition: .4s; } .lic .ok svg { width: 28px; flex: none; }
+.lic img { width: 100%; border-radius: 20px; opacity: 0; transform: rotateY(-75deg) translateY(20px); transition: opacity .4s .15s, transform .9s .15s cubic-bezier(.2,1.2,.4,1); } .lic.done .ok, .lic.done img { opacity: 1; transform: none; }
+.eg { font-size: 14px; font-weight: 700; opacity: .75; }
 
-/* extras */
-.more { background: var(--deep); }
-.ext { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 40px; }
-.ext div { display: grid; grid-template-columns: 68px 1fr; gap: 4px 16px; align-items: start; }
-.ext img { width: 68px; height: 68px; grid-row: 1 / 3; }
-
-/* story */
-.story { background: #FFE27A; color: #3A2A00; }
-.story .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 5vw, 70px); align-items: center; }
-.story .txt { display: grid; gap: 16px; }
-.story .sig { font: 400 24px "Lilita One", sans-serif; }
-
-/* questions */
+.film { background: var(--grid), var(--board); background-size: 46px 46px, 46px 46px, auto; overflow: hidden; } .film h2 { padding: 0 20px; text-align: center; margin-bottom: 34px; }
+.film video { display: block; width: min(1300px, 94vw); margin: 0 auto; aspect-ratio: 16 / 9; border: 6px solid var(--ink); border-radius: 28px; background: #1092EF; will-change: transform; }
+.story { background: #FFE27A; color: #3A2A00; overflow: hidden; } .story .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 5vw, 70px); align-items: center; } .story .txt { display: grid; gap: 16px; } .story .sig { font: 400 24px "Lilita One", sans-serif; } .story .toy { width: 100%; will-change: transform; }
 .faq { background: var(--deep); }
 .faq .wrap { display: grid; grid-template-columns: .7fr 1.3fr; gap: 30px 60px; align-items: start; }
-details { border-bottom: 2px solid rgba(255,255,255,.22); }
-summary { list-style: none; display: flex; gap: 16px; justify-content: space-between; align-items: center; padding: 18px 2px; font: 400 23px/1.2 "Lilita One", sans-serif; cursor: pointer; }
-summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; color: var(--sun); font-size: 32px; line-height: 1; }
-details[open] summary::after { content: "\2212"; }
-details p { padding: 0 40px 20px 2px; }
-
-/* last call */
-.last { padding: 0; }
-.last > img { width: 100%; height: clamp(420px, 56vw, 820px); object-fit: cover; object-position: 50% 40%; }
-.last .over { position: absolute; left: 0; right: 0; bottom: 0; padding: 110px 20px 46px; display: grid; justify-items: center; gap: 18px; text-align: center; background: linear-gradient(180deg, transparent, rgba(3,48,45,.92) 72%); }
-footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; }
-footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; }
-footer img { width: 180px; height: auto; }
+.qa { border-bottom: 2px solid rgba(255,255,255,.22); } .qa button { width: 100%; display: flex; gap: 16px; justify-content: space-between; align-items: center; padding: 19px 2px; border: 0; background: none; text-align: left; font: 400 23px/1.2 "Lilita One", sans-serif; cursor: pointer; } .qa button::after { content: "+"; color: var(--sun); font-size: 32px; line-height: 1; transition: transform .35s cubic-bezier(.3,1.6,.5,1); } .qa button[aria-expanded="true"]::after { transform: rotate(135deg); }
+.qa div { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(.16,1,.3,1); } .qa div > p { overflow: hidden; min-height: 0; visibility: hidden; transition: visibility .4s; } .qa button[aria-expanded="true"] + div { grid-template-rows: 1fr; } .qa button[aria-expanded="true"] + div > p { visibility: visible; } .qa div > p span { display: block; padding: 0 40px 20px 2px; }
+.last { padding: 0; height: clamp(440px, 58vw, 860px); overflow: hidden; background: #4FC6FF; } .last > img { position: absolute; inset: -9% 0; width: 100%; height: 118%; object-fit: cover; object-position: 50% 30%; will-change: transform; }
+.last .over { position: absolute; left: 0; right: 0; bottom: 0; padding: 130px 20px 46px; display: grid; justify-items: center; gap: 18px; text-align: center; background: linear-gradient(180deg, transparent, rgba(3,48,45,.94) 74%); }
+footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; } footer img { width: 180px; height: auto; }
 
 @media (max-width: 1000px) {
   .nav { display: none; } .icob { margin-left: auto; }
-  .real .wrap, .yours .wrap, .mood .wrap, .story .wrap, .faq .wrap { grid-template-columns: minmax(0, 1fr); }
-  .mood .toyw { order: -1; } .toyw { max-width: 560px; margin: 0 auto; width: 100%; }
-  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ext { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lib { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cap:not(.mid) { left: 50%; top: 84px; width: min(620px, calc(100% - 36px)); text-align: center; justify-items: center; gap: 12px; } .cap .chips, .cap .sw { justify-content: center; }
+  .story .wrap, .faq .wrap { grid-template-columns: minmax(0, 1fr); } .story .toyw { max-width: 440px; margin: 0 auto; width: 100%; }
+  .fc { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); } .fc .tx1 { padding: 20px 20px 16px; gap: 10px; } .fc p { font-size: 16px; line-height: 1.42; }
 }
 @media (max-width: 640px) {
   body { font-size: 17px; }
-  .top .wrap { gap: 10px; min-height: 64px; } .top .btn { padding: 6px 14px; } .top .long { display: none; }
-  .line { width: 150vw; } .line .toy:nth-child(1), .line .toy:nth-child(5) { flex-basis: 20%; }
-  .hero .btn { width: 100%; } .hero .row { width: 100%; }
-  .lib { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ext { grid-template-columns: minmax(0, 1fr); }
-  .steps { gap: 28px 18px; } .steps img { width: 72px; height: 72px; } .steps h3 { font-size: 22px; }
-  .real .shots { grid-template-columns: 1fr 1fr; grid-template-rows: auto; } .real .shots img:first-child { grid-row: auto; grid-column: 1 / 3; }
+  .top .wrap { gap: 10px; min-height: 64px; } .top .btn { padding: 6px 14px; } .long { display: none; } .shrt { display: inline; }
+  .cap:not(.mid) { top: 78px; } .cap p { font-size: 16px; line-height: 1.4; } .cap h2 { font-size: 36px; } #c0 .btn { min-height: 52px; font-size: 20px; padding: 8px 22px; }
+  .chips { gap: 7px; } .chips button { min-height: 44px; padding: 4px 12px; font-size: 16px; } .sw button { width: 46px; height: 46px; } .sw { gap: 10px; } .pick { gap: 7px; } .pick > b { font-size: 17px; }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 26px; } .steps li { grid-template-columns: 92px 1fr; justify-items: start; text-align: left; gap: 4px 18px; } .steps .ic { width: 88px; height: 88px; grid-row: 1 / 3; } .steps .ic img { width: 54px; } .steps h3 { align-self: end; }
+  .steps::before, .steps .run { left: 40px; right: auto; top: 6%; bottom: 10%; width: 8px; height: auto; } .steps .run { transform-origin: 50% 0; transform: scaleY(0); }
+  .pics { grid-template-columns: 1fr 1fr; } .pics .big { grid-row: auto; grid-column: 1 / 3; }
+  .fc { border-radius: 26px; height: min(640px, calc(100svh - 130px)); top: calc(76px + var(--i) * 8px); } .chat1 { gap: 9px; } .msg p { font-size: 15px; padding: 8px 12px; } .lic { gap: 10px; } .lic .btn { padding: 6px 14px; min-height: 50px; } .ok { font-size: 15px; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .plus { animation-duration: .01s; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .rv { transition: none; } .hint svg, .lic .in::after { animation: none; } }
 </style>
 </head>
 <body>
-
 <header class="top"><div class="wrap">
   <a class="logo" href="#top"><img src="img/logo.webp" width="660" height="131" alt="Boxedables"></a>
-  <nav class="nav" aria-label="Sections"><a href="#yours">Make it yours</a><a href="#characters">Characters</a><a href="#how">How it works</a><a href="#story">Story</a><a href="#faq">Questions</a></nav>
+  <nav class="nav" aria-label="Sections"><a href="#yours" data-beat="7.1">Make it yours</a><a href="#characters" data-beat="9.7">Characters</a><a href="#how">How it works</a><a href="#features">Features</a><a href="#story">Story</a><a href="#faq">Questions</a></nav>
   <button class="icob" id="snd" type="button" aria-label="Click sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0B3B38" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z" fill="#0B3B38"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5M21 9.500l-5 5"/></svg></button>
   <a class="btn green sm" href="https://claude.ai/artifact/LVrW9SrragqrisMYsUHqer">Customize<span class="long">&nbsp;yours</span></a>
-</div></header>
+</div><i class="bar" id="bar"></i></header>
 
 <main id="top">
-<section class="hero">
-  <div class="wrap copy">
-    <h1 class="out">Cute characters in<br>boxes that <span class="y">click</span></h1>
-    <p class="lead">Every one sits on a real clicky switch, so it clicks when you press it. Pick a character, style its box, and print your own.</p>
-    <div class="row"><a class="btn" href="https://claude.ai/artifact/LVrW9SrragqrisMYsUHqer">Start customizing</a><a class="btn white" href="#teaser">Watch the teaser</a></div>
-  </div>
-  <div class="stage">
-    <div class="line" id="line"></div>
-    <div class="count" aria-live="polite"><b id="n">0 clicks</b><span>Go on, press them</span></div>
-  </div>
-</section>
+<section class="show" id="show" aria-label="Boxedables"><div class="pin" id="pin">
+  <div class="floor" id="floor"><i></i></div>
+  <div class="cast" id="cast"></div>
+  <div class="shade" id="shade"></div>
+  <button class="main" id="main" type="button" aria-label="Press Quack the duck"><canvas id="cv" width="900" height="900"></canvas></button>
+  <div class="tagline" id="tag"><i></i><b><span class="long">Your switch goes here</span><span class="shrt">Switch</span></b></div>
 
-<section class="real"><div class="wrap">
-  <div class="txt"><h2>They look like this <span class="y">for real</span></h2><p class="lead">These are real 3D prints of Boxedables characters. Lift one out of its box and you can see the switch that makes the click.</p></div>
-  <div class="shots">
-    <img src="img/real1.webp" width="1000" height="1000" loading="lazy" alt="A hand holding a blue Finn and his purple box with a blue switch inside">
-    <img src="img/real2.webp" width="900" height="677" loading="lazy" alt="Two fingers holding printed Rocco and Churro in their boxes">
-    <img src="img/real3.webp" width="900" height="677" loading="lazy" alt="Printed Nugget, Rocco and Churro side by side">
-  </div>
-</div></section>
-
-<section class="yours" id="yours"><div class="wrap">
-  <div class="toyw"><button class="toy" id="mine" type="button" aria-label="Press Luna"><span class="pic"><img class="up dn-too" id="mineImg" src="img/M00.webp" width="760" height="760" alt="Bluebell the cat in a pink box with the name Luna"></span></button></div>
-  <div class="txt"><h2 class="out">Make it <span class="y">yours</span></h2><p class="lead">Try it here. In the customizer you also change the character’s own colors, the name, the icon, the box shape and more.</p>
+  <div class="cap mid" id="c0"><h1 class="out">Cute characters in<br>boxes that <span class="y">click</span></h1><p class="lead">Every one sits on a real clicky switch, so it clicks when you press it. Pick a character, style its box, and print your own.</p><div class="row"><a class="btn" href="https://claude.ai/artifact/LVrW9SrragqrisMYsUHqer">Start customizing</a><a class="btn white" href="#teaser">Watch the teaser</a></div></div>
+  <div class="cap" id="c1"><h2 class="out">This is <span class="y">Quack</span></h2><p>The very first Boxedable was a duck. He’s back with a new look, and he has opinions about it.</p></div>
+  <div class="cap" id="c2"><h2 class="out">There’s a real <span class="y">switch inside</span></h2><p>Any MX-style keyboard switch fits under the character. Pick the click you like best.</p></div>
+  <div class="cap" id="c3"><h2 class="out">Today he’s <span class="y roll" id="mood">grumpy</span></h2><p>Same character, new face. Pick the mood you like.</p><div class="chips" id="faces" role="group" aria-label="Expression"></div></div>
+  <div class="cap" id="c4"><h2 class="out">Make it <span class="y">yours</span></h2><p>Change the name, the box and its texture. The character’s own colors too.</p>
     <div class="pick"><b id="lc">Box color</b><div class="sw" id="sw" role="group" aria-labelledby="lc"></div></div>
-    <div class="pick"><b id="lt">Texture</b><div class="tx" id="tx" role="group" aria-labelledby="lt"></div></div>
-    <div class="row"><a class="btn" href="https://claude.ai/artifact/LVrW9SrragqrisMYsUHqer">Open the customizer</a></div></div>
+    <div class="pick"><b id="lt">Texture</b><div class="chips" id="tx" role="group" aria-labelledby="lt"></div></div></div>
+  <div class="cap mid" id="c5"><h2 class="out">Meet the <span class="y">characters</span></h2><p>Press them. New characters come every month.</p></div>
+  <div class="hint" id="hint" aria-live="polite"><b id="n">Press them</b><span>or scroll</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.500 8 10.500l5-5" fill="none" stroke="#0B3B38" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 </div></section>
 
-<section class="mood" id="moods"><div class="wrap">
-  <div class="txt"><h2 class="out">Pick a <span class="y">mood</span></h2><p class="lead">Same character, new face. Quack is grumpy by default, but he has other days too.</p><div class="faces" id="faces" role="group" aria-label="Expression"></div></div>
-  <div class="toyw"><div class="toy"><span class="pic"><img id="faceImg" src="img/Quack0.webp" width="760" height="760" alt="Quack the duck looking grumpy"></span></div></div>
+<section class="flow real"><div class="wrap">
+  <h2 class="words" id="words">Not just on a screen. These are real 3D prints, small enough to hold two in one hand.</h2>
+  <div class="pics"><img class="big" data-par="-60" data-zoom src="img/real1.webp" width="1000" height="1000" loading="lazy" alt="A hand holding a blue Finn and his purple box with a blue switch inside"><img data-par="40" src="img/real2.webp" width="900" height="677" loading="lazy" alt="A hand holding printed Rocco and Churro in their boxes"><img data-par="-30" src="img/real3.webp" width="900" height="677" loading="lazy" alt="Printed Nugget, Rocco and Churro side by side"></div>
 </div></section>
 
-<section class="chars" id="characters"><div class="wrap">
-  <div class="head"><h2 class="out">Meet the <span class="y">characters</span></h2><p class="lead">Press one to hear it click. New characters come every month.</p></div>
-  <div class="lib" id="lib"></div>
-</div></section>
+<section class="flow how" id="how"><div class="wrap"><h2 class="rv">From screen to <span class="y">shelf</span></h2>
+  <ol class="steps" id="steps"><i class="run"></i>
+    <li><span class="ic"><img src="img/palette.svg" alt=""></span><h3>Design it</h3><p>Style your character in the browser and see it in 3D the whole time.</p></li>
+    <li><span class="ic"><img src="img/floppy.svg" alt=""></span><h3>Download it</h3><p>Get files with the colors already set, plus STL files.</p></li>
+    <li><span class="ic"><img src="img/printer.svg" alt=""></span><h3>Print it</h3><p>Print the character and its box on your own 3D printer.</p></li>
+    <li><span class="ic"><img src="img/tapKey.svg" alt=""></span><h3>Click it</h3><p>Pop in a switch, put your character on top, and press.</p></li>
+  </ol></div></section>
 
-<section class="how" id="how"><div class="wrap">
-  <div class="head"><h2>From screen to <span class="y">shelf</span></h2></div>
-  <ol class="steps">
-    <li><img src="img/palette.svg" alt=""><h3>Design it</h3><p>Pick a character and style it in your browser. You see it in 3D the whole time.</p></li>
-    <li><img src="img/floppy.svg" alt=""><h3>Download it</h3><p>Get files with the colors already set, for Bambu Studio, OrcaSlicer and Creality Print, plus STL files.</p></li>
-    <li><img src="img/printer.svg" alt=""><h3>Print it</h3><p>The print plan shows the filaments you need. Characters use up to 4 in their standard colors.</p></li>
-    <li><img src="img/tapKey.svg" alt=""><h3>Click it</h3><p>Pop in any MX-style keyboard switch, put your character on top, and press.</p></li>
-  </ol>
-</div></section>
-
-<section class="film" id="teaser"><div class="wrap">
-  <div class="head"><h2 class="out">30 seconds of <span class="y">Boxedables</span></h2></div>
-  <video controls playsinline preload="none" poster="img/poster.webp" src="teaser.mp4"></video>
-</div></section>
-
-<section class="more"><div class="wrap">
-  <div class="head"><h2>There’s more <span class="y">in the box</span></h2></div>
-  <div class="ext">
-    <div><img src="img/clawToy.svg" alt=""><h3>Claw game</h3><p>Catch characters with the claw and climb the leaderboard.</p></div>
-    <div><img src="img/woodShelf.svg" alt=""><h3>Your own shelf</h3><p>Save your designs and line them up on a 3D shelf.</p></div>
-    <div><img src="img/commShelf.svg" alt=""><h3>Community designs</h3><p>See what other people made, and show yours.</p></div>
-    <div><img src="img/showcase.svg" alt=""><h3>Display box</h3><p>Print a little display case to show off your favorite.</p></div>
-    <div><img src="img/ring.svg" alt=""><h3>Keychain hook</h3><p>Add a loop to the box and take it with you.</p></div>
-    <div><img src="img/letters.svg" alt=""><h3>Your name on it</h3><p>Put any name on the front, in the color you like.</p></div>
-  </div>
-</div></section>
-
-<section class="story" id="story"><div class="wrap">
-  <div class="toyw"><button class="toy" type="button" data-toy="Bluebell" aria-label="Press Bluebell"></button></div>
-  <div class="txt"><h2>It started with a cat in a box</h2>
-    <p class="lead">In mid 2024 I saw a cat sleeping on its back, curled up inside a box, completely at home. I thought: what if every animal did that? The first Boxedable was a duck. Then came more animals, each tucked into its own box, made to be collected.</p>
-    <p class="lead">In 2025 I had to put Boxedables on hold. The plans were there; the time wasn’t.</p>
-    <p class="lead">Now they’re back, with a new look and a real clicky switch inside. And you decide how yours looks.</p>
-    <p class="sig">Obunaga3D</p></div>
-</div></section>
-
-<section class="faq" id="faq"><div class="wrap">
-  <h2>Good <span class="y">questions</span></h2>
-  <div>
-    <details open><summary>Do I get a printed toy or files?</summary><p>Files. You design your Boxedable on the website, download it, and print it on your own 3D printer.</p></details>
-    <details><summary>Which switch do I need?</summary><p>Any MX-style keyboard switch. The switch isn’t included, so pick the click you like best.</p></details>
-    <details><summary>Do I need a multi-color printer?</summary><p>That’s the easiest way. The files come with the colors already set. Every character uses up to 4 filaments in its standard colors, and the box adds the colors you choose.</p></details>
-    <details><summary>Which slicer can I use?</summary><p>Bambu Studio, OrcaSlicer, Snapmaker Orca and Creality Print open the files with their colors. You also get STL files for other slicers.</p></details>
-    <details><summary>Can I sell what I print?</summary><p>Yes, with a Commercial pass. Details come at launch.</p></details>
-    <details><summary>When does it launch?</summary><p>Soon. We’re finishing the last characters now.</p></details>
-  </div>
-</div></section>
-
-<section class="last">
-  <img src="img/art.webp" width="1920" height="1080" loading="lazy" alt="Boxedables characters flying out of their boxes under a claw">
-  <div class="over"><h2 class="out">Which one is <span class="y">yours?</span></h2><a class="btn" href="https://claude.ai/artifact/LVrW9SrragqrisMYsUHqer">Start customizing</a></div>
+<section class="pile" id="features"><h2 class="t rv">There’s more <span class="y">in the box</span></h2>
+  <article class="fc" style="--i:0"><div class="tx1"><h3>Know before you print</h3><p>Pick your slicer and printer. The print plan estimates the time and filament, and shows the colors for every piece.</p><div class="chips" id="slicers" role="group" aria-label="Slicer"></div></div><div class="vis" id="plans"></div></article>
+  <article class="fc" style="--i:1"><div class="tx1"><h3>A display box for your favorite</h3><p>Print a little display case around it, in the colors you like.</p><p class="eg">Drag to turn it</p></div><div class="vis"><canvas class="turn" id="turn" width="900" height="900" role="img" aria-label="Quack in an orange display box"></canvas></div></article>
+  <article class="fc" style="--i:2"><div class="tx1"><h3>Storage for the whole gang</h3><p>Take them out of their boxes and keep them together. Every slot fits any Boxedables character.</p></div><div class="vis board"><img class="store" data-par="-26" src="img/st0.webp" width="1000" height="1000" loading="lazy" alt="Quack sitting in a blue storage tray with four slots"></div></article>
+  <article class="fc" style="--i:3"><div class="tx1"><h3>Your shelf, and everyone’s</h3><p>Save your designs on your own 3D shelf. Then visit the community shelf, like designs, and share yours.</p><div class="chips" id="shelves" role="group" aria-label="Shelf"></div></div><div class="vis" id="shelfv"><img class="shot on" src="img/shelf.webp" loading="lazy" alt="A wooden 3D shelf with saved Boxedables"><img class="shot" src="img/comm.webp" loading="lazy" alt="The community shelf"></div></article>
+  <article class="fc" style="--i:4"><div class="tx1"><h3>Hang out in the chat</h3><p>Talk with other members, ask about prints, and share pictures of yours.</p><p class="eg">Example chat, starring the characters</p></div><div class="vis board"><div class="chat1" id="chat1"></div></div></article>
+  <article class="fc" style="--i:5"><div class="tx1"><h3>Is that seller official?</h3><p>Commercial members get a license card with a number. Anyone can type it in on the website and see if it’s still valid.</p><p class="eg">Example license</p></div><div class="vis"><div class="lic" id="lic"><div class="f"><div class="in" id="licn"></div><button class="btn sm" type="button" id="licb">Check</button></div><div class="ok"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="#34C759" stroke="#0B3B38" stroke-width="3"/><path d="m8.500 14.500 4 4 7-8" fill="none" stroke="#FFFFFF" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg>Valid. This is an official seller.</div><img src="img/lic.webp" width="1000" height="571" alt="Example of a Boxedables license card"></div></div></article>
 </section>
+
+<section class="flow film" id="teaser"><h2 class="out rv">30 seconds of <span class="y">Boxedables</span></h2><video id="vid" controls playsinline preload="none" poster="img/poster.webp" src="teaser.mp4"></video></section>
+
+<section class="flow story" id="story"><div class="wrap">
+  <div class="toyw"><button class="toy" type="button" data-toy="Bluebell" data-par="-70" aria-label="Press Bluebell"></button></div>
+  <div class="txt"><h2 class="rv">It started with a cat in a box</h2>
+    <p class="lead rv">In mid 2024 I saw a cat sleeping on its back, curled up inside a box, completely at home. I thought: what if every animal did that? The first Boxedable was a duck. Then came more animals, each tucked into its own box, made to be collected.</p>
+    <p class="lead rv">In 2025 I had to put Boxedables on hold. The plans were there; the time wasn’t.</p>
+    <p class="lead rv">Now they’re back, with a new look and a real clicky switch inside. And you decide how yours looks.</p>
+    <p class="sig rv">Obunaga3D</p></div></div></section>
+
+<section class="flow faq" id="faq"><div class="wrap"><h2 class="rv">Good <span class="y">questions</span></h2><div id="qas"></div></div></section>
+
+<section class="last" id="last"><img src="img/art.webp" width="1344" height="756" loading="lazy" alt="Boxedables characters flying out of their boxes under a claw"><div class="over"><h2 class="out rv">Which one is <span class="y">yours?</span></h2><a class="btn rv" href="https://claude.ai/artifact/LVrW9SrragqrisMYsUHqer">Start customizing</a></div></section>
 </main>
-
 <footer><div class="wrap"><img src="img/logo.webp" width="660" height="131" alt="Boxedables"><span>Original designs by Obunaga3D</span></div></footer>
-
-<script>
-(function () {
-  var $ = function (i) { return document.getElementById(i); };
-  var ALL = [['Rocco', 'Gorilla'], ['Quack', 'Duck'], ['Bluebell', 'Cat'], ['Finn', 'Shark'], ['Taro', 'Hippo'], ['Nugget', 'Chicken'], ['Mochi', 'Mouse'], ['Peanut', 'Elephant'], ['Mallow', 'Polar Bear'], ['Churro', 'Capybara'], ['Pebble', 'Rhino']];
-  var kind = {}; ALL.forEach(function (a) { kind[a[0]] = a[1]; });
-
-  // ---------- the click: same recipe as the customizer ----------
-  var ctx = null, buf = null, sound = true;
-  try { sound = localStorage.getItem('bx-sound') !== 'off'; } catch (e) {}
-  function mute() { document.body.classList.toggle('mute', !sound); $('snd').setAttribute('aria-pressed', String(sound)); }
-  mute();
-  $('snd').addEventListener('click', function () { sound = !sound; try { localStorage.setItem('bx-sound', sound ? 'on' : 'off'); } catch (e) {} mute(); if (sound) click(); });
-  function burst(at, len, type, f, q, vol) {
-    var t = ctx.currentTime + at, s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), g = ctx.createGain();
-    s.buffer = buf; b.type = type; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-    s.connect(b); b.connect(g); g.connect(ctx.destination); s.start(t, Math.random() * 0.3); s.stop(t + len + 0.02);
-  }
-  function click() {
-    if (!sound) return;
-    try {
-      if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); buf = ctx.createBuffer(1, ctx.sampleRate / 2, ctx.sampleRate); var d = buf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-      if (ctx.state === 'suspended') ctx.resume();
-      var j = 0.94 + Math.random() * 0.12, v = 0.9 + Math.random() * 0.2;
-      burst(0, 0.016, 'highpass', 2600 * j, 0.7, 0.42 * v); burst(0, 0.012, 'bandpass', 4300 * j, 5, 0.38 * v);
-      burst(0.05, 0.055, 'lowpass', 650 * j, 1.1, 0.5 * v); burst(0.05, 0.022, 'bandpass', 1500 * j, 2, 0.2 * v);
-      burst(0.17, 0.013, 'highpass', 3000 * j, 0.7, 0.24 * v); burst(0.17, 0.035, 'bandpass', 1150 * j, 1.5, 0.18 * v);
-    } catch (e) {}
-  }
-
-  // ---------- characters you can press ----------
-  var n = 0;
-  function press(b) {
-    n++; $('n').textContent = n + (n === 1 ? ' click' : ' clicks'); click();
-    b.classList.add('press'); clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove('press'); }, 150);
-    var p = document.createElement('span'); p.className = 'plus out'; p.textContent = '+1'; b.appendChild(p); setTimeout(function () { p.remove(); }, 780);
-  }
-  function fill(b, name, lazy) {
-    b.innerHTML = '<span class="pic"><img class="up" alt=""><img class="dn" alt=""></span>';
-    var i = b.querySelectorAll('img'); if (lazy) i[0].loading = i[1].loading = 'lazy';
-    i[0].src = 'img/' + name + '0.webp'; i[1].src = 'img/' + name + '1.webp'; b.addEventListener('click', function () { press(b); });
-  }
-  function toy(name, lazy) { var b = document.createElement('button'); b.type = 'button'; b.className = 'toy'; b.setAttribute('aria-label', 'Press ' + name + ' the ' + kind[name].toLowerCase()); fill(b, name, lazy); return b; }
-  ['Mochi', 'Quack', 'Rocco', 'Finn', 'Taro'].forEach(function (x) { $('line').appendChild(toy(x)); });
-  ALL.forEach(function (a) { var b = toy(a[0], true), t = document.createElement('b'), s = document.createElement('small'); t.textContent = a[0]; s.textContent = a[1]; b.appendChild(t); b.appendChild(s); $('lib').appendChild(b); });
-  var q = document.createElement('div'); q.className = 'q'; q.innerHTML = '?<small>More soon</small>'; $('lib').appendChild(q);
-  document.querySelectorAll('[data-toy]').forEach(function (b) { fill(b, b.dataset.toy, true); });
-
-  // ---------- make it yours ----------
-  var C = [['Pink', '#FF7E9E'], ['Yellow', '#F9C22B'], ['Lime', '#A6D93B'], ['Blue', '#2F62DB'], ['Purple', '#7A4CC9']], T = ['Smooth', 'Bricks', 'Waves', 'Honeycomb', 'Knitted'], c = 0, t = 0;
-  function show() {
-    $('mineImg').src = 'img/M' + c + t + '.webp'; $('mineImg').alt = 'Bluebell the cat in a ' + C[c][0].toLowerCase() + ' box, ' + T[t].toLowerCase() + ', with the name Luna';
-    [].forEach.call($('sw').children, function (b, i) { b.setAttribute('aria-pressed', String(i === c)); }); [].forEach.call($('tx').children, function (b, i) { b.setAttribute('aria-pressed', String(i === t)); });
-  }
-  C.forEach(function (x, i) { var b = document.createElement('button'); b.type = 'button'; b.style.setProperty('--c', x[1]); b.setAttribute('aria-label', x[0]); b.addEventListener('click', function () { c = i; show(); }); $('sw').appendChild(b); });
-  T.forEach(function (x, i) { var b = document.createElement('button'); b.type = 'button'; b.textContent = x; b.addEventListener('click', function () { t = i; show(); }); $('tx').appendChild(b); });
-  show();
-
-  // ---------- moods ----------
-  var F = [['Grumpy', 'Quack0'], ['Sleepy', 'FSleepy'], ['Angry', 'FAngry'], ['Surprised', 'FSurprised'], ['Side-eye', 'FSide-eye'], ['Asleep', 'FAsleep']];
-  F.forEach(function (x, i) {
-    var b = document.createElement('button'), k = document.createElement('i'); b.type = 'button'; b.setAttribute('aria-pressed', String(!i)); k.style.backgroundImage = 'url("img/' + x[1] + '.webp")'; b.appendChild(k); b.appendChild(document.createTextNode(x[0]));
-    b.addEventListener('click', function () { $('faceImg').src = 'img/' + x[1] + '.webp'; $('faceImg').alt = 'Quack the duck looking ' + x[0].toLowerCase(); [].forEach.call($('faces').children, function (y) { y.setAttribute('aria-pressed', String(y === b)); }); });
-    $('faces').appendChild(b);
-  });
-
-  // ---------- the pressable cat in "Make it yours" ----------
-  $('mine').addEventListener('click', function () {
-    var b = $('mine'), i = $('mineImg'); n++; $('n').textContent = n + ' clicks'; click(); i.animate ? i.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.02,.975)' }, { transform: 'scale(1)' }], 180) : 0;
-    var p = document.createElement('span'); p.className = 'plus out'; p.textContent = '+1'; b.appendChild(p); setTimeout(function () { p.remove(); }, 780);
-  });
-  // looks for the other buttons, once the page is quiet
-  window.addEventListener('load', function () { setTimeout(function () { for (var i = 0; i < 5; i++) for (var j = 0; j < 5; j++) new Image().src = 'img/M' + i + j + '.webp'; }, 1500); });
-})();
-</script>
+<script src="show.js"></script>
 </body>
 </html>
