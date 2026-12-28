@@ -25,11 +25,12 @@ def run(key,who,file,f):
     with sync_playwright() as p: b,g,er=studio(p,key); init(g); f(g); print(key,[x for x in er if '404' not in x][:2],flush=True); b.close()
 UP=lambda g:g.evaluate("()=>{__K.press(1);__K.press(0);__X.setp()}")
 def stl(g,who,**k): st(g,who,**k); UP(g); g.evaluate("()=>__K.size(%d,%d)"%(W0,H0))
-HAND="""(d)=>{const K=__K,T=K.T,X=__X;const b=s=>{const x=atob(s),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return u.buffer};const V=new Float32Array(b(d.v)),F=new Uint32Array(b(d.f));const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(d.n*3),3));g.setIndex(new T.BufferAttribute(F,1));
- const mat=new T.MeshPhysicalMaterial({color:new T.Color('#FFF6E9').convertSRGBToLinear(),roughness:.62,clearcoat:.25,clearcoatRoughness:.5,envMapIntensity:.3});const m=new T.Mesh(g,mat);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;const G=new T.Group();G.add(m);
+HAND="""async (d)=>{const K=__K,T=K.T,X=__X;const b=s=>{const x=atob(s),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return u.buffer};const V=new Float32Array(b(d.v)),N=new Float32Array(b(d.nn));const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(d.n*3),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(d.n*3),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(b(d.uv)),2));g.setIndex(new T.BufferAttribute(new Uint32Array(b(d.f)),1));
+ const tx=await Promise.all(d.tex.map(s=>new Promise((r,q)=>{const i=new Image();i.onload=()=>{const t=new T.Texture(i);t.flipY=false;t.anisotropy=16;t.needsUpdate=true;r(t)};i.onerror=q;i.src=s})));tx[0].encoding=T.sRGBEncoding;
+ const mat=new T.MeshPhysicalMaterial({map:tx[0],normalMap:tx[1],roughnessMap:tx[2],metalness:0,roughness:1,envMapIntensity:.35,color:new T.Color(.98,1.02,1.1)});mat.normalScale.set(2.4,2.4);const m=new T.Mesh(g,mat);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;const G=new T.Group();G.add(m);X.hm=mat;
  const w=new T.Vector3(...d.wrist),n=new T.Vector3(...d.dir).normalize();
- const prof=[[0,-2],[27,-2],[31.5,0],[33,4],[33,14],[31.5,18],[29,19.5],[30,26],[33,60],[38,190]].map(p=>new T.Vector2(p[0],p[1]));const c=new T.Mesh(new T.LatheGeometry(prof,64),new T.MeshPhysicalMaterial({color:new T.Color('#12908A').convertSRGBToLinear(),roughness:.6,clearcoat:.3,envMapIntensity:.3,side:T.DoubleSide}));c.scale.set(1.02,1,.86);c.castShadow=true;c.frustumCulled=false;c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),n);c.position.copy(w).addScaledVector(n,6);G.add(c);
- K.scene.add(G);X.G=G;X.pose=(o)=>{o=Math.max(0,Math.min(1,o))*4;const i=Math.min(3,Math.floor(o)),t=o-i,a=g.attributes.position.array,A=i*d.n*3,B=A+d.n*3;for(let k=0;k<d.n*3;k++)a[k]=V[A+k]*(1-t)+V[B+k]*t;g.attributes.position.needsUpdate=true;g.computeVertexNormals()};X.pose(0)}"""
+ const prof=[[29,44],[33,43],[36.5,45],[38,50],[38,64],[36.5,68],[34.5,70],[36,76],[39,110],[46,300]].map(p=>new T.Vector2(p[0],p[1]));const c=new T.Mesh(new T.LatheGeometry(prof,96),new T.MeshPhysicalMaterial({color:new T.Color('#12908A').convertSRGBToLinear(),roughness:.75,envMapIntensity:.3,side:T.DoubleSide}));c.scale.set(1.0,1,.86);c.castShadow=true;c.frustumCulled=false;c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),n);c.position.copy(w);G.add(c);
+ K.scene.add(G);X.G=G;X.pose=(o)=>{o=Math.max(0,Math.min(1,o))*4;const i=Math.min(3,Math.floor(o)),t=o-i,a=g.attributes.position.array,q=g.attributes.normal.array,A=i*d.n*3,B=A+d.n*3;for(let k=0;k<d.n*3;k++){a[k]=V[A+k]*(1-t)+V[B+k]*t;q[k]=N[A+k]*(1-t)+N[B+k]*t}g.attributes.position.needsUpdate=true;g.attributes.normal.needsUpdate=true};X.pose(0)}"""
 MOVE="""(y)=>{const X=__X,K=__K;if(X.my===undefined)X.my=X.model.position.y;const sw=0;X.model.position.y=X.my+y;K.model.updateMatrixWorld(true)}"""
 DBX="""(o)=>{const X=__X,K=__K,T=K.T;if(!X.dk){X.dk=X.model.children.filter(c=>c!==X.db).map(c=>[c,c.position.clone()]);X.dl=X.lid().position.clone();X.ds=X.sheet().position.clone()}
  const up=new T.Vector3(0,0,1).applyQuaternion(X.db.quaternion);X.dk.forEach(a=>a[0].position.copy(a[1]).addScaledVector(up,o.duck));X.lid().position.z=X.dl.z+o.lid;X.sheet().position.z=X.ds.z+o.sheet;X.sheet().material.opacity=o.so||.26;X.db.traverse(m=>{m.castShadow=m.isMesh&&m!==X.sheet()});X.model.updateMatrixWorld(true)}"""
@@ -41,7 +42,7 @@ if part=='test':
     def f(g):
         stl(g,'Quack',name='Quack'); print(g.evaluate("()=>[__K.box(),new __K.T.Box3().setFromObject(__K.plate()).max.toArray(),__K.model===__X.model]"))
         shot(g,'board',on=True); shot(g,'t0'); shot(g,'t1',ang=90)
-        g.evaluate(HAND,json.load(open('/home/claude/hand/hand.json'))); g.evaluate("()=>{__X.G.position.y=__K.box()[0][1]}"); shot(g,'t2')
+        g.evaluate(HAND,json.load(open('/home/claude/hand/hand2.json'))); g.evaluate("()=>{__X.G.position.y=__K.box()[0][1]}"); shot(g,'t2')
         g.evaluate(MOVE,48); g.evaluate("()=>{__X.G.position.y+=48}"); shot(g,'t3'); g.evaluate(MOVE,0); g.evaluate("()=>{__X.pose(1);__X.G.position.y-=30}"); shot(g,'t4')
         g.evaluate("()=>{__X.G.visible=false;__K.setLift(33)}"); shot(g,'t5')
     run('Quack','Quack',Q,f)
@@ -62,7 +63,7 @@ if part=='A':
         for i in range(36): shot(g,f'r{i:02d}',ang=-i*10)
         for i in range(22):
             t=i/21; c=dict(CAM,el=24+15*e(t),y=48+4*e(t)); g.evaluate("v=>__K.setLift(v)",31*e(t)); shot(g,f'l{i:02d}',c); shot(g,f'b{i:02d}',c,on=True)
-        g.evaluate("()=>__K.setLift(0)"); UP(g); g.evaluate(HAND,json.load(open('/home/claude/hand/hand.json')))
+        g.evaluate("()=>__K.setLift(0)"); UP(g); g.evaluate(HAND,json.load(open('/home/claude/hand/hand2.json')))
         for i in range(44):
             t=i/43; y=46*(1-e(min(1,t/.5))); op=e(max(0,min(1,(t-.52)/.16))); aw=max(0,(t-.6)/.4); up=5*op+175*aw*aw*(1.6-.6*aw)
             g.evaluate(MOVE,y); g.evaluate("([y,x,z,o])=>{__X.G.position.set(x,y,z);__X.pose(o)}",[y+up,-10*aw-1.5*op,-18*aw,op*(1-.5*aw)]); shot(g,f'h{i:02d}',EX)
@@ -94,7 +95,7 @@ if part=='C':
 
 if part=='H':
     def f(g):
-        stl(g,'Quack',name='Quack'); g.evaluate(HAND,json.load(open('/home/claude/hand/hand.json')))
+        stl(g,'Quack',name='Quack'); g.evaluate(HAND,json.load(open('/home/claude/hand/hand2.json')))
         for i in range(21,44):
             t=i/43; y=46*(1-e(min(1,t/.5))); op=e(max(0,min(1,(t-.52)/.16))); aw=max(0,(t-.6)/.4); up=5*op+175*aw*aw*(1.6-.6*aw)
             g.evaluate(MOVE,y); g.evaluate("([y,x,z,o])=>{__X.G.position.set(x,y,z);__X.pose(o)}",[y+up,-10*aw-1.5*op,-18*aw,op*(1-.5*aw)]); shot(g,f'h{i:02d}',EX)
@@ -105,4 +106,41 @@ if part=='L':
         stl(g,'Quack',name='Quack')
         for i in range(22):
             t=i/21; c=dict(CAM,el=24+13*e(t),y=48+2*e(t),d=462+70*e(t)); g.evaluate("v=>__K.setLift(v)",31*e(t)); g.evaluate("()=>{const m=__K.sw();m.opacity=1;m.transparent=false;m.color.set('#9BF3EA').convertSRGBToLinear();m.depthWrite=true;m.needsUpdate=true}"); shot(g,f'l{i:02d}',c); shot(g,f'b{i:02d}',c,on=True)
+    run('Quack','Quack',Q,f)
+
+if part=='T':
+    def f(g):
+        stl(g,'Quack',name='Quack'); shot(g,'zz_b',on=True); g.evaluate(HAND,json.load(open('/home/claude/hand/hand2.json')))
+        for i,(y,o) in enumerate([(46,0),(0,0),(0,1)]): g.evaluate(MOVE,y); g.evaluate("([y,o])=>{__X.G.position.set(0,y,0);__X.pose(o)}",[y,o]); shot(g,f'zz{i}',EX)
+    run('Quack','Quack',Q,f)
+
+# ---- every moving part as frames for the two videos: v/hand_000.png, v/show_000.png (made by vid.py)
+import os; V='/home/claude/land/v/'; os.makedirs(V,exist_ok=True)
+def sv(g,n,c=CAM,on=False,ang=0): open(V+n+'.webp','wb').write(base64.b64decode(g.evaluate("([c,o,a])=>__X.ren(c,o,a)",[c,on,ang])))
+cl=lambda v:max(0,min(1,v))
+if part=='V1':
+    def f(g):
+        stl(g,'Quack',name='Quack'); g.evaluate(HAND,json.load(open('/home/claude/hand/hand2.json')))
+        n=80
+        for i in range(n):
+            t=i/(n-1); y=46*(1-e(min(1,t/.5))); op=e(cl((t-.53)/.17)); aw=max(0,(t-.62)/.38); up=6*op+190*aw*aw*(1.6-.6*aw)
+            g.evaluate(MOVE,y); g.evaluate("([y,x,z,o])=>{__X.G.position.set(x,y,z);__X.pose(o)}",[y+up,-12*aw,-20*aw,op*(1-.35*aw)]); sv(g,f'h{i:03d}',EX)
+    run('Quack','Quack',Q,f)
+if part=='V2':
+    def f(g):
+        stl(g,'Quack',name='Quack')
+        for i in range(72): sv(g,f'r{i:03d}',ang=-i*5)
+        for i in range(36):
+            t=i/35; c=dict(CAM,el=24+13*e(t),y=48+2*e(t),d=462+70*e(t)); g.evaluate("v=>__K.setLift(v)",31*e(t)); g.evaluate("()=>{const m=__K.sw();m.opacity=1;m.transparent=false;m.color.set('#9BF3EA').convertSRGBToLinear();m.depthWrite=true;m.needsUpdate=true}"); sv(g,f'l{i:03d}',c); sv(g,f'b{i:03d}',c,on=True)
+    run('Quack','Quack',Q,f)
+if part=='V3':
+    def f(g):
+        stl(g,'Quack',name='Quack'); dbon(g,'#FF8A3D','#F7E3BF')
+        for i in range(56): t=i/55; g.evaluate(DBX,dict(duck=62*(1-e(cl(t/.42))),sheet=78*(1-e(cl((t-.34)/.34))),lid=100*(1-e(cl((t-.64)/.34))))); sv(g,f'd{i:03d}')
+        g.evaluate("()=>{__X.DB.on=false;__X.dbRender()}")
+        for w in('Mochi','Finn','Bluebell'): lib(g,w)
+        stset(g,dict(count=4,tpl='rounded',tex='none',color='#6EC6FF',slots=['c-duck','c-mouse','c-shark','c-cat']))
+        for n,k in enumerate((2,3,0,1)):
+            for q in range(11):
+                g.evaluate("([k,h,o])=>{const X=__X;X.chars.forEach((c,i)=>{if(c._z===undefined)c._z=c.position.z;const at=o.indexOf(i),me=o.indexOf(k);c.visible=at<=me;c.position.z=c._z+(i===k?h:0)});X.st.updateMatrixWorld(true)}",[k,78*(1-e(q/10)),[2,3,0,1]]); sv(g,f't{n*11+q:03d}')
     run('Quack','Quack',Q,f)

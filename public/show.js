@@ -43,27 +43,57 @@
   document.querySelectorAll('[data-toy]').forEach(function (b) { fill(b, b.dataset.toy, true); });
 
   // ---------- pictures of the scene ----------
-  // every picture was taken by the same camera, so they stack: the board first, then what stands on it. R = where each group sits in the 1100 x 1150 frame
-  var R = {"b": [115, 573, 911, 574], "board": [115, 675, 911, 472], "c": [180, 525, 568, 446], "d": [115, 0, 706, 1003], "q": [254, 545, 494, 426], "h": [-150, -750, 1118, 1721], "l": [173, 389, 575, 582], "r": [224, 541, 533, 437], "t": [115, 17, 868, 1089], "sw": [598, 752], "tags": [[782, 745], [338, 476], [776, 955]]}, IM = {}, two = function (n) { return (n < 10 ? '0' : '') + n; };
+  // everything was taken by the same camera, in a frame of 1100 x 1150. Moving parts are two small videos; things that stand still are pictures on top of the board. R = where each group sits in the frame
+  var R = {"board": [115, 675, 911, 472], "c": [180, 525, 568, 446], "d": [115, 396, 688, 607], "q": [254, 545, 494, 426], "t": [115, 486, 868, 620], "hand": [-150, -452, 1224, 1608], "show": [113, 0, 920, 1152], "at": {"r": [0, 72], "l": [72, 36], "d": [108, 56], "t": [164, 44], "h": [0, 80]}, "sw": [598, 752], "tags": [[782, 745], [338, 476], [776, 955]]}, IM = {}, two = function (n) { return (n < 10 ? '0' : '') + n; };
   function grp(k) { return k === 'board' ? 'board' : /^[bhrld]\d\d$/.test(k) ? k.charAt(0) : /^dv/.test(k) ? 'd' : /^t[ev\d]/.test(k) ? 't' : /^[cpz][A-Z]/.test(k) ? 'c' : 'q'; }
   var FACE = ['Grumpy', 'Sleepy', 'Angry', 'Surprised', 'Side-eye', 'Asleep'], MOODS = ['grumpy', 'sleepy', 'angry', 'surprised', 'judging you', 'asleep'], TEX = ['Waves', 'Bricks', 'Honeycomb', 'Knitted', 'Smooth'];
   var COL = [['Blue', '#2F62DB'], ['Pink', '#FF7E9E'], ['Lime', '#A6D93B'], ['Purple', '#7A4CC9'], ['Red', '#E5484D']], LOOKS = [[0, 0], [1, 0], [1, 2], [2, 4], [2, 1], [3, 3], [4, 1]];
   var CAST = ['Quack', 'Rocco', 'Bluebell', 'Finn', 'Mochi', 'Nugget', 'Taro', 'Peanut', 'Mallow', 'Churro', 'Pebble'];
   var DUO = [['Orange and cream', '#FF8A3D', '#F7E3BF', 'd33'], ['Teal and yellow', '#12908A', '#F9C22B', 'dv0'], ['Purple and pink', '#7A4CC9', '#FF7E9E', 'dv1'], ['White and blue', '#F4F4F2', '#2F62DB', 'dv2']];
   var TRAY = [['Rounded', 't35'], ['Keycap', 'tv0'], ['Fence', 'tv1'], ['Egg', 'tv2'], ['Crate', 'tv3'], ['Classic', 'tv4']];
-  var N = { h: 44, r: 36, l: 22, b: 22, d: 34 }, LIST = ['board', 'h00', 'up'], i, j, dirty = true;
-  function range(p, step) { for (var i = 0; i < N[p]; i += step) LIST.push(p + two(i)); }
-  range('h', 4); range('h', 1); range('r', 3); range('r', 1); range('l', 3); range('b', 3); range('l', 1); range('b', 1); LIST.push('dn', 'fAsleep');
+  var LIST = ['up', 'dn', 'fAsleep'], i, j, dirty = true;
   FACE.slice(1).forEach(function (f) { LIST.push('f' + f); }); for (i = 0; i < 5; i++) LIST.push('n' + i); for (i = 0; i < 5; i++) for (j = 0; j < 5; j++) LIST.push('m' + i + j);
-  CAST.slice(1).forEach(function (n) { LIST.push('c' + n); }); CAST.slice(1).forEach(function (n) { LIST.push('p' + n, 'z' + n); });
-  range('d', 3); range('d', 1); LIST.push('dv0', 'dv1', 'dv2', 'te'); for (i = 0; i < 4; i++) for (j = 0; j < 6; j++) LIST.push('t' + i + j); for (i = 0; i < 5; i++) LIST.push('tv' + i);
+  CAST.slice(1).forEach(function (n) { LIST.push('c' + n); }); LIST.push('d33', 'dv0', 'dv1', 'dv2', 't35', 'tv0', 'tv1', 'tv2', 'tv3', 'tv4'); CAST.slice(1).forEach(function (n) { LIST.push('p' + n, 'z' + n); });
   LIST = LIST.filter(function (k, i) { return LIST.indexOf(k) === i; });
-  (function () { var at = 0; function next() { if (at >= LIST.length) return; var k = LIST[at++], m = IM[k] = new Image(); m.onload = function () { m.ok = true; dirty = true; next(); }; m.onerror = next; m.src = 'img/' + k + '.webp'; } for (var q = 0; q < 8; q++) next(); })();
-  function near(k) {   // a frame that isn't here yet: use the closest one that is
-    if (IM[k] && IM[k].ok) return IM[k]; var m = /^([hrlbd])(\d\d)$/.exec(k), n, d, a;
-    if (m) for (n = +m[2], d = 1; d < 9; d++) { a = IM[m[1] + two(Math.max(0, n - d))]; if (a && a.ok) return a; a = IM[m[1] + two(n + d)]; if (a && a.ok) return a; }
-    return null;
+  function pictures() { var at = 0; function next() { if (at >= LIST.length) return; var k = LIST[at++], m = IM[k] = new Image(), done = function () { m.ok = m.naturalWidth > 0; dirty = true; next(); }; m.src = 'img/' + k + '.webp'; if (m.decode) m.decode().then(done, done); else m.onload = m.onerror = done; } for (var q = 0; q < 4; q++) next(); }
+  // a video that follows the scroll: every frame is complete on its own, so jumping to any of them is quick. Left half = picture, right half = how solid it is
+  var gv = $('gv'), G = null, AT = R.at || {};
+  try { G = gv.getContext('webgl', { alpha: true, antialias: false, depth: false, preserveDrawingBuffer: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !/[?&]gl=1/.test(location.search) }); } catch (e) {}
+  if (G && !/[?&]gl=1/.test(location.search)) { var di = G.getExtension('WEBGL_debug_renderer_info'); if (/swiftshader|llvmpipe|software|basic render/i.test(String(G.getParameter(di ? di.UNMASKED_RENDERER_WEBGL : G.RENDERER)))) G = null; }   // no graphics chip: pictures only
+  if (G) (function () {
+    function sh(t, src) { var o = G.createShader(t); G.shaderSource(o, src); G.compileShader(o); G.attachShader(P, o); }
+    var P = G.createProgram(); sh(G.VERTEX_SHADER, 'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}');
+    sh(G.FRAGMENT_SHADER, 'precision mediump float;varying vec2 u;uniform sampler2D t;uniform float e;void main(){float x=clamp(u.x*.5,e,.5-e);float a=texture2D(t,vec2(x+.5,u.y)).r;a=a<.02?0.:a>.985?1.:a;gl_FragColor=vec4(min(texture2D(t,vec2(x,u.y)).rgb,vec3(a)),a);}');
+    G.linkProgram(P); if (!G.getProgramParameter(P, G.LINK_STATUS)) { G = null; return; } G.useProgram(P);
+    G.bindBuffer(G.ARRAY_BUFFER, G.createBuffer()); G.bufferData(G.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), G.STATIC_DRAW); G.enableVertexAttribArray(0); G.bindAttribLocation(P, 0, 'p'); G.vertexAttribPointer(G.getAttribLocation(P, 'p'), 2, G.FLOAT, false, 0, 0);
+    G.bindTexture(G.TEXTURE_2D, G.createTexture()); [[G.TEXTURE_WRAP_S, G.CLAMP_TO_EDGE], [G.TEXTURE_WRAP_T, G.CLAMP_TO_EDGE], [G.TEXTURE_MIN_FILTER, G.LINEAR], [G.TEXTURE_MAG_FILTER, G.LINEAR]].forEach(function (x) { G.texParameteri(G.TEXTURE_2D, x[0], x[1]); }); G.eps = G.getUniformLocation(P, 'e');
+  })();
+  gv.addEventListener('webglcontextlost', function () { G = null; dirty = true; });
+  function clip(file, rect) {
+    var v = document.createElement('video'), o = { want: 0, have: -1, on: null, box: R[rect], ok: false }, busy = false, going = 0;
+    v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+    function draw() {
+      if (!G || !o.ok) return; if (gv._o !== o) { gv._o = o; gv.width = v.videoWidth / 2; gv.height = v.videoHeight; G.viewport(0, 0, gv.width, gv.height); gv.style.cssText = 'left:' + o.box[0] + 'px;top:' + o.box[1] + 'px;width:' + o.box[2] + 'px;height:' + o.box[3] + 'px;visibility:' + gv.style.visibility; }
+      try { G.texImage2D(G.TEXTURE_2D, 0, G.RGB, G.RGB, G.UNSIGNED_BYTE, v); } catch (e) { return; } G.uniform1f(G.eps, 0.75 / v.videoWidth); G.drawArrays(G.TRIANGLE_STRIP, 0, 4); gv._f = o.have;
+    }
+    function step() { if (busy || !o.ok || o.want === o.have) return; busy = true; going = o.want; v.currentTime = (going + 0.5) / 30; }
+    v.addEventListener('seeked', function () { if (!busy) return; busy = false; o.have = going; if (now0 === o) draw(); dirty = true; step(); });
+    o.go = function (f) { o.want = f; step(); };
+    o.use = function () { if (now0 !== o || gv._o !== o || gv._f !== o.have) { now0 = o; if (o.have >= 0 && !busy) draw(); } };
+    o.load = function (then) {
+      var mp4 = !!v.canPlayType('video/mp4; codecs="avc1.640033"'), again = true;
+      function get() {
+        fetch(file + (mp4 ? '.mp4' : '.webm') + '?v=4eea665d').then(function (x) { if (!x.ok) throw 0; return x.blob(); }).then(function (b) { v.src = URL.createObjectURL(b); v.load(); }).catch(function () {}).then(function () { if (then) then(); then = null; });
+      }
+      v.addEventListener('loadeddata', function () { if (o.ok) return; o.ok = true; var p = v.play(); if (p) p.then(function () { v.pause(); step(); }, step); else step(); });
+      v.addEventListener('error', function () { if (o.ok || !again) return; again = false; mp4 = !mp4; get(); });
+      get();
+    };
+    return o;
   }
+  ['hand:hd', 'board:bd'].forEach(function (x) { x = x.split(':'); var b = R[x[0]], e = $(x[1]).style; e.left = b[0] + 'px'; e.top = b[1] + 'px'; e.width = b[2] + 'px'; e.height = b[3] + 'px'; });
+  var now0 = null, HAND = clip('hand', 'hand'), SHOW = clip('scenes', 'show');
+  if (G) HAND.load(function () { pictures(); SHOW.load(); }); else pictures();
 
   // ---------- chapters: the show runs on beats tied to the scroll ----------
   var B = { place: 0.35, spin: 1.95, lift: 3.05, mood: 4.75, yours: 7.0, cast: 9.5, disp: 12.35, tray: 15.0, end: 17.6 }, MOOD = 0.35, PER = 0.235;
@@ -85,37 +115,49 @@
   CH.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.title = c[0]; b.setAttribute('aria-label', c[0]); b.addEventListener('click', function () { go(c[1]); }); $('dots').appendChild(b); });
 
   // ---------- layout ----------
-  var show = $('show'), pin = $('pin'), cv = $('cv'), g = cv.getContext('2d'), W, H, T, wide, beat, dpr, u, fx, fy, cur = 0, goal = 0, mx = 0, my = 0, px = 0, py = 0;
+  var show = $('show'), pin = $('pin'), cv = $('cv'), g = cv.getContext('2d'), stage = $('stage'), W, H, T, wide, beat, u, fx, fy, ox, oy, right0, cur = 0, goal = 0, mx = 0, my = 0, px = 0, py = 0;
   function size() {
-    W = pin.clientWidth; H = pin.clientHeight; wide = W > 1000; T = show.offsetTop; beat = (show.offsetHeight - H) / B.end; dpr = Math.min(devicePixelRatio || 1, 2, 2600 / Math.max(W, H));
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    // u: screen pixels per picture pixel. The whole square board always fits
-    u = wide ? Math.min((H - 66) / 1150, W * 0.56 / 960) : Math.min(W * 0.97 / 960, H * 0.56 / 760);
-    fx = wide ? Math.min(W * 0.69, W / 2 + Math.max(600, W * 0.43) - 460 * u) : W / 2; fy = H - (wide ? Math.max(6, (H - 66 - 1150 * u) * 0.42) : 6);
+    W = pin.clientWidth; H = pin.clientHeight; wide = W > 1000; T = show.offsetTop; beat = (show.offsetHeight - H) / B.end; 
+    right0 = wide ? $('c1').offsetLeft + $('c1').offsetWidth + 10 : 0;
     dirty = true;
+  }
+  // the camera: what to look at (center x, y and height, in frame units) for each part. The whole square board always fits
+  var VIEW = { hero: [570, 612, 1070], stand: [570, 812, 668], lift: [578, 772, 780], cast: [570, 790, 790], disp: [612, 774, 800], tray: [570, 806, 700] };
+  function view(n) {
+    var v = VIEW[n], s = wide ? Math.min((H - 76) * 0.95 / v[2], (W - 44 - right0) / 930) : Math.min(W * 0.985 / 911, H * 0.36 / 606);
+    var x = wide ? (right0 + W - 44) / 2 : W / 2, y = wide ? 76 + (H - 76) / 2 : n === 'hero' ? H * 0.6 - (1147 - v[1]) * s : H * 0.75 + (v[1] - 844) * s;
+    return [s, x, y, v[0], v[1]];
+  }
+  function camera(c) {
+    var a = view('hero'), go1 = function (n, x, y) { var t = ease(seg(c, x, y)), b; if (t <= 0) return; b = view(n); a = a.map(function (q, i) { return mix(q, b[i], t); }); };
+    go1('stand', 0.35, 1.7); go1('lift', B.lift, B.lift + 0.55); go1('stand', B.mood - 0.62, B.mood - 0.2); go1('cast', B.cast - 0.18, B.cast + 0.1); go1('disp', B.disp - 0.14, B.disp + 0.25); go1('tray', B.tray - 0.15, B.tray + 0.2);
+    u = a[0]; ox = a[1] - a[3] * u; oy = a[2] - a[4] * u;
   }
   function go(b) { window.scrollTo({ top: T + b * beat, behavior: calm ? 'auto' : 'smooth' }); }
   document.querySelectorAll('[data-go]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); go(CH[+a.dataset.go][1]); }); });
   document.querySelectorAll('a[href^="#"]:not([data-go])').forEach(function (a) { a.addEventListener('click', function (e) { var t = $(a.getAttribute('href').slice(1)); if (!t) return; e.preventDefault(); window.scrollTo({ top: t.id === 'top' ? 0 : t.getBoundingClientRect().top + scrollY - (t.id === 'shelf' ? 0 : 60), behavior: calm ? 'auto' : 'smooth' }); }); });
 
   // ---------- one frame ----------
-  var born = performance.now(), blinkUntil = 0, pressUntil = 0, idle = '', wasDown = false, who = 0, whoAt = -1e4, whoOld = 0, last = -1, busyUntil = 0, shift = 0;
-  function put(k, dy, sx, sy, al) {
-    var im = near(k), r = R[grp(k)]; if (!im || !r) return;
-    g.globalAlpha = al == null ? 1 : al; if (sx) { var bx = r[0] + r[2] / 2, by = 985; g.save(); g.translate(bx, by + (dy || 0)); g.scale(sx, sy); g.translate(-bx, -by); g.drawImage(im, r[0], r[1], r[2], r[3]); g.restore(); } else g.drawImage(im, r[0], r[1] + (dy || 0), r[2], r[3]); g.globalAlpha = 1;
+  var born = performance.now(), blinkUntil = 0, pressUntil = 0, idle = '', wasDown = false, who = 0, whoAt = -1e4, whoOld = 0, last = -1, busyUntil = 0;
+  var drawn = '';
+  function still(k) {   // the picture layer: only touched when the picture changes
+    var im = IM[k], r = R[grp(k)]; if (!im || !im.ok || !r) return drawn !== ''; if (drawn === k) return true;
+    g.clearRect(0, 0, 1100, 1150); g.drawImage(im, r[0], r[1], r[2], r[3]); drawn = k; return true;
   }
+  function css(e, k, v) { var c = e._c || (e._c = {}); if (c[k] !== v) { c[k] = v; e.style[k] = v; } }
+  function vis(e, on) { css(e, 'visibility', on ? 'visible' : 'hidden'); }
   function cap(id, a, b, c, d) {
     var i = a < 0 ? 1 : ease(seg(cur, a, b)), o = ease(seg(cur, c, d)), v = i * (1 - o), e = $(id), y = (1 - i) * 54 - o * 60;
-    e.style.visibility = v > 0.01 ? 'visible' : 'hidden'; e.style.opacity = v; e.style.transform = 'translate3d(' + (wide ? '0' : '-50%') + ',' + (id === 'c0' && !wide ? -y : y) + 'px,0)'; e.style.pointerEvents = v > 0.6 ? 'auto' : 'none';
+    vis(e, v > 0.01); if (v <= 0.01) return; css(e, 'opacity', v); css(e, 'transform', 'translate3d(' + (wide ? '0' : '-50%') + ',' + (id === 'c0' && !wide ? -y : y) + 'px,0)'); css(e, 'pointerEvents', v > 0.6 ? 'auto' : 'none');
   }
-  var SX = function (x) { return fx + (x - 550) * u; }, SY = function (y) { return fy + shift + (y - 1150) * u; };
-  function tag(id, v, x, y) { var t = $(id); t.style.visibility = v > 0.01 ? 'visible' : 'hidden'; if (v <= 0.01) return; t.style.opacity = v; var left = t.classList.contains('l'); t.style.transform = 'translate3d(' + SX(x) + 'px,' + SY(y) + 'px,0) translate(' + (left ? '-100%' : '0') + ',-50%)'; t.children[0].style.transform = 'scaleX(' + v + ')'; t.children[1].style.transform = 'scale(' + (0.7 + v * 0.3) + ')'; }
+  var SX = function (x) { return ox + x * u; }, SY = function (y) { return oy + y * u; };
+  function tag(id, v, x, y) { var t = $(id); vis(t, v > 0.01); if (v <= 0.01) return; css(t, 'opacity', v); var left = t.classList.contains('l'); t.style.transform = 'translate3d(' + SX(x) + 'px,' + SY(y) + 'px,0) translate(' + (left ? '-100%' : '0') + ',-50%)'; t.children[0].style.transform = 'scaleX(' + v + ')'; t.children[1].style.transform = 'scale(' + (0.7 + v * 0.3) + ')'; }
   function show1(now) {
-    var c = cur, bg = 'board', key = 'up', dy = 0, sx = 0, sy = 0, al = 1, under = '', q, k, up = 0, a, live = false;
+    var c = cur, film = null, fr = 0, key = 'up', dy = 0, sx = 0, sy = 0, al = 1, q, k, up = 0, a;
     idle = '';
-    if (c < B.spin) { q = Math.round(seg(c, B.place, B.spin - 0.1) * 43); key = 'h' + two(q); if (q >= 43) { key = 'up'; idle = 'Q'; } else if (!calm) dy = Math.sin(now / 900) * 7 * (1 - seg(q, 0, 9)); live = q < 9; if (q === 22 && !wasDown) { wasDown = true; click(true); } if (q < 18) wasDown = false; }
-    else if (c < B.lift) { q = Math.round(ease(seg(c, B.spin, B.lift - 0.1)) * 36) % 36; key = q ? 'r' + two(q) : 'up'; if (!q) idle = 'Q'; }
-    else if (c < B.mood - 0.1) { up = ease(seg(c, B.lift, B.lift + 0.6)) * (1 - Math.pow(seg(c, B.mood - 0.62, B.mood - 0.34), 2)); q = Math.round(up * 21); if (q) { key = 'l' + two(q); bg = 'b' + two(q); } else if (c > B.mood - 0.34 && c < B.mood - 0.24) key = 'dn'; if (key === 'dn' && !wasDown) { wasDown = true; click(true); plus($('main'), 'Click!'); } if (q > 3) wasDown = false; }
+    if (c < B.spin) { q = Math.round(seg(c, B.place, B.spin - 0.1) * (AT.h[1] - 1)); if (q < AT.h[1] - 1 || c < B.spin - 0.1) { film = HAND; fr = q; } else idle = 'Q'; k = AT.h[1] * 0.5; if (q >= k && !wasDown) { wasDown = true; click(true); } if (q < k - 6) wasDown = false; }
+    else if (c < B.lift) { q = Math.round(ease(seg(c, B.spin, B.lift - 0.1)) * AT.r[1]) % AT.r[1]; if (q) { film = SHOW; fr = AT.r[0] + q; } else idle = 'Q'; }
+    else if (c < B.mood - 0.1) { up = ease(seg(c, B.lift, B.lift + 0.6)) * (1 - Math.pow(seg(c, B.mood - 0.62, B.mood - 0.34), 2)); q = Math.round(up * (AT.l[1] - 1)); if (q) { film = SHOW; fr = AT.l[0] + q; } else if (c > B.mood - 0.34 && c < B.mood - 0.24) key = 'dn'; if (key === 'dn' && !wasDown) { wasDown = true; click(true); plus($('main'), 'Click!'); } if (q > 3) wasDown = false; }
     else if (c < B.yours) { k = chosen('mood', clamp(Math.floor((c - B.mood - 0.1) / MOOD), 0, 5)); key = k ? 'f' + FACE[k] : 'up'; if (!k) idle = 'Q'; mark($('faces'), k); var mw = $('mood'); if (mw._m !== k) { mw._m = k; mw.textContent = MOODS[k]; mw.classList.remove('go'); void mw.offsetWidth; if (!calm) mw.classList.add('go'); } }
     else if (c < B.cast - 0.18) { q = Math.floor(seg(c, B.yours + 0.15, B.yours + 0.72) * 5.99); if (q < 1 && !pick.look) key = 'up'; else if (q < 5 && !pick.look) key = 'n' + (q - 1); else { a = chosen('look', autoLook()); key = 'm' + a[0] + a[1]; mark($('sw'), a[0]); mark($('tx'), a[1]); } }
     else if (c < B.disp - 0.12) {   // character select: the old one hops off, the new one drops in
@@ -124,25 +166,27 @@
       if (q < 0.13) { key = whoOld ? 'c' + CAST[whoOld] : 'up'; a = q / 0.13; dy = -60 * a; al = 1 - a; } else if (q < 0.62) { a = q - 0.13; if (a < 0.2) { dy = -330 * (1 - Math.pow(a / 0.2, 2)); al = Math.min(1, a / 0.06); sx = 0.97; sy = 1.05; } else { a = (a - 0.2) / 0.29; var w = Math.exp(-4 * a) * Math.cos(a * 11); sx = 1 + 0.085 * w; sy = 1 - 0.13 * w; } }
       var nm = $('who'); if (nm._k !== k) { nm._k = k; nm.children[0].textContent = CAST[k]; nm.children[1].textContent = KIND[CAST[k]].replace(/(^| )[a-z]/g, function (m) { return m.toUpperCase(); }); }
     }
-    else if (c < B.tray - 0.1) { q = Math.round(seg(c, B.disp, B.disp + 1.3) * 33); k = chosen('duo', c < B.disp + 1.72 ? 0 : clamp(1 + Math.floor((c - B.disp - 1.72) / 0.22), 1, 3)); key = q < 33 && pick.duo == null ? 'd' + two(q) : DUO[k][3]; mark($('duo'), k); if (key === 'd33' && !wasDown) { wasDown = true; click(true); } if (q < 25) wasDown = false; }
-    else { q = seg(c, B.tray + 0.05, B.tray + 1.15) * 24; k = chosen('tray', c < B.tray + 1.45 ? 0 : clamp(1 + Math.floor((c - B.tray - 1.45) / 0.19), 1, 5)); mark($('trays'), k); if (pick.tray != null || q >= 24) key = TRAY[k][1]; else { q = Math.floor(q); key = q || c > B.tray + 0.1 ? 't' + Math.floor(q / 6) + q % 6 : 'te'; } }
+    else if (c < B.tray - 0.1) { q = Math.round(seg(c, B.disp, B.disp + 1.3) * (AT.d[1] - 1)); k = chosen('duo', c < B.disp + 1.72 ? 0 : clamp(1 + Math.floor((c - B.disp - 1.72) / 0.22), 1, 3)); if (q < AT.d[1] - 1 && pick.duo == null) { film = SHOW; fr = AT.d[0] + q; key = ''; } else key = DUO[k][3]; mark($('duo'), k); if (key === 'd33' && !wasDown) { wasDown = true; click(true); } if (q < AT.d[1] * 0.75) wasDown = false; }
+    else { q = Math.floor(seg(c, B.tray + 0.05, B.tray + 1.15) * AT.t[1]); k = chosen('tray', c < B.tray + 1.45 ? 0 : clamp(1 + Math.floor((c - B.tray - 1.45) / 0.19), 1, 5)); mark($('trays'), k); if (pick.tray != null || q >= AT.t[1]) key = TRAY[k][1]; else { film = SHOW; fr = AT.t[0] + q; key = ''; } }
     if (idle && now < pressUntil) key = idle === 'Q' || idle === 'Quack' ? 'dn' : 'p' + idle; else if (idle && now < blinkUntil && !sx && !dy) key = idle === 'Q' || idle === 'Quack' ? 'fAsleep' : 'z' + idle;
-    // scene slides: on phones the first picture sits higher, above the words
-    shift = wide ? 0 : -(H * 0.36) * (1 - ease(seg(c, 0.3, 1.0)));
-    var enter = calm ? 1 : out(seg(now - born, 100, 900));
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
-    var jx = px * -9 * (wide ? 1 : 0), jy = py * -5 * (wide ? 1 : 0);
-    g.setTransform(u * dpr, 0, 0, u * dpr, (fx - 550 * u + jx) * dpr, (fy + shift - 1150 * u + jy + (1 - enter) * 120) * dpr); g.globalAlpha = 1; g.imageSmoothingQuality = 'high';
-    put(bg); if (key.charAt(0) === 'h') dy -= (1 - enter) * 420; put(key, dy, sx, sy, al);
+    camera(c);
+    // which layer shows: a video frame once the right part of the video has arrived, or a picture on the board
+    var part = function (o, f) { return o === HAND ? 'h' : f < AT.l[0] ? 'r' : f < AT.d[0] ? 'l' : f < AT.t[0] ? 'd' : 't'; }, vid = false, hd = $('hd');
+    if (film) { film.go(fr); film.use(); vid = !!G && film.ok && film.have >= 0 && gv._o === film && part(film, film.have) === part(film, fr); }
+    else { if (c < B.spin) HAND.go(AT.h[1] - 1); SHOW.go(c < B.spin + 0.5 ? AT.r[0] + 1 : c < B.lift + 0.1 ? AT.l[0] + 1 : c < B.disp + 0.6 ? AT.l[0] + 1 : AT.t[0]); if (c > B.yours && c < B.disp) SHOW.go(AT.d[0]); }
+    var poster = film === HAND && !vid && (G || c < 0.9); vis(hd, poster); vis(gv, vid); if (!vid && !poster) still(key && key !== '' ? key : c < B.tray - 0.1 ? 'd33' : 't35'); vis(cv, !vid && !poster && drawn !== ''); vis($('bd'), !vid && !poster);
+    css(cv, 'transform', sx || dy ? 'translate3d(0,' + dy + 'px,0) scale(' + (sx || 1) + ',' + (sy || 1) + ')' : 'none'); css(cv, 'opacity', al);
+    var enter = calm ? 1 : out(seg(now - born, 60, 800)), jx = wide ? px * -9 : 0, jy = wide ? py * -5 : 0;
+    stage.style.transform = 'translate3d(' + (ox + jx) + 'px,' + (oy + jy - (1 - enter) * 90) + 'px,0) scale(' + u + ')';
     // the pressable area follows the character
-    var m = $('main'), r = R.q; m.style.width = r[2] * u + 'px'; m.style.height = r[3] * u + 'px'; m.style.transform = 'translate3d(' + SX(r[0]) + 'px,' + SY(r[1]) + 'px,0)'; m.style.pointerEvents = idle ? 'auto' : 'none'; m.setAttribute('aria-label', 'Press ' + (idle && idle !== 'Q' ? idle : 'Quack'));
+    var m = $('main'), r = R.q; css(m, 'pointerEvents', idle ? 'auto' : 'none'); if (idle || c > B.mood - 0.5 && c < B.mood) { css(m, 'width', r[2] * u + 'px'); css(m, 'height', r[3] * u + 'px'); css(m, 'transform', 'translate3d(' + SX(r[0]) + 'px,' + SY(r[1]) + 'px,0)'); k = 'Press ' + (idle && idle !== 'Q' ? idle : 'Quack'); if (m._l !== k) { m._l = k; m.setAttribute('aria-label', k); } }
     tag('t1', ease(seg(c, B.lift + 0.45, B.lift + 0.7)) * (1 - ease(seg(c, B.mood - 0.75, B.mood - 0.62))), R.sw[0], R.sw[1]);
     var gone = 1 - ease(seg(c, B.tray - 0.4, B.tray - 0.25)); tag('t2', ease(seg(c, B.disp + 0.8, B.disp + 0.95)) * gone, R.tags[0][0], R.tags[0][1]); tag('t3', ease(seg(c, B.disp + 1.28, B.disp + 1.42)) * gone, R.tags[1][0], R.tags[1][1]); tag('t4', ease(seg(c, B.disp + 0.45, B.disp + 0.6)) * gone, R.tags[2][0], R.tags[2][1]);
-    var wv = ease(seg(c, B.cast - 0.1, B.cast + 0.1)) * (1 - ease(seg(c, B.disp - 0.3, B.disp - 0.14))), wn = $('who'); wn.style.visibility = wv > 0.01 ? 'visible' : 'hidden'; wn.style.opacity = wv; wn.style.transform = 'translate3d(' + SX(550) + 'px,' + SY(wide ? 505 : 560) + 'px,0) translate(-50%,-100%)';
+    var wv = ease(seg(c, B.cast - 0.1, B.cast + 0.1)) * (1 - ease(seg(c, B.disp - 0.3, B.disp - 0.14))), wn = $('who'); vis(wn, wv > 0.01); if (wv > 0.01) { css(wn, 'opacity', wv); css(wn, 'transform', 'translate3d(' + SX(505) + 'px,' + SY(530) + 'px,0) translate(-50%,-100%)'); }
     cap('c0', -1, 0, 0.45, 0.95); cap('c1', 1.75, 2.0, 2.8, 3.02); cap('c2', 3.1, 3.35, 4.2, 4.45); cap('c3', 4.6, 4.85, 6.75, 6.95); cap('c4', 6.98, 7.22, 9.05, 9.28); cap('c5', 9.3, 9.55, B.disp - 0.32, B.disp - 0.12); cap('c6', B.disp - 0.1, B.disp + 0.15, B.tray - 0.38, B.tray - 0.18); cap('c7', B.tray - 0.14, B.tray + 0.1, 99, 100);
-    q = 1 - ease(seg(c, 0.15, 0.5)); $('hint').style.opacity = q; $('hint').style.visibility = q > 0.01 ? 'visible' : 'hidden'; $('hint').style.transform = 'translate3d(-50%,' + (1 - q) * 30 + 'px,0)';
+    q = 1 - ease(seg(c, 0.15, 0.5)); css($('hint'), 'opacity', q); vis($('hint'), q > 0.01); css($('hint'), 'transform', 'translate3d(-50%,' + (1 - q) * 30 + 'px,0)');
     for (k = 0; k < CH.length - 1 && c > (CH[k][1] + CH[k + 1][1]) / 2; k++); if ($('dots')._k !== k) { $('dots')._k = k; [].forEach.call($('dots').children, function (b, i) { b.setAttribute('aria-current', String(i === k)); }); }
-    return live && !calm;
+    return false;
   }
   $('main').addEventListener('click', function () { if (!idle) return; click(); plus($('main')); pressUntil = performance.now() + 150; dirty = true; });
 
