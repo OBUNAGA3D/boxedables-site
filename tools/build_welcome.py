@@ -15,9 +15,11 @@ for d in ("img", "font"): shutil.copytree(src / d, dst / d)
 V = ("hand.mp4", "hand.webm", "scenes.mp4", "scenes.webm")
 for f in ("show.js", "teaser.mp4") + V: shutil.copy2(src / f, dst / f)
 # the videos get a version too, so an old one is never mixed with a new script
-h = hashlib.sha256(b"".join((src / f).read_bytes() for f in V)).hexdigest()[:8]; j = (dst / "show.js").read_text(encoding="utf-8"); a = "(mp4 ? '.mp4' : '.webm')"
-if j.count(a) != 1: sys.exit("build_welcome: video names not found in show.js")
-(dst / "show.js").write_text(j.replace(a, a + " + '?v=" + h + "'"), encoding="utf-8")
+h = hashlib.sha256(b"".join((src / f).read_bytes() for f in V)).hexdigest()[:8]; j = (dst / "show.js").read_text(encoding="utf-8")
+for a in ("file + '.mp4'", "file + '.webm'"):
+    if j.count(a) != 1: sys.exit("build_welcome: video names not found in show.js")
+    j = j.replace(a, a + " + '?v=" + h + "'")
+(dst / "show.js").write_text(j, encoding="utf-8")
 s = (src / "index.html").read_text(encoding="utf-8")
 def sub(a, b, n):
     global s

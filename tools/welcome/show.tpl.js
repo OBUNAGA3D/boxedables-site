@@ -58,7 +58,7 @@
   function pictures() { var at = 0; function next() { if (at >= LIST.length) return; var k = LIST[at++], m = IM[k] = new Image(), done = function () { m.ok = m.naturalWidth > 0; dirty = true; next(); }; m.src = 'img/' + k + '.webp'; if (m.decode) m.decode().then(done, done); else m.onload = m.onerror = done; } for (var q = 0; q < 4; q++) next(); }
   // a video that follows the scroll: every frame is complete on its own, so jumping to any of them is quick. Left half = picture, right half = how solid it is
   var gv = $('gv'), G = null, AT = R.at || {};
-  try { G = gv.getContext('webgl', { alpha: true, antialias: false, depth: false, preserveDrawingBuffer: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !/[?&]gl=1/.test(location.search) }); } catch (e) {}
+  try { G = gv.getContext('webgl', { alpha: true, antialias: false, depth: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !/[?&]gl=1/.test(location.search) }); } catch (e) {}
   if (G && !/[?&]gl=1/.test(location.search)) { var di = G.getExtension('WEBGL_debug_renderer_info'); if (/swiftshader|llvmpipe|software|basic render/i.test(String(G.getParameter(di ? di.UNMASKED_RENDERER_WEBGL : G.RENDERER)))) G = null; }   // no graphics chip: pictures only
   if (G) (function () {
     function sh(t, src) { var o = G.createShader(t); G.shaderSource(o, src); G.compileShader(o); G.attachShader(P, o); }
@@ -69,30 +69,59 @@
     G.bindTexture(G.TEXTURE_2D, G.createTexture()); [[G.TEXTURE_WRAP_S, G.CLAMP_TO_EDGE], [G.TEXTURE_WRAP_T, G.CLAMP_TO_EDGE], [G.TEXTURE_MIN_FILTER, G.LINEAR], [G.TEXTURE_MAG_FILTER, G.LINEAR]].forEach(function (x) { G.texParameteri(G.TEXTURE_2D, x[0], x[1]); }); G.eps = G.getUniformLocation(P, 'e');
   })();
   gv.addEventListener('webglcontextlost', function () { G = null; dirty = true; });
+  // Frames are decoded ahead of time and kept as textures on the graphics chip, so showing one is instant. (Jumping inside a normal video takes 20 to 50 ms a time.)
+  var KEEP = 16, GOP = 4, now0 = null, STAT = { frames: 0, late: 0, mode: '' };
   function clip(file, rect) {
-    var v = document.createElement('video'), o = { want: 0, have: -1, on: null, box: R[rect], ok: false }, busy = false, going = 0;
-    v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
-    function draw() {
-      if (!G || !o.ok) return; if (gv._o !== o) { gv._o = o; gv.width = v.videoWidth / 2; gv.height = v.videoHeight; G.viewport(0, 0, gv.width, gv.height); gv.style.cssText = 'left:' + o.box[0] + 'px;top:' + o.box[1] + 'px;width:' + o.box[2] + 'px;height:' + o.box[3] + 'px;visibility:' + gv.style.visibility; }
-      try { G.texImage2D(G.TEXTURE_2D, 0, G.RGB, G.RGB, G.UNSIGNED_BYTE, v); } catch (e) { return; } G.uniform1f(G.eps, 0.75 / v.videoWidth); G.drawArrays(G.TRIANGLE_STRIP, 0, 4); gv._f = o.have;
+    var o = { want: 0, have: -1, box: R[rect], ok: false }, IX = R.ix && R.ix[file], total = IX ? IX.s.length : 0, tex = {}, free = [], data = null, dec = null, busy = false, made = 0, dir = 1, slow = null, tried = '';
+    function paint(t, w) {
+      if (gv._o !== o) { gv._o = o; gv.width = o.box[2]; gv.height = o.box[3]; G.viewport(0, 0, gv.width, gv.height); css(gv, 'left', o.box[0] + 'px'); css(gv, 'top', o.box[1] + 'px'); css(gv, 'width', o.box[2] + 'px'); css(gv, 'height', o.box[3] + 'px'); }
+      G.bindTexture(G.TEXTURE_2D, t); G.uniform1f(G.eps, 0.75 / w); G.drawArrays(G.TRIANGLE_STRIP, 0, 4);
     }
-    function step() { if (busy || !o.ok || o.want === o.have) return; busy = true; going = o.want; v.currentTime = (going + 0.5) / 30; }
-    v.addEventListener('seeked', function () { if (!busy) return; busy = false; o.have = going; if (now0 === o) draw(); dirty = true; step(); });
-    o.go = function (f) { o.want = f; step(); };
-    o.use = function () { if (now0 !== o || gv._o !== o || gv._f !== o.have) { now0 = o; if (o.have >= 0 && !busy) draw(); } };
+    function newTex() { var t = G.createTexture(); G.bindTexture(G.TEXTURE_2D, t); [[G.TEXTURE_WRAP_S, G.CLAMP_TO_EDGE], [G.TEXTURE_WRAP_T, G.CLAMP_TO_EDGE], [G.TEXTURE_MIN_FILTER, G.LINEAR], [G.TEXTURE_MAG_FILTER, G.LINEAR]].forEach(function (x) { G.texParameteri(G.TEXTURE_2D, x[0], x[1]); }); return t; }
+    function store(n, src, w) {   // the picture farthest from where we are makes room
+      if (!G || tex[n]) return; var t = free.pop();
+      if (!t && made < KEEP) { made++; t = newTex(); }
+      if (!t) { var far = -1, k; for (k in tex) if (far < 0 || Math.abs(k - o.want) > Math.abs(far - o.want)) far = +k; if (Math.abs(far - o.want) <= Math.abs(n - o.want)) return; t = tex[far].t; delete tex[far]; }
+      G.bindTexture(G.TEXTURE_2D, t); G.texImage2D(G.TEXTURE_2D, 0, G.RGB, G.RGB, G.UNSIGNED_BYTE, src); tex[n] = { t: t, w: w }; STAT.frames++;
+    }
+    function best() { if (tex[o.want]) return o.want; for (var d = 1; d < 9; d++) { if (tex[o.want - d]) return o.want - d; if (tex[o.want + d]) return o.want + d; } return -1; }
+    function show() { var b = best(); if (b !== o.want) STAT.late++; if (b < 0) return; if (o.have !== b || gv._o !== o || gv._f !== b) { o.have = b; gv._f = b; paint(tex[b].t, tex[b].w); } }
+    function feed() {   // decode the group of pictures we need next, one group at a time
+      if (busy || !dec || dec.state !== 'configured') return;
+      var g0 = Math.floor(o.want / GOP), list = [g0, g0 + dir, g0 - dir], g = -1, k, n;
+      for (k = 0; k < list.length && g < 0; k++) { if (list[k] < 0 || list[k] * GOP >= total) continue; for (n = list[k] * GOP; n < Math.min(total, list[k] * GOP + GOP); n++) if (!tex[n]) { g = list[k]; break; } }
+      if (g < 0 || tried === g + '/' + o.want) return; tried = g + '/' + o.want; busy = true;
+      for (n = g * GOP; n < Math.min(total, g * GOP + GOP); n++) dec.decode(new EncodedVideoChunk({ type: n % GOP ? 'delta' : 'key', timestamp: n * 1000, data: new Uint8Array(data, IX.s[n][0], IX.s[n][1]) }));
+      dec.flush().then(function () { busy = false; o.ok = true; if (now0 === o) dirty = true; feed(); }, function () { busy = false; plain(); });
+    }
+    o.go = function (f) { if (f === o.want) { if (!slow) feed(); return; } dir = f < o.want ? -1 : 1; o.want = f; if (slow) slow.step(); else feed(); };
+    o.use = function () { now0 = o; if (!o.ok || !G) return; if (slow) slow.draw(); else show(); };
+    o.rest = function () { if (slow || !made || busy || now0 === o) return; for (var k in tex) G.deleteTexture(tex[k].t); free.forEach(function (t) { G.deleteTexture(t); }); tex = {}; free = []; made = 0; o.have = -1; tried = ''; };   // give the memory back
+    // older browsers: jump inside a normal video instead
+    function plain() {
+      if (slow || !data) return; try { if (dec) dec.close(); } catch (e) {} dec = null; o.ok = false; STAT.mode = 'video';
+      var v = document.createElement('video'), wait = false, going = 0, t = null; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+      slow = { step: function () { if (wait || !o.ok || o.want === o.have) return; wait = true; going = o.want; v.currentTime = (going + 0.5) / 30; },
+        draw: function () { if (o.have < 0 || wait && gv._o === o) return; if (gv._o === o && gv._f === o.have) return; t = t || newTex(); G.bindTexture(G.TEXTURE_2D, t); try { G.texImage2D(G.TEXTURE_2D, 0, G.RGB, G.RGB, G.UNSIGNED_BYTE, v); } catch (e) { return; } gv._f = o.have; paint(t, v.videoWidth); } };
+      v.addEventListener('seeked', function () { if (!wait) return; wait = false; o.have = going; if (now0 === o) { slow.draw(); dirty = true; } slow.step(); });
+      v.addEventListener('loadeddata', function () { if (o.ok) return; o.ok = true; var p = v.play(); if (p) p.then(function () { v.pause(); slow.step(); }, slow.step); else slow.step(); });
+      v.addEventListener('error', function () { if (o.ok || v._w) return; v._w = true; fetch(file + '.webm').then(function (x) { return x.blob(); }).then(function (b) { v.src = URL.createObjectURL(b); v.load(); }).catch(function () {}); });
+      v.src = URL.createObjectURL(new Blob([data], { type: 'video/mp4' })); v.load();
+    }
     o.load = function (then) {
-      var mp4 = !!v.canPlayType('video/mp4; codecs="avc1.640033"'), again = true;
-      function get() {
-        fetch(file + (mp4 ? '.mp4' : '.webm')).then(function (x) { if (!x.ok) throw 0; return x.blob(); }).then(function (b) { v.src = URL.createObjectURL(b); v.load(); }).catch(function () {}).then(function () { if (then) then(); then = null; });
-      }
-      v.addEventListener('loadeddata', function () { if (o.ok) return; o.ok = true; var p = v.play(); if (p) p.then(function () { v.pause(); step(); }, step); else step(); });
-      v.addEventListener('error', function () { if (o.ok || !again) return; again = false; mp4 = !mp4; get(); });
-      get();
+      fetch(file + '.mp4').then(function (x) { if (!x.ok) throw 0; return x.arrayBuffer(); }).then(function (b) {
+        data = b; if (typeof VideoDecoder !== 'function' || !IX || /[?&]video=1/.test(location.search)) return plain();
+        var cfg = { codec: IX.c, description: Uint8Array.from(atob(IX.d), function (c) { return c.charCodeAt(0); }), codedWidth: IX.w, codedHeight: IX.h, optimizeForLatency: true };
+        return VideoDecoder.isConfigSupported(cfg).then(function (r) {
+          if (!r.supported) return plain();
+          dec = new VideoDecoder({ output: function (f) { store(Math.round(f.timestamp / 1000), f, IX.w); f.close(); }, error: function () { plain(); } }); dec.configure(cfg); STAT.mode = 'frames'; feed();
+        });
+      }).catch(function () { plain(); }).then(function () { if (then) then(); });
     };
     return o;
   }
   ['hand:hd', 'board:bd'].forEach(function (x) { x = x.split(':'); var b = R[x[0]], e = $(x[1]).style; e.left = b[0] + 'px'; e.top = b[1] + 'px'; e.width = b[2] + 'px'; e.height = b[3] + 'px'; });
-  var now0 = null, HAND = clip('hand', 'hand'), SHOW = clip('scenes', 'show');
+  var HAND = clip('hand', 'hand'), SHOW = clip('scenes', 'show');
   if (G) HAND.load(function () { pictures(); SHOW.load(); }); else pictures();
 
   // ---------- chapters: the show runs on beats tied to the scroll ----------
@@ -172,8 +201,8 @@
     camera(c);
     // which layer shows: a video frame once the right part of the video has arrived, or a picture on the board
     var part = function (o, f) { return o === HAND ? 'h' : f < AT.l[0] ? 'r' : f < AT.d[0] ? 'l' : f < AT.t[0] ? 'd' : 't'; }, vid = false, hd = $('hd');
-    if (film) { film.go(fr); film.use(); vid = !!G && film.ok && film.have >= 0 && gv._o === film && part(film, film.have) === part(film, fr); }
-    else { if (c < B.spin) HAND.go(AT.h[1] - 1); SHOW.go(c < B.spin + 0.5 ? AT.r[0] + 1 : c < B.lift + 0.1 ? AT.l[0] + 1 : c < B.disp + 0.6 ? AT.l[0] + 1 : AT.t[0]); if (c > B.yours && c < B.disp) SHOW.go(AT.d[0]); }
+    if (G && c > B.lift) HAND.rest(); if (film) { film.go(fr); film.use(); vid = !!G && film.ok && film.have >= 0 && gv._o === film && part(film, film.have) === part(film, fr); }
+    else { if (c < B.lift) HAND.go(AT.h[1] - 1); SHOW.go(c < B.spin + 0.5 ? AT.r[0] + 1 : c < B.lift + 0.1 ? AT.l[0] + 1 : c < B.disp + 0.6 ? AT.l[0] + 1 : AT.t[0]); if (c > B.yours && c < B.disp) SHOW.go(AT.d[0]); }
     var poster = film === HAND && !vid && (G || c < 0.9); vis(hd, poster); vis(gv, vid); if (!vid && !poster) still(key && key !== '' ? key : c < B.tray - 0.1 ? 'd33' : 't35'); vis(cv, !vid && !poster && drawn !== ''); vis($('bd'), !vid && !poster);
     css(cv, 'transform', sx || dy ? 'translate3d(0,' + dy + 'px,0) scale(' + (sx || 1) + ',' + (sy || 1) + ')' : 'none'); css(cv, 'opacity', al);
     var enter = calm ? 1 : out(seg(now - born, 60, 800)), jx = wide ? px * -9 : 0, jy = wide ? py * -5 : 0;
@@ -275,6 +304,11 @@ wood();
     if (scrollY !== lastY) { flow(); lastY = scrollY; }
     if (!inShow) printing(now);
   }
+  if (/[?&]speed=1/.test(location.search)) (function () {   // a small meter to check how smooth it runs: add ?speed=1 to the address
+    var d = document.createElement('pre'), n = 0, worst = 0, t0 = performance.now(), l = t0, di = G && G.getExtension('WEBGL_debug_renderer_info'), chip = G ? String(G.getParameter(di ? di.UNMASKED_RENDERER_WEBGL : G.RENDERER)) : 'no graphics chip';
+    d.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:99;margin:0;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.82);color:#fff;font:14px/1.5 monospace;white-space:pre-wrap;max-width:90vw;pointer-events:none'; document.body.appendChild(d);
+    (function f() { var t = performance.now(); n++; worst = Math.max(worst, t - l); l = t; if (t - t0 > 1000) { d.textContent = Math.round(n * 1000 / (t - t0)) + ' pictures a second, longest wait ' + Math.round(worst) + ' ms\nplayer: ' + (STAT.mode || 'still pictures') + ', decoded ' + STAT.frames + ', late ' + STAT.late + '\n' + innerWidth + ' x ' + innerHeight + ' @' + devicePixelRatio + '\n' + chip; n = 0; worst = 0; STAT.frames = STAT.late = 0; t0 = t; } requestAnimationFrame(f); })();
+  })();
   addEventListener('resize', function () { size(); lastY = -1; }); size(); cur = goal = clamp((scrollY - T) / beat, 0, B.end); requestAnimationFrame(tick);
   window.__show = { go: function (b) { window.scrollTo(0, T + b * beat); cur = b; dirty = true; }, B: B };
 })();

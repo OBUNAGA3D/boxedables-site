@@ -44,7 +44,7 @@
 
   // ---------- pictures of the scene ----------
   // everything was taken by the same camera, in a frame of 1100 x 1150. Moving parts are two small videos; things that stand still are pictures on top of the board. R = where each group sits in the frame
-  var R = {"board": [115, 675, 911, 472], "c": [180, 525, 568, 446], "d": [115, 396, 688, 607], "q": [254, 545, 494, 426], "t": [115, 486, 868, 620], "hand": [-150, -452, 1224, 1608], "show": [113, 0, 920, 1152], "at": {"r": [0, 72], "l": [72, 36], "d": [108, 56], "t": [164, 44], "h": [0, 80]}, "sw": [598, 752], "tags": [[782, 745], [338, 476], [776, 955]]}, IM = {}, two = function (n) { return (n < 10 ? '0' : '') + n; };
+  var R = {"board": [115, 675, 911, 472], "c": [180, 525, 568, 446], "d": [115, 396, 688, 607], "q": [254, 545, 494, 426], "t": [115, 486, 868, 620], "hand": [-150, -452, 1224, 1608], "show": [113, 0, 920, 1152], "at": {"r": [0, 72], "l": [72, 36], "d": [108, 56], "t": [164, 44], "h": [0, 80]}, "ix": {"hand": {"c": "avc1.640032", "d": "AWQAMv/hABtnZAAyrLQBBAVdNQEBAUAAAAMAQAAADwPGDKgBAAVozjLIsP34+AA=", "w": 2080, "h": 1360, "s": [[1275, 55174], [56449, 2406], [58855, 3071], [61926, 3248], [65174, 67742], [132916, 2792], [135708, 3347], [139055, 2909], [141964, 68089], [210053, 3549], [213602, 3492], [217094, 3065], [220159, 67899], [288058, 3199], [291257, 3361], [294618, 3432], [298050, 67913], [365963, 3262], [369225, 3516], [372741, 3472], [376213, 67214], [443427, 3120], [446547, 3210], [449757, 3353], [453110, 66953], [520063, 3304], [523367, 3448], [526815, 3459], [530274, 65921], [596195, 3112], [599307, 3078], [602385, 3087], [605472, 65727], [671199, 2846], [674045, 2792], [676837, 2707], [679544, 66171], [745715, 2500], [748215, 2409], [750624, 2251], [752875, 72731], [825606, 231], [825837, 130], [825967, 2189], [828156, 65042], [893198, 3280], [896478, 4687], [901165, 5369], [906534, 66974], [973508, 5410], [978918, 5990], [984908, 6279], [991187, 68837], [1060024, 5093], [1065117, 4935], [1070052, 4528], [1074580, 71121], [1145701, 4263], [1149964, 4287], [1154251, 4136], [1158387, 70299], [1228686, 3788], [1232474, 3856], [1236330, 3630], [1239960, 66960], [1306920, 3576], [1310496, 3787], [1314283, 3550], [1317833, 61026], [1378859, 3113], [1381972, 3095], [1385067, 2395], [1387462, 49596], [1437058, 1600], [1438658, 1455], [1440113, 1243], [1441356, 39611], [1480967, 926], [1481893, 457], [1482350, 374]]}, "scenes": {"c": "avc1.64002a", "d": "AWQAKv/hABxnZAAqrLQDmBI01AQEBQAAAwABAAADADwPGDKgAQAFaM4yyLD9+PgA", "w": 1840, "h": 1152, "s": [[1932, 32371], [34303, 3221], [37524, 3870], [41394, 3865], [45259, 37036], [82295, 2779], [85074, 3461], [88535, 3603], [92138, 36387], [128525, 2456], [130981, 3146], [134127, 3227], [137354, 34883], [172237, 2609], [174846, 3270], [178116, 3423], [181539, 35644], [217183, 2348], [219531, 3346], [222877, 3432], [226309, 35265], [261574, 2842], [264416, 3448], [267864, 3431], [271295, 34566], [305861, 2228], [308089, 2812], [310901, 2938], [313839, 33652], [347491, 2659], [350150, 3402], [353552, 3533], [357085, 33819], [390904, 2764], [393668, 3451], [397119, 3443], [400562, 35633], [436195, 2366], [438561, 3289], [441850, 3374], [445224, 35789], [481013, 2618], [483631, 3258], [486889, 3440], [490329, 35699], [526028, 2388], [528416, 3105], [531521, 3606], [535127, 35098], [570225, 3128], [573353, 3778], [577131, 3963], [581094, 37085], [618179, 2979], [621158, 3905], [625063, 4363], [629426, 38008], [667434, 3016], [670450, 3972], [674422, 4270], [678692, 38146], [716838, 3328], [720166, 3784], [723950, 4065], [728015, 37975], [765990, 3527], [769517, 4037], [773554, 4306], [777860, 38080], [815940, 3334], [819274, 4344], [823618, 4410], [828028, 38369], [866397, 1402], [867799, 2000], [869799, 2168], [871967, 37892], [909859, 2307], [912166, 2611], [914777, 2695], [917472, 37381], [954853, 2487], [957340, 2859], [960199, 2977], [963176, 37199], [1000375, 3040], [1003415, 3148], [1006563, 3162], [1009725, 37391], [1047116, 2937], [1050053, 2953], [1053006, 3070], [1056076, 37136], [1093212, 2774], [1095986, 2983], [1098969, 3013], [1101982, 37186], [1139168, 2665], [1141833, 2871], [1144704, 2773], [1147477, 37241], [1184718, 2362], [1187080, 2299], [1189379, 2537], [1191916, 36850], [1228766, 1861], [1230627, 1457], [1232084, 955], [1233039, 51583], [1284622, 1401], [1286023, 1355], [1287378, 1731], [1289109, 50453], [1339562, 1787], [1341349, 2585], [1343934, 2301], [1346235, 49361], [1395596, 1871], [1397467, 2220], [1399687, 2869], [1402556, 49000], [1451556, 2657], [1454213, 2520], [1456733, 2478], [1459211, 48559], [1507770, 1559], [1509329, 1535], [1510864, 1611], [1512475, 47730], [1560205, 2085], [1562290, 2328], [1564618, 1969], [1566587, 48192], [1614779, 1052], [1615831, 1283], [1617114, 1408], [1618522, 46165], [1664687, 1425], [1666112, 1325], [1667437, 1994], [1669431, 44528], [1713959, 1804], [1715763, 1571], [1717334, 479], [1717813, 45086], [1762899, 316], [1763215, 119], [1763334, 12], [1763346, 45519], [1808865, 1286], [1810151, 2290], [1812441, 2183], [1814624, 51325], [1865949, 2382], [1868331, 1869], [1870200, 1871], [1872071, 48488], [1920559, 2569], [1923128, 2487], [1925615, 2339], [1927954, 43317], [1971271, 1971], [1973242, 1241], [1974483, 43], [1974526, 39832], [2014358, 1064], [2015422, 1332], [2016754, 1541], [2018295, 38951], [2057246, 1944], [2059190, 1541], [2060731, 2072], [2062803, 35788], [2098591, 1520], [2100111, 1470], [2101581, 7524], [2109105, 45613], [2154718, 1147], [2155865, 1373], [2157238, 1823], [2159061, 44772], [2203833, 1498], [2205331, 1810], [2207141, 1882], [2209023, 41981], [2251004, 1267], [2252271, 8095], [2260366, 1401], [2261767, 49999], [2311766, 2515], [2314281, 2455], [2316736, 2735], [2319471, 41455], [2360926, 3813], [2364739, 3578], [2368317, 3155], [2371472, 45689], [2417161, 8524], [2425685, 1339], [2427024, 1726], [2428750, 54782], [2483532, 1923], [2485455, 2168], [2487623, 2216], [2489839, 45752], [2535591, 2811], [2538402, 2310], [2540712, 1250]]}}, "sw": [598, 752], "tags": [[782, 745], [338, 476], [776, 955]]}, IM = {}, two = function (n) { return (n < 10 ? '0' : '') + n; };
   function grp(k) { return k === 'board' ? 'board' : /^[bhrld]\d\d$/.test(k) ? k.charAt(0) : /^dv/.test(k) ? 'd' : /^t[ev\d]/.test(k) ? 't' : /^[cpz][A-Z]/.test(k) ? 'c' : 'q'; }
   var FACE = ['Grumpy', 'Sleepy', 'Angry', 'Surprised', 'Side-eye', 'Asleep'], MOODS = ['grumpy', 'sleepy', 'angry', 'surprised', 'judging you', 'asleep'], TEX = ['Waves', 'Bricks', 'Honeycomb', 'Knitted', 'Smooth'];
   var COL = [['Blue', '#2F62DB'], ['Pink', '#FF7E9E'], ['Lime', '#A6D93B'], ['Purple', '#7A4CC9'], ['Red', '#E5484D']], LOOKS = [[0, 0], [1, 0], [1, 2], [2, 4], [2, 1], [3, 3], [4, 1]];
@@ -58,7 +58,7 @@
   function pictures() { var at = 0; function next() { if (at >= LIST.length) return; var k = LIST[at++], m = IM[k] = new Image(), done = function () { m.ok = m.naturalWidth > 0; dirty = true; next(); }; m.src = 'img/' + k + '.webp'; if (m.decode) m.decode().then(done, done); else m.onload = m.onerror = done; } for (var q = 0; q < 4; q++) next(); }
   // a video that follows the scroll: every frame is complete on its own, so jumping to any of them is quick. Left half = picture, right half = how solid it is
   var gv = $('gv'), G = null, AT = R.at || {};
-  try { G = gv.getContext('webgl', { alpha: true, antialias: false, depth: false, preserveDrawingBuffer: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !/[?&]gl=1/.test(location.search) }); } catch (e) {}
+  try { G = gv.getContext('webgl', { alpha: true, antialias: false, depth: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !/[?&]gl=1/.test(location.search) }); } catch (e) {}
   if (G && !/[?&]gl=1/.test(location.search)) { var di = G.getExtension('WEBGL_debug_renderer_info'); if (/swiftshader|llvmpipe|software|basic render/i.test(String(G.getParameter(di ? di.UNMASKED_RENDERER_WEBGL : G.RENDERER)))) G = null; }   // no graphics chip: pictures only
   if (G) (function () {
     function sh(t, src) { var o = G.createShader(t); G.shaderSource(o, src); G.compileShader(o); G.attachShader(P, o); }
@@ -69,30 +69,59 @@
     G.bindTexture(G.TEXTURE_2D, G.createTexture()); [[G.TEXTURE_WRAP_S, G.CLAMP_TO_EDGE], [G.TEXTURE_WRAP_T, G.CLAMP_TO_EDGE], [G.TEXTURE_MIN_FILTER, G.LINEAR], [G.TEXTURE_MAG_FILTER, G.LINEAR]].forEach(function (x) { G.texParameteri(G.TEXTURE_2D, x[0], x[1]); }); G.eps = G.getUniformLocation(P, 'e');
   })();
   gv.addEventListener('webglcontextlost', function () { G = null; dirty = true; });
+  // Frames are decoded ahead of time and kept as textures on the graphics chip, so showing one is instant. (Jumping inside a normal video takes 20 to 50 ms a time.)
+  var KEEP = 16, GOP = 4, now0 = null, STAT = { frames: 0, late: 0, mode: '' };
   function clip(file, rect) {
-    var v = document.createElement('video'), o = { want: 0, have: -1, on: null, box: R[rect], ok: false }, busy = false, going = 0;
-    v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
-    function draw() {
-      if (!G || !o.ok) return; if (gv._o !== o) { gv._o = o; gv.width = v.videoWidth / 2; gv.height = v.videoHeight; G.viewport(0, 0, gv.width, gv.height); gv.style.cssText = 'left:' + o.box[0] + 'px;top:' + o.box[1] + 'px;width:' + o.box[2] + 'px;height:' + o.box[3] + 'px;visibility:' + gv.style.visibility; }
-      try { G.texImage2D(G.TEXTURE_2D, 0, G.RGB, G.RGB, G.UNSIGNED_BYTE, v); } catch (e) { return; } G.uniform1f(G.eps, 0.75 / v.videoWidth); G.drawArrays(G.TRIANGLE_STRIP, 0, 4); gv._f = o.have;
+    var o = { want: 0, have: -1, box: R[rect], ok: false }, IX = R.ix && R.ix[file], total = IX ? IX.s.length : 0, tex = {}, free = [], data = null, dec = null, busy = false, made = 0, dir = 1, slow = null, tried = '';
+    function paint(t, w) {
+      if (gv._o !== o) { gv._o = o; gv.width = o.box[2]; gv.height = o.box[3]; G.viewport(0, 0, gv.width, gv.height); css(gv, 'left', o.box[0] + 'px'); css(gv, 'top', o.box[1] + 'px'); css(gv, 'width', o.box[2] + 'px'); css(gv, 'height', o.box[3] + 'px'); }
+      G.bindTexture(G.TEXTURE_2D, t); G.uniform1f(G.eps, 0.75 / w); G.drawArrays(G.TRIANGLE_STRIP, 0, 4);
     }
-    function step() { if (busy || !o.ok || o.want === o.have) return; busy = true; going = o.want; v.currentTime = (going + 0.5) / 30; }
-    v.addEventListener('seeked', function () { if (!busy) return; busy = false; o.have = going; if (now0 === o) draw(); dirty = true; step(); });
-    o.go = function (f) { o.want = f; step(); };
-    o.use = function () { if (now0 !== o || gv._o !== o || gv._f !== o.have) { now0 = o; if (o.have >= 0 && !busy) draw(); } };
+    function newTex() { var t = G.createTexture(); G.bindTexture(G.TEXTURE_2D, t); [[G.TEXTURE_WRAP_S, G.CLAMP_TO_EDGE], [G.TEXTURE_WRAP_T, G.CLAMP_TO_EDGE], [G.TEXTURE_MIN_FILTER, G.LINEAR], [G.TEXTURE_MAG_FILTER, G.LINEAR]].forEach(function (x) { G.texParameteri(G.TEXTURE_2D, x[0], x[1]); }); return t; }
+    function store(n, src, w) {   // the picture farthest from where we are makes room
+      if (!G || tex[n]) return; var t = free.pop();
+      if (!t && made < KEEP) { made++; t = newTex(); }
+      if (!t) { var far = -1, k; for (k in tex) if (far < 0 || Math.abs(k - o.want) > Math.abs(far - o.want)) far = +k; if (Math.abs(far - o.want) <= Math.abs(n - o.want)) return; t = tex[far].t; delete tex[far]; }
+      G.bindTexture(G.TEXTURE_2D, t); G.texImage2D(G.TEXTURE_2D, 0, G.RGB, G.RGB, G.UNSIGNED_BYTE, src); tex[n] = { t: t, w: w }; STAT.frames++;
+    }
+    function best() { if (tex[o.want]) return o.want; for (var d = 1; d < 9; d++) { if (tex[o.want - d]) return o.want - d; if (tex[o.want + d]) return o.want + d; } return -1; }
+    function show() { var b = best(); if (b !== o.want) STAT.late++; if (b < 0) return; if (o.have !== b || gv._o !== o || gv._f !== b) { o.have = b; gv._f = b; paint(tex[b].t, tex[b].w); } }
+    function feed() {   // decode the group of pictures we need next, one group at a time
+      if (busy || !dec || dec.state !== 'configured') return;
+      var g0 = Math.floor(o.want / GOP), list = [g0, g0 + dir, g0 - dir], g = -1, k, n;
+      for (k = 0; k < list.length && g < 0; k++) { if (list[k] < 0 || list[k] * GOP >= total) continue; for (n = list[k] * GOP; n < Math.min(total, list[k] * GOP + GOP); n++) if (!tex[n]) { g = list[k]; break; } }
+      if (g < 0 || tried === g + '/' + o.want) return; tried = g + '/' + o.want; busy = true;
+      for (n = g * GOP; n < Math.min(total, g * GOP + GOP); n++) dec.decode(new EncodedVideoChunk({ type: n % GOP ? 'delta' : 'key', timestamp: n * 1000, data: new Uint8Array(data, IX.s[n][0], IX.s[n][1]) }));
+      dec.flush().then(function () { busy = false; o.ok = true; if (now0 === o) dirty = true; feed(); }, function () { busy = false; plain(); });
+    }
+    o.go = function (f) { if (f === o.want) { if (!slow) feed(); return; } dir = f < o.want ? -1 : 1; o.want = f; if (slow) slow.step(); else feed(); };
+    o.use = function () { now0 = o; if (!o.ok || !G) return; if (slow) slow.draw(); else show(); };
+    o.rest = function () { if (slow || !made || busy || now0 === o) return; for (var k in tex) G.deleteTexture(tex[k].t); free.forEach(function (t) { G.deleteTexture(t); }); tex = {}; free = []; made = 0; o.have = -1; tried = ''; };   // give the memory back
+    // older browsers: jump inside a normal video instead
+    function plain() {
+      if (slow || !data) return; try { if (dec) dec.close(); } catch (e) {} dec = null; o.ok = false; STAT.mode = 'video';
+      var v = document.createElement('video'), wait = false, going = 0, t = null; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+      slow = { step: function () { if (wait || !o.ok || o.want === o.have) return; wait = true; going = o.want; v.currentTime = (going + 0.5) / 30; },
+        draw: function () { if (o.have < 0 || wait && gv._o === o) return; if (gv._o === o && gv._f === o.have) return; t = t || newTex(); G.bindTexture(G.TEXTURE_2D, t); try { G.texImage2D(G.TEXTURE_2D, 0, G.RGB, G.RGB, G.UNSIGNED_BYTE, v); } catch (e) { return; } gv._f = o.have; paint(t, v.videoWidth); } };
+      v.addEventListener('seeked', function () { if (!wait) return; wait = false; o.have = going; if (now0 === o) { slow.draw(); dirty = true; } slow.step(); });
+      v.addEventListener('loadeddata', function () { if (o.ok) return; o.ok = true; var p = v.play(); if (p) p.then(function () { v.pause(); slow.step(); }, slow.step); else slow.step(); });
+      v.addEventListener('error', function () { if (o.ok || v._w) return; v._w = true; fetch(file + '.webm').then(function (x) { return x.blob(); }).then(function (b) { v.src = URL.createObjectURL(b); v.load(); }).catch(function () {}); });
+      v.src = URL.createObjectURL(new Blob([data], { type: 'video/mp4' })); v.load();
+    }
     o.load = function (then) {
-      var mp4 = !!v.canPlayType('video/mp4; codecs="avc1.640033"'), again = true;
-      function get() {
-        fetch(file + (mp4 ? '.mp4' : '.webm')).then(function (x) { if (!x.ok) throw 0; return x.blob(); }).then(function (b) { v.src = URL.createObjectURL(b); v.load(); }).catch(function () {}).then(function () { if (then) then(); then = null; });
-      }
-      v.addEventListener('loadeddata', function () { if (o.ok) return; o.ok = true; var p = v.play(); if (p) p.then(function () { v.pause(); step(); }, step); else step(); });
-      v.addEventListener('error', function () { if (o.ok || !again) return; again = false; mp4 = !mp4; get(); });
-      get();
+      fetch(file + '.mp4').then(function (x) { if (!x.ok) throw 0; return x.arrayBuffer(); }).then(function (b) {
+        data = b; if (typeof VideoDecoder !== 'function' || !IX || /[?&]video=1/.test(location.search)) return plain();
+        var cfg = { codec: IX.c, description: Uint8Array.from(atob(IX.d), function (c) { return c.charCodeAt(0); }), codedWidth: IX.w, codedHeight: IX.h, optimizeForLatency: true };
+        return VideoDecoder.isConfigSupported(cfg).then(function (r) {
+          if (!r.supported) return plain();
+          dec = new VideoDecoder({ output: function (f) { store(Math.round(f.timestamp / 1000), f, IX.w); f.close(); }, error: function () { plain(); } }); dec.configure(cfg); STAT.mode = 'frames'; feed();
+        });
+      }).catch(function () { plain(); }).then(function () { if (then) then(); });
     };
     return o;
   }
   ['hand:hd', 'board:bd'].forEach(function (x) { x = x.split(':'); var b = R[x[0]], e = $(x[1]).style; e.left = b[0] + 'px'; e.top = b[1] + 'px'; e.width = b[2] + 'px'; e.height = b[3] + 'px'; });
-  var now0 = null, HAND = clip('hand', 'hand'), SHOW = clip('scenes', 'show');
+  var HAND = clip('hand', 'hand'), SHOW = clip('scenes', 'show');
   if (G) HAND.load(function () { pictures(); SHOW.load(); }); else pictures();
 
   // ---------- chapters: the show runs on beats tied to the scroll ----------
@@ -172,8 +201,8 @@
     camera(c);
     // which layer shows: a video frame once the right part of the video has arrived, or a picture on the board
     var part = function (o, f) { return o === HAND ? 'h' : f < AT.l[0] ? 'r' : f < AT.d[0] ? 'l' : f < AT.t[0] ? 'd' : 't'; }, vid = false, hd = $('hd');
-    if (film) { film.go(fr); film.use(); vid = !!G && film.ok && film.have >= 0 && gv._o === film && part(film, film.have) === part(film, fr); }
-    else { if (c < B.spin) HAND.go(AT.h[1] - 1); SHOW.go(c < B.spin + 0.5 ? AT.r[0] + 1 : c < B.lift + 0.1 ? AT.l[0] + 1 : c < B.disp + 0.6 ? AT.l[0] + 1 : AT.t[0]); if (c > B.yours && c < B.disp) SHOW.go(AT.d[0]); }
+    if (G && c > B.lift) HAND.rest(); if (film) { film.go(fr); film.use(); vid = !!G && film.ok && film.have >= 0 && gv._o === film && part(film, film.have) === part(film, fr); }
+    else { if (c < B.lift) HAND.go(AT.h[1] - 1); SHOW.go(c < B.spin + 0.5 ? AT.r[0] + 1 : c < B.lift + 0.1 ? AT.l[0] + 1 : c < B.disp + 0.6 ? AT.l[0] + 1 : AT.t[0]); if (c > B.yours && c < B.disp) SHOW.go(AT.d[0]); }
     var poster = film === HAND && !vid && (G || c < 0.9); vis(hd, poster); vis(gv, vid); if (!vid && !poster) still(key && key !== '' ? key : c < B.tray - 0.1 ? 'd33' : 't35'); vis(cv, !vid && !poster && drawn !== ''); vis($('bd'), !vid && !poster);
     css(cv, 'transform', sx || dy ? 'translate3d(0,' + dy + 'px,0) scale(' + (sx || 1) + ',' + (sy || 1) + ')' : 'none'); css(cv, 'opacity', al);
     var enter = calm ? 1 : out(seg(now - born, 60, 800)), jx = wide ? px * -9 : 0, jy = wide ? py * -5 : 0;
@@ -275,6 +304,11 @@ wood();
     if (scrollY !== lastY) { flow(); lastY = scrollY; }
     if (!inShow) printing(now);
   }
+  if (/[?&]speed=1/.test(location.search)) (function () {   // a small meter to check how smooth it runs: add ?speed=1 to the address
+    var d = document.createElement('pre'), n = 0, worst = 0, t0 = performance.now(), l = t0, di = G && G.getExtension('WEBGL_debug_renderer_info'), chip = G ? String(G.getParameter(di ? di.UNMASKED_RENDERER_WEBGL : G.RENDERER)) : 'no graphics chip';
+    d.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:99;margin:0;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.82);color:#fff;font:14px/1.5 monospace;white-space:pre-wrap;max-width:90vw;pointer-events:none'; document.body.appendChild(d);
+    (function f() { var t = performance.now(); n++; worst = Math.max(worst, t - l); l = t; if (t - t0 > 1000) { d.textContent = Math.round(n * 1000 / (t - t0)) + ' pictures a second, longest wait ' + Math.round(worst) + ' ms\nplayer: ' + (STAT.mode || 'still pictures') + ', decoded ' + STAT.frames + ', late ' + STAT.late + '\n' + innerWidth + ' x ' + innerHeight + ' @' + devicePixelRatio + '\n' + chip; n = 0; worst = 0; STAT.frames = STAT.late = 0; t0 = t; } requestAnimationFrame(f); })();
+  })();
   addEventListener('resize', function () { size(); lastY = -1; }); size(); cur = goal = clamp((scrollY - T) / beat, 0, B.end); requestAnimationFrame(tick);
   window.__show = { go: function (b) { window.scrollTo(0, T + b * beat); cur = b; dirty = true; }, B: B };
 })();

@@ -1,6 +1,15 @@
 import glob,os,re,json
 from PIL import Image
 K='k/'; O='site/img/'
+def ix():
+    import subprocess,base64
+    r={}
+    for f in('hand','scenes'):
+        b=open(f'site/{f}.mp4','rb').read(); k=b.index(b'avcC'); n=int.from_bytes(b[k-4:k],'big')-8; d=b[k+4:k+4+n]
+        q=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','packet=pos,size,flags:stream=width,height','-of','json',f'site/{f}.mp4'])); P=q['packets']
+        assert all((x['flags'][0]=='K')==(i%4==0) for i,x in enumerate(P)),'every 4th picture must be complete'
+        r[f]=dict(c='avc1.'+d[1:4].hex(),d=base64.b64encode(d).decode(),w=q['streams'][0]['width'],h=q['streams'][0]['height'],s=[[int(x['pos']),int(x['size'])] for x in P])
+    return r
 def grp(k):
     if k=='board': return 'board'
     if re.fullmatch(r'[bhrld]\d\d',k): return k[0]
@@ -23,7 +32,7 @@ for gk,ks in G.items():
     for k in ks:
         i=Image.open(K+k+'.webp').convert('RGBA').crop(bb)
         i.save(O+k+'.webp',quality=80,method=4); tot+=os.path.getsize(O+k+'.webp')
-import vid; VR=json.load(open('vid.json')); R.update(VR); h=VR['hand']; c=vid.comp('h000'); c.crop((h[0]+150,h[1]+750,h[0]+150+h[2],h[1]+750+h[3])).save(O+'hand.webp',quality=86,method=5)
+import vid; VR=json.load(open('vid.json')); R.update(VR); R['ix']=ix(); h=VR['hand']; c=vid.comp('h000'); c.crop((h[0]+150,h[1]+750,h[0]+150+h[2],h[1]+750+h[3])).save(O+'hand.webp',quality=86,method=5)
 R['sw']=[598,752]; R['tags']=[[782,745],[338,476],[776,955]]
 q=Image.open('q/up.webp').convert('RGBA'); q.crop(q.getchannel('A').getbbox()).save(O+'pquack.webp',quality=86)
 s=open('site/show.tpl.js',encoding='utf-8').read(); a='/*RECTS*/{}/*END*/'; assert a in s

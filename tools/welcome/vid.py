@@ -12,7 +12,8 @@ def make(out,ns):
     for n in ns: b=comp(n).getchannel('A').point(lambda v:255*(v>6)).getbbox(); bb=b if bb is None else (min(bb[0],b[0]),min(bb[1],b[1]),max(bb[2],b[2]),max(bb[3],b[3]))
     if ns[0][0]=='h': bb=(bb[0],300,bb[2],bb[3])   # above this it is always off the screen
     P=2; x0,y0=max(0,bb[0]-P),max(0,bb[1]-P); w=(bb[2]+P-x0+7)//8*8; h=(bb[3]+P-y0+7)//8*8; W,H=w*2,h
-    vf='scale=out_color_matrix=bt709:out_range=tv,format=yuv420p'; tag='-colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv'.split()
+    k=.85 if ns[0][0]=='h' else 1; vw,vh=int(W*k)//16*16,int(H*k)//8*8
+    vf=f'scale={vw}:{vh}:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p'; tag='-colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv'.split()
     cmds=[['-c:v','libx264','-preset','slow','-crf','25','-g','4','-keyint_min','4','-sc_threshold','0','-bf','0','-refs','1','-tune','fastdecode','-profile:v','high','-movflags','+faststart',out+'.mp4'],['-c:v','libvpx-vp9','-b:v','0','-crf','40','-g','4','-row-mt','1','-cpu-used','5','-deadline','good',out+'.webm']]
     ps=[subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','30','-i','-','-vf',vf]+tag+c,stdin=subprocess.PIPE) for c in cmds]
     for n in ns:
