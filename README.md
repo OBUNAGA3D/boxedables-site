@@ -7,7 +7,8 @@ Test site for the Boxedables customizer: https://boxedables.com (also https://bo
 - `src/customizer.html`: a copy of the live claude.ai page (the design build).
 - `public/bridge.js`: gives the page the same features it has on claude.ai (database, accounts, character files, downloads), using Firebase.
 - `public/firebase-config.js`: the Firebase project settings (public by design).
-- `tools/build.py`: makes `public/index.html` from `src/customizer.html`.
+- `tools/build_welcome.py`: makes the front page (`public/index.html`) from `welcome/`.
+- `tools/build.py`: makes `public/customize.html` (boxedables.com/customize) from `src/customizer.html`.
 - `firestore.rules`: who can read and write what. Paste into Firebase → Firestore → Rules → Publish after each change.
 - `wrangler.jsonc`: Cloudflare settings. Every push to `main` updates the test site.
 

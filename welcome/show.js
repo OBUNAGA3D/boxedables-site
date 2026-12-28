@@ -78,14 +78,15 @@
   function look() { return pick || LOOKS[clamp(Math.floor((cur - B.yours - 0.75) / 0.24), 0, LOOKS.length - 1)]; }
 
   // ---------- layout ----------
-  var show = $('show'), pin = $('pin'), W, H, T, wide, beat, cur = 0, goal = 0, mx = 0, my = 0, px = 0, py = 0, S, R, base;
+  var show = $('show'), pin = $('pin'), W, H, T, wide, beat, cur = 0, goal = 0, mx = 0, my = 0, px = 0, py = 0, S, R, R2, midY, base;
   function size() {
     W = pin.clientWidth; H = pin.clientHeight; wide = W > 1000; T = show.offsetTop; beat = (show.offsetHeight - H) / B.end;
     S = wide ? Math.min(H * 1.04, W * 0.62) : Math.min(H * 0.66, W * 1.22);   // the big duck's picture (the duck fills a bit over half of it)
     R = wide ? Math.min(W * 0.25, H * 0.425) : Math.min(W * 0.56, H * 0.33);    // the other characters
     base = H * (wide ? 0.915 : 0.9);
+    R2 = R; midY = wide ? Math.max(98, H * 0.13) : H * 0.115; R = clamp((base - H * (wide ? 0.075 : 0.02) - midY - $('c0').offsetHeight) / 0.83, Math.min(150, R), R);   // the line-up never covers the buttons
     $('main').style.width = $('main').style.height = S + 'px'; $('shade').style.width = S * 0.72 + 'px'; $('shade').style.height = S * 0.17 + 'px';
-    side.concat(row).forEach(function (b) { b.style.width = R + 'px'; }); more.style.width = R * 0.74 + 'px'; more.style.height = R * 0.66 + 'px';
+    side.forEach(function (b) { b.style.width = R + 'px'; }); row.forEach(function (b) { b.style.width = R2 + 'px'; }); more.style.width = R2 * 0.74 + 'px'; more.style.height = R2 * 0.66 + 'px';
     dirty = true; last = -1;
   }
   function go(b) { window.scrollTo({ top: T + b * beat, behavior: calm ? 'auto' : 'smooth' }); }
@@ -98,7 +99,7 @@
     var i = a < 0 ? 1 : ease(seg(cur, a, b)), o = ease(seg(cur, c, d)), v = i * (1 - o), e = $(id);
     e.style.visibility = v > 0.01 ? 'visible' : 'hidden'; e.style.opacity = v;
     var y = (1 - i) * 60 - o * 70, m = wide && !mid ? '' : 'translate3d(' + (mid || !wide ? '-50%' : '0') + ',0,0) ';
-    e.style.transform = m + 'translate3d(0,' + (mid ? y + H * (wide ? 0.135 : 0.115) : y) + 'px,0)'; e.style.pointerEvents = v > 0.6 ? 'auto' : 'none';
+    e.style.transform = m + 'translate3d(0,' + (mid ? y + midY : y) + 'px,0)'; e.style.pointerEvents = v > 0.6 ? 'auto' : 'none';
   }
   function put(e, x, y, w, k) { e.style.transform = 'translate3d(' + (x - w / 2) + 'px,' + (y - w) + 'px,0) scale(' + (k == null ? 1 : k) + ')'; }
   function render(now) {
@@ -125,9 +126,9 @@
       bx += s * away * W * (far ? 0.55 : 0.75) + px * (far ? 22 : 9); b.style.visibility = away > 0.99 ? 'hidden' : 'visible'; put(b, bx, by - (1 - d) * H, R, far ? 1 : 0.94);
     });
     // the parade: the floor and the characters move together
-    var ride = seg(c, B.cast - 0.35, B.end - 0.15), step = R * (wide ? 1.02 : 0.98), full = W * 1.1 + step * row.length - (wide ? W * 0.72 : W * 0.5), off = W * 1.1 + R * 0.5 - ride * full, on = c > B.cast - 0.5;
-    row.forEach(function (b, n) { var bx = off + n * step, vis = on && bx > -R && bx < W + R; b.style.visibility = vis ? 'visible' : 'hidden'; if (vis) put(b, bx, base - (n % 2 ? H * 0.05 : 0), R); });
-    q = off + row.length * step; more.style.visibility = on && q < W + R ? 'visible' : 'hidden'; more.style.transform = 'translate3d(' + (q - R * 0.37) + 'px,' + (base - R * 0.74) + 'px,0)';
+    var ride = seg(c, B.cast - 0.35, B.end - 0.15), step = R2 * (wide ? 1.02 : 0.98), full = W * 1.1 + step * row.length - (wide ? W * 0.72 : W * 0.5), off = W * 1.1 + R2 * 0.5 - ride * full, on = c > B.cast - 0.5;
+    row.forEach(function (b, n) { var bx = off + n * step, vis = on && bx > -R2 && bx < W + R2; b.style.visibility = vis ? 'visible' : 'hidden'; if (vis) put(b, bx, base - (n % 2 ? H * 0.05 : 0), R2); });
+    q = off + row.length * step; more.style.visibility = on && q < W + R2 ? 'visible' : 'hidden'; more.style.transform = 'translate3d(' + (q - R2 * 0.37) + 'px,' + (base - R2 * 0.74) + 'px,0)';
     $('floor').firstElementChild.style.backgroundPosition = (px * 20 - (on ? ride * full : 0) - away * 60) + 'px ' + (c * 46) + 'px';
     // the mood in the headline
     var mo = clamp(Math.floor((c - B.mood - 0.12) / MOOD), 0, 5), mw = $('mood'); if (mw._m !== mo) { mw._m = mo; mw.textContent = MOODS[mo]; mw.classList.remove('go'); void mw.offsetWidth; if (!calm) mw.classList.add('go'); }
@@ -219,6 +220,6 @@
     if (scrollY !== lastY) { flow(); lastY = scrollY; }
     if (!inShow) turn();
   }
-  addEventListener('resize', function () { size(); lastY = -1; }); size(); cur = goal = clamp((scrollY - T) / beat, 0, B.end); requestAnimationFrame(tick);
+  addEventListener('resize', function () { size(); lastY = -1; }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(size); size(); cur = goal = clamp((scrollY - T) / beat, 0, B.end); requestAnimationFrame(tick);
   window.__show = { go: function (b) { window.scrollTo(0, T + b * beat); cur = b; last = -1; }, B: B };
 })();

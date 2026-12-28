@@ -2,7 +2,7 @@
 
     python3 tools/build.py
 
-Reads src/customizer.html (a copy of the live claude.ai page) and writes public/index.html:
+Reads src/customizer.html (a copy of the live claude.ai page) and writes public/customize.html (boxedables.com/customize):
 - removes the outer wrapper claude.ai adds around the page
 - loads Firebase, the site settings and the bridge before the page's own code
 - points share links at the real site and the music at public/music/
@@ -46,5 +46,5 @@ def splash_file(m):
 i = src.index('<div id="splash"'); j = src.index("\n", i)
 src = src[:i] + re.sub(r"data:image/webp;base64,([A-Za-z0-9+/=]+)", splash_file, src[i:j]) + src[j:]
 
-(ROOT / "public" / "index.html").write_text(src, encoding="utf-8")
-print(f"build: wrote public/index.html ({len(src) / 1e6:.2f} MB)")
+(ROOT / "public" / "customize.html").write_text(src, encoding="utf-8")   # boxedables.com/customize; the front page is the landing page (build_welcome.py)
+print(f"build: wrote public/customize.html ({len(src) / 1e6:.2f} MB)")

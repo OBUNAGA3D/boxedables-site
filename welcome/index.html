@@ -87,10 +87,10 @@ section { position: relative; padding: var(--pad) 0; }
 .toy .z { visibility: hidden; } .toy.blink .up { visibility: hidden; } .toy.blink .z { visibility: visible; } .toy.press .z { visibility: hidden !important; } .toy.press .dn { visibility: visible; }
 .toy .pic img { filter: none; }
 .toy .pic::before { content: ""; position: absolute; left: 8%; right: 6%; bottom: -3%; height: 20%; border-radius: 50%; background: radial-gradient(closest-side, rgba(2,30,28,.5), rgba(2,30,28,.22) 58%, transparent); }
-.cap { position: absolute; z-index: 6; left: max(20px, calc(50% - 600px)); top: max(100px, 17%); width: min(470px, 42vw); display: grid; gap: 18px; visibility: hidden; will-change: transform, opacity; }
-.cap h2 { font-size: clamp(36px, 5vw, 68px); }
-.cap p { font-size: clamp(17px, 1.45vw, 21px); font-weight: 600; }
-.cap.mid { left: 50%; top: 0; width: min(900px, calc(100% - 40px)); text-align: center; justify-items: center; }
+.cap { position: absolute; z-index: 6; left: max(20px, calc(50% - max(600px, 41vw))); top: max(96px, 16%); width: max(min(470px, 42vw), 32vw); display: grid; gap: clamp(9px, 2vh, 26px); visibility: hidden; will-change: transform, opacity; }
+.cap h1 { font-size: clamp(38px, min(6vw, 10.2vh), 140px); } .cap h2 { font-size: clamp(34px, min(5vw, 8.8vh), 116px); }
+.cap p { font-size: clamp(16px, min(1.5vw, 2.6vh), 31px); font-weight: 600; }
+.cap.mid { left: 50%; top: 0; width: min(max(900px, 62vw), calc(100% - 40px)); text-align: center; justify-items: center; }
 #c0 { visibility: visible; }
 .cap .row { justify-content: center; }
 .hint { position: absolute; z-index: 5; left: 50%; bottom: 14px; display: flex; align-items: center; gap: 14px; padding: 8px 18px; border: 3px solid var(--ink); border-radius: 16px; background: var(--white); color: var(--ink); box-shadow: 0 4px 0 var(--ink); white-space: nowrap; will-change: transform, opacity; }
@@ -155,6 +155,8 @@ section.flow { padding: var(--pad) 0; }
 .last .over { position: absolute; left: 0; right: 0; bottom: 0; padding: 130px 20px 46px; display: grid; justify-items: center; gap: 18px; text-align: center; background: linear-gradient(180deg, transparent, rgba(3,48,45,.94) 74%); }
 footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; } footer img { width: 180px; height: auto; }
 
+@media (max-height: 760px) and (min-width: 1001px) { #c0 .btn { min-height: 48px; padding: 6px 22px; font-size: 19px; } .cap .chips button { min-height: 42px; font-size: 16px; padding: 4px 13px; } .cap .sw button { width: 44px; height: 44px; } .cap .pick { gap: 6px; } .cap .pick > b { font-size: 17px; } }
+@media (min-width: 1900px) and (min-height: 1000px) { .cap .btn { min-height: 72px; font-size: 28px; padding: 12px 38px; } .cap .chips button { min-height: 58px; font-size: 24px; padding: 8px 22px; } .cap .sw button { width: 70px; height: 70px; } .cap .pick > b { font-size: 26px; } }
 @media (max-width: 1000px) {
   .nav { display: none; } .icob { margin-left: auto; }
   .cap:not(.mid) { left: 50%; top: 84px; width: min(620px, calc(100% - 36px)); text-align: center; justify-items: center; gap: 12px; } .cap .chips, .cap .sw { justify-content: center; }
