@@ -3,7 +3,7 @@ MF=lambda p:m3.Manifold(m3.Mesh64(vert_properties=np.asarray(p['v'],float),tri_v
 def arr(M): q=M.to_mesh64(); return np.asarray(q.vert_properties)[:,:3],np.asarray(q.tri_verts).astype(int)
 def clean(p):
     u,i=np.unique(np.round(p['v'],6),axis=0,return_inverse=True); f=i.ravel()[p['f']]; f=f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])]; return dict(v=u,f=f)
-P=loadc('Cow'); a=np.concatenate([p['v'] for p in P.values()]); z0=a[:,2].min(); HX,HY=.33,.56; DX,DY=-.33,-.645
+FILES['Cow']='b4eda306-Cow_Boxedables.3mf'; P=loadc('Cow'); a=np.concatenate([p['v'] for p in P.values()]); z0=a[:,2].min(); HX,HY=.33,.56; DX,DY=-.33,-.23
 B=MF(clean(P[14])); print('body',B.status(),round(B.volume(),1),'genus',B.genus())
 bx=lambda h,za,zb,x=HX,y=HY:m3.Manifold.cube((2*h,2*h,zb-za)).translate((x-h,y-h,za))
 H=[c for c in (bx(12.4,z0,z0+12.5)-B).decompose()]; H.sort(key=lambda c:-c.volume()); print('voids',[round(c.volume(),2) for c in H[:4]]); H=H[0]; print('hole box',np.round(H.bounding_box(),3),'z0',round(z0,3))
@@ -18,7 +18,7 @@ H5=MF(clean(P[5])); P52=H5-N; print('head',H5.status(),round(H5.volume(),2),'->'
 
 print('others in the new hole',[(i,round((MF(clean(p))^N).volume(),2)) for i,p in P.items() if i not in(5,14) and (MF(clean(p))^N).volume()>.01])
 if __name__=='__main__':
-    NEW={14:arr(B2),5:arr(P52)}; dst='/home/claude/cow/Cow_Boxedables.3mf'; zi=zipfile.ZipFile(U+FILES['Cow']); cfg=zi.read('Metadata/model_settings.config').decode(); mod={}
+    import pickle; NEW={14:arr(B2),5:arr(P52),**pickle.load(open('/home/claude/cow/patch.pkl','rb'))}; dst='/home/claude/cow/Cow_Boxedables.3mf'; zi=zipfile.ZipFile(U+FILES['Cow']); cfg=zi.read('Metadata/model_settings.config').decode(); mod={}
     for i,(v,f) in NEW.items():
         fn=P[i]['file']; t=mod.get(fn) or zi.read(fn).decode(); T=P[i]['T']; w=(v-T[3])@np.linalg.inv(T[:3]); m=re.search(r'<object id="%d"[^>]*>\s*<mesh>\s*'%i,t); e=t.index('</triangles>',m.end())+12
         t=t[:m.end()]+'<vertices>\n'+''.join('     <vertex x="%.6f" y="%.6f" z="%.6f"/>\n'%tuple(a) for a in w)+'    </vertices>\n    <triangles>\n'+''.join('     <triangle v1="%d" v2="%d" v3="%d"/>\n'%tuple(a) for a in f)+'    </triangles>'+t[e:]; mod[fn]=t
