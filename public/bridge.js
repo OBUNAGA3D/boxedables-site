@@ -195,7 +195,8 @@
     return ref.get().then(function (d) {
       if (!d.exists) return null;
       var n = d.data().parts, jobs = [];
-      for (var i = 0; i < n; i++) jobs.push(ref.collection('parts').doc(String(i)).get());
+      var got = 0, tell = (window.BX_PARTS || {})[id];   // the loading screen shows real progress
+      for (var i = 0; i < n; i++) jobs.push(ref.collection('parts').doc(String(i)).get().then(function (p) { got++; if (tell) try { tell(got / n); } catch (e) {} return p; }));
       return Promise.all(jobs).then(function (ps) { return new Response(ps.map(function (p) { return p.data().d; }).join(''), { status: 200, headers: { 'Content-Type': d.data().type } }); });
     });
   }

@@ -177,11 +177,12 @@ details.card > summary::after { transition: none; }
 .libtile small { font: 500 10.5px "Figtree", sans-serif; }
 .libtile[aria-selected="true"] { border-color: var(--teal); }
 .libtile.soon { cursor: default; }
-.libtile.pending { position: relative; cursor: progress; }
-.libtile.pending img { opacity: .6; }
+.libtile.pending { position: relative; }
+.libtile.pending.busy { cursor: progress; }
+.libtile.pending.busy img { opacity: .6; }
 .libtile.pending .ph { animation: libPulse 1.1s ease-in-out infinite; }
 .libtile.pending[aria-selected="true"]::after { display: none; }
-.libtile.pending::before { content: ""; position: absolute; z-index: 2; top: 7px; right: 7px; width: 14px; height: 14px; border: 3px solid rgba(16,48,45,.25); border-top-color: var(--ink-dark); border-radius: 50%; animation: libSpin .8s linear infinite; }
+.libtile.pending.busy::before { content: ""; position: absolute; z-index: 2; top: 7px; right: 7px; width: 14px; height: 14px; border: 3px solid rgba(16,48,45,.25); border-top-color: var(--ink-dark); border-radius: 50%; animation: libSpin .8s linear infinite; }
 .libtile.pending[aria-selected="true"] img { opacity: .85; }
 @keyframes libSpin { to { transform: rotate(360deg); } }
 @keyframes libPulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
@@ -512,9 +513,10 @@ button:active:not(:disabled) { transition: transform .06s; }
 .splfoot { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px max(24px, 3vw) calc(24px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, rgba(4,40,37,0), rgba(4,40,37,.78)); text-align: center; }
 .splfoot small { display: block; margin-bottom: 9px; color: #FFFFFF; font: 400 19px "Lilita One", "Fredoka", sans-serif; letter-spacing: .4px; -webkit-text-stroke: 4px #0B3B38; paint-order: stroke fill; }
 .splbar { position: relative; height: 26px; box-sizing: border-box; border: 4px solid #0B3B38; border-radius: 999px; background: #1C5F59; overflow: hidden; box-shadow: 0 4px 0 #0B3B38; }
-.splbar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(180deg, #FFF6BE 0 26%, #FFD84A 34%, #F7B500 60%, #EE8F00); transform: translateX(-100%); animation: splLoad 14s cubic-bezier(.08,.72,.25,1) forwards; }
-#splash.out .splbar i { animation: none; transform: none; }
-@keyframes splLoad { 0% { transform: translateX(-100%); } 100% { transform: translateX(-6%); } }
+.splbar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(180deg, #FFF6BE 0 26%, #FFD84A 34%, #F7B500 60%, #EE8F00); transform: translateX(-100%); animation: splLoad 5s cubic-bezier(.1,.7,.3,1) forwards; }
+.splbar i.live { animation: none; transition: transform .45s ease-out; }
+#splash.out .splbar i { animation: none; transform: none !important; }
+@keyframes splLoad { 0% { transform: translateX(-100%); } 100% { transform: translateX(-88%); } }
 @media (max-aspect-ratio: 1/1) {
   .splpic { object-position: 50% 100%; }
   .spl3d { display: block; position: absolute; left: 50%; top: calc(4.5vh + env(safe-area-inset-top, 0px)); transform: translateX(-50%); width: min(88vw, 640px); height: auto; }
@@ -529,6 +531,26 @@ button:active:not(:disabled) { transition: transform .06s; }
 .tipnum { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 3px solid var(--ink-dark); background: linear-gradient(180deg, #5EE0D4, #2FC4B8 47%, #01A096 53%, #017E77); color: #FFFFFF; font: 400 22px "Lilita One", sans-serif; -webkit-text-stroke: 3px var(--ink-dark); paint-order: stroke fill; }
 .tipcard strong { font: 400 20px "Lilita One", sans-serif; color: var(--ink-dark); }
 .tipcard p { margin: 4px 0 0; }
+.tour { position: fixed; inset: 0; z-index: 45; pointer-events: none; transition: opacity .25s; }
+.tour[hidden] { display: none; }
+.tourspot { position: absolute; left: 0; top: 0; border-radius: 20px; box-shadow: 0 0 0 200vmax rgba(3,34,32,.62); transition: transform .4s cubic-bezier(.3,.9,.3,1), width .4s cubic-bezier(.3,.9,.3,1), height .4s cubic-bezier(.3,.9,.3,1); }
+.tourspot.live { transition: none; }
+.tourspot.none { box-shadow: 0 0 0 200vmax rgba(3,34,32,.7); }
+.tourspot:not(.none)::after { content: ""; position: absolute; inset: -5px; border: 5px solid #FFD000; border-radius: 24px; animation: tourGlow 1.3s ease-in-out infinite; }
+.tourspot.ok::after { border-color: #5BDC6A; animation: none; }
+@keyframes tourGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,208,0,.75); } 50% { box-shadow: 0 0 0 11px rgba(255,208,0,0); } }
+.tourcard { position: absolute; left: 0; top: 0; width: min(330px, calc(100vw - 24px)); box-sizing: border-box; pointer-events: auto; padding: 16px 18px 14px; border: 4px solid var(--ink-dark); border-radius: 20px; background: linear-gradient(180deg, #FFFFFF, #EEF5F4); box-shadow: 0 6px 0 var(--ink-dark), 0 18px 34px rgba(0,0,0,.35); transition: transform .4s cubic-bezier(.3,.9,.3,1); }
+.tourcard h3 { margin: 0; color: var(--ink-dark); font: 400 24px/1.15 "Lilita One", "Fredoka", sans-serif; }
+.tourcard p { margin: 6px 0 0; color: var(--ink-dark); font-size: 16px; line-height: 1.4; }
+.tourcard .tipdots { justify-content: flex-start; margin: 0 0 8px; }
+.tourcard .tiprow { justify-content: space-between; margin-top: 14px; }
+.tourcard .toursk { padding: 10px 6px; border: 0; background: none; color: var(--ink-dark); font: 700 15px "Figtree", sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tourcard.big { width: min(400px, calc(100vw - 24px)); text-align: center; }
+.tourcard.big h3 { font-size: 29px; }
+.tourcard.big img { display: block; width: 132px; height: 132px; margin: -84px auto 2px; object-fit: contain; filter: drop-shadow(0 5px 0 rgba(11,59,56,.35)); }
+.tourcard .tourok { color: #14833B; }
+@media (max-width: 700px) { .tourcard h3 { font-size: 21px; } .tourcard p { font-size: 15px; } .tourcard { padding: 13px 15px 12px; } }
+@media (prefers-reduced-motion: reduce) { .tourspot, .tourcard { transition: none; } .tourspot::after { animation: none !important; } }
 .tiprow { display: flex; gap: 10px; justify-content: flex-end; align-items: center; margin-top: 12px; }
 .tiprow .go { width: auto; padding: 8px 22px; font-size: 20px !important; margin: 0; }
 @media (prefers-reduced-motion: reduce) {
@@ -2268,7 +2290,7 @@ button.mtag { cursor: pointer; }
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><filter id="bxOutline" x="-6%" y="-20%" width="112%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.467" result="b"/><feComponentTransfer in="b" result="d"><feFuncA type="linear" slope="24" intercept="-1.108"/></feComponentTransfer><feFlood flood-color="#0B3B38"/><feComposite in2="d" operator="in" result="o"/><feOffset in="o" dy="4" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="bxOutlineL" x="-6%" y="-20%" width="112%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.133" result="b"/><feComponentTransfer in="b" result="d"><feFuncA type="linear" slope="24" intercept="-1.108"/></feComponentTransfer><feFlood flood-color="#0B3B38"/><feComposite in2="d" operator="in" result="o"/><feOffset in="o" dy="6" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>
-<div id="splash" role="status" aria-live="polite"><picture><source media="(max-aspect-ratio: 3/5)" srcset="/splash/b7aec57b0bc5.webp"><source media="(max-aspect-ratio: 1/1)" srcset="/splash/b1555982e005.webp"><img class="splpic" alt="Boxedables: ten characters flying in their boxes, with a claw reaching for them" src="/splash/f4bd9873435f.webp"></picture><img class="spl3d" alt="" src="/splash/9eec576cecc0.webp"><div class="splfoot"><small>Getting your box ready…</small><div class="splbar"><i></i></div></div></div>
+<div id="splash" role="status" aria-live="polite"><picture><source media="(max-aspect-ratio: 3/5)" srcset="/splash/b7aec57b0bc5.webp"><source media="(max-aspect-ratio: 1/1)" srcset="/splash/b1555982e005.webp"><img class="splpic" alt="Boxedables: ten characters flying in their boxes, with a claw reaching for them" src="/splash/f4bd9873435f.webp"></picture><img class="spl3d" alt="" src="/splash/9eec576cecc0.webp"><div class="splfoot"><small id="splTxt">Getting your box ready…</small><div class="splbar"><i></i></div></div></div>
 <div class="sitebanner info" id="siteBanner" role="status" hidden><span></span><button type="button" aria-label="Dismiss announcement">✕</button></div>
 <div class="maint" id="maintMode" hidden><div><b>Back soon!</b><p>We’re polishing up Boxedables. Please check back in a little while.</p></div></div>
 <div class="wrap">
@@ -6788,6 +6810,7 @@ var DECO = (function () {
       if (DBX && UID) membershipCards(b);
       var fb = document.createElement('button'); fb.type = 'button'; fb.className = 'go'; fb.textContent = 'Send feedback'; fb.style.marginTop = '10px'; fb.style.marginRight = '8px';
       fb.addEventListener('click', function () { closeModal(); setTimeout(function () { document.getElementById('feedbackBtn').click(); }, 60); }); b.appendChild(fb);
+      var tg = document.createElement('button'); tg.type = 'button'; tg.className = 'go'; tg.textContent = 'Show me around'; tg.style.marginTop = '10px'; tg.style.marginRight = '8px'; tg.addEventListener('click', function () { closeModal(); setTimeout(tourStart, 80); }); b.appendChild(tg);
       if (IS_ADMIN) { var ab = document.createElement('button'); ab.type = 'button'; ab.className = 'go'; ab.textContent = 'Open the admin page'; ab.style.marginTop = '10px'; ab.addEventListener('click', function () { closeModal(); setTimeout(function () { document.getElementById('btnAdmin').click(); }, 50); }); b.appendChild(ab); }
     });
   });
@@ -6895,6 +6918,7 @@ var DECO = (function () {
     sfb.appendChild(el('small', '', 'Found a bug or have an idea? Tell me, I read every message.'));
     var rfb = el('div', 'acctsec'); sfb.appendChild(rfb);
     btn(rfb, 'Send feedback', 'pri', function () { closeModal(); setTimeout(function () { document.getElementById('feedbackBtn').click(); }, 60); });
+    var stg = sec('Quick guide'); btn(stg, 'Show me around', '', function () { closeModal(); setTimeout(tourStart, 80); });
     // 5. sign out
     var s5 = sec('Sign out'); btn(s5, 'Sign out', '', function () { A.signOut(); });
     // 6. delete
@@ -6996,12 +7020,12 @@ var DECO = (function () {
     e.preventDefault(); histGo(k === 'y' || e.shiftKey ? 1 : -1);
   });
   if (window.claude && window.claude.use) {
-    window.claude.use('db').then(function (d) { DBX = d; kongLoad(); openShared(); loadPublished(); trackVisit(); passLoad(); licenseFromUrl(); });
+    window.claude.use('db').then(function (d) { DBX = d; if (d) { splGuard(45000); splSet(20, 'Waking up the characters\u2026'); pubGet(); } kongLoad(); openShared(); loadPublished(); trackVisit(); passLoad(); licenseFromUrl(); });
     window.claude.use('user').then(function (u) {
       USR = u; if (!u) return;
       u.id().then(function (id) { UID = id; loadCollection(); trackVisit(); clkLoad(); passLoad(); });
       refreshAccount();
-      Promise.all([u.isOwner(), u.canEdit()]).then(function (r) { IS_ADMIN = !!(r[0] || r[1]); applySiteSettings(); document.getElementById('btnAdmin').hidden = !IS_ADMIN; document.body.classList.toggle('is-admin', IS_ADMIN); if (IS_ADMIN) { admsLoad().catch(function () {}).then(function () { ADMS.ready = true; chatStaffCheck(); }); admBadgeStart(); admRoute(); } }).catch(function () {});
+      Promise.all([u.isOwner(), u.canEdit()]).then(function (r) { IS_ADMIN = !!(r[0] || r[1]); applySiteSettings(); document.getElementById('btnAdmin').hidden = !IS_ADMIN; document.body.classList.toggle('is-admin', IS_ADMIN); if (IS_ADMIN) { setTimeout(picSweep, 3000); admsLoad().catch(function () {}).then(function () { ADMS.ready = true; chatStaffCheck(); }); admBadgeStart(); admRoute(); } }).catch(function () {});
     });
   }
 
@@ -7193,9 +7217,10 @@ var DECO = (function () {
       }
     };
   })();
-  function assetText(id) {
+  function assetText(id, onPart) {   // onPart(0..1): how much of the file has arrived
     return FCACHE.get(id).then(function (hit) {
       if (typeof hit === 'string' && hit.length > 100) return hit;
+      if (onPart) (window.BX_PARTS = window.BX_PARTS || {})[id] = onPart;   // the real site's bridge calls this for each piece of the file
       return fetch('/_blob/' + id).then(function (r) { if (!r.ok) throw new Error('missing'); return r.text(); })
         .then(function (t) { FCACHE.put(id, t); return t; });
     });
@@ -7211,6 +7236,31 @@ var DECO = (function () {
     for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
     return String(asset || '') + ':' + (h >>> 0).toString(36);
   }   // raise when thumbnails change look, so remembered pictures are made again
+  // tile pictures are saved with each character, so a first visit shows the whole library right away. An admin's browser saves missing or outdated ones by itself
+  function picSig(asset, slots) {
+    var k = Object.keys(slots || {}).sort().map(function (n) { var x = slots[n] || {}; return [n, x.name || '', x.lock ? 1 : 0, String(x.color || '').toUpperCase()].join(','); }).join(';');
+    return THUMB_V + '|' + fileSig(asset, k);
+  }
+  var PICS = {}, picT = 0;   // library id -> { ref: document id, sig: what the picture should be, saved: what the database has }
+  function picGot(d, asset, slots) { return d && d.pic && d.picSig === picSig(asset, slots) ? d.pic : null; }
+  function picNote(id, ref, d, asset, slots) { PICS[id] = { ref: ref, sig: picSig(asset, slots), saved: (d && d.pic && d.picSig) || '' }; clearTimeout(picT); picT = setTimeout(picSweep, 1500); }
+  function picSmall(url) {
+    return new Promise(function (res) {
+      var im = new Image(); im.onerror = function () { res(''); };
+      im.onload = function () { try { var c = document.createElement('canvas'); c.width = c.height = 220; c.getContext('2d').drawImage(im, 0, 0, 220, 220); var u = c.toDataURL('image/webp', 0.9); res(u.length < 150000 ? u : ''); } catch (e) { res(''); } };
+      im.src = url;
+    });
+  }
+  function picSweep() {
+    if (!IS_ADMIN || !DBX) return Promise.resolve();
+    return Object.keys(PICS).reduce(function (q, id) {
+      var x = PICS[id], e = LIB.filter(function (l) { return l.id === id; })[0]; if (!e || !e.thumb || x.saved === x.sig || x.busy) return q;
+      x.busy = true;
+      return q.then(function () { return picSmall(e.thumb); }).then(function (u) {
+        if (!u) return; return DBX.collection('characters').doc(x.ref).update({ pic: u, picSig: x.sig }).then(function () { x.saved = x.sig; if (id === 'kingkong') { KONG.pic = u; KONG.picSig = x.sig; } });
+      }).catch(function () {}).then(function () { x.busy = false; });
+    }, Promise.resolve());
+  }
   function pendingDone(id) { PENDING = PENDING.filter(function (p) { return p.id !== id; }); if (pendingPick === id) pendingPick = null; }
   function b64ToBuf(s) { var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
   // colors by filament: every unnamed part on the same filament slot becomes one color, named in Admin
@@ -7231,9 +7281,10 @@ var DECO = (function () {
     if (LIB.some(function (e) { return e.id === 'c-' + id; })) return;
     var parts = applySlotNames(BX.parse3MF(buf), data.slots); if (!parts.length) return;
     var sig = fileSig(data.asset, data.slots), seen = data.asset ? seenThumb('c-' + id, sig) : null;   // same file as last visit: reuse its picture (making one is the slow part on phones)
-    LIB.push({ id: 'c-' + id, name: data.name, nick: data.nick || '', theme: data.theme || 'Animals', faces: data.faces || [], face0: data.face0 || null, file: data.asset, slots: data.slots, colorable: data.colorable && data.colorable.length ? data.colorable : undefined, parts: parts, asset: sig, thumb: seen || makeThumb(parts), note: data.note || '', rest: typeof data.rest === 'number' ? data.rest : undefined, badge: data.badge || '', created: data.created || 0, order: typeof data.order === 'number' ? data.order : 1e6 + (1e13 - (data.created || 0)) / 1e13 });
+    LIB.push({ id: 'c-' + id, name: data.name, nick: data.nick || '', theme: data.theme || 'Animals', faces: data.faces || [], face0: data.face0 || null, file: data.asset, slots: data.slots, colorable: data.colorable && data.colorable.length ? data.colorable : undefined, parts: parts, asset: sig, thumb: seen || picGot(data, data.asset, data.slots) || makeThumb(parts), note: data.note || '', rest: typeof data.rest === 'number' ? data.rest : undefined, badge: data.badge || '', created: data.created || 0, order: typeof data.order === 'number' ? data.order : 1e6 + (1e13 - (data.created || 0)) / 1e13 });
     LIB.sort(function (a, b) { return a.id === 'kingkong' ? -1 : b.id === 'kingkong' ? 1 : (a.order || 0) - (b.order || 0); });
     if (THEMES.indexOf(data.theme) < 0 && data.theme) THEMES.push(data.theme);
+    if (data.asset) picNote('c-' + id, id, data, data.asset, data.slots);
     var wanted = pendingPick === 'c-' + id; pendingDone('c-' + id);
     renderThemes(); renderLib(); libCacheSave();
     if (wanted) selectChar('c-' + id);   // the member tapped it while it was loading
@@ -7245,7 +7296,7 @@ var DECO = (function () {
     var kong = BX.decodeEmbedded(pack.meta, pack.data);
     var KC = pack.colors || {}; kong.forEach(function (p) { var g = BX.classify(p.name).group; if (KC[g]) p.filColor = KC[g]; });   // his colors from the file
     Object.keys(pack.labels || {}).forEach(function (g) { BX.labels[g] = pack.labels[g]; });
-    LIB.unshift({ id: 'kingkong', name: 'Gorilla', nick: 'Rocco', num: 1, theme: 'Animals', colorable: ['fur', 'skin', 'eyes'], parts: kong, asset: fileSig(KONG.asset, null), thumb: (KONG.asset && seenThumb('kingkong', fileSig(KONG.asset, null))) || makeThumb(kong), enforcers: pack.enforcers || [], note: pack.note || 'Turn on auto support: critical regions only', order: -1 });
+    LIB.unshift({ id: 'kingkong', name: 'Gorilla', nick: 'Rocco', num: 1, theme: 'Animals', colorable: ['fur', 'skin', 'eyes'], parts: kong, asset: fileSig(KONG.asset, null), thumb: (KONG.asset && (seenThumb('kingkong', fileSig(KONG.asset, null)) || picGot(KONG, KONG.asset, null))) || makeThumb(kong), enforcers: pack.enforcers || [], note: pack.note || 'Turn on auto support: critical regions only', order: -1 });
     pendingDone('kingkong'); renderLib(); libCacheSave();
   }
   // the test site's first admin visit moves Gorilla into its database from a one-time seed file
@@ -7261,11 +7312,12 @@ var DECO = (function () {
     if (KONG.state || !DBX || !KONG.boot) return; KONG.state = 'loading';
     var o = {};
     DBX.collection('characters').doc('_kingkong').get().then(function (d) {
-      o = d.exists ? d.data() : {}; if (o.asset) KONG.asset = o.asset; KONG.faces = (o.faces || []).map(function (f) { return f.asset; });
-      if (o.asset) return assetText(o.asset);
+      o = d.exists ? d.data() : {}; if (o.asset) KONG.asset = o.asset; KONG.faces = (o.faces || []).map(function (f) { return f.asset; }); KONG.pic = o.pic; KONG.picSig = o.picSig;
+      var who = 'Unboxing ' + (String(o.nick || '').trim() || 'Gorilla') + '\u2026'; splSet(30, who);
+      if (o.asset) return assetText(o.asset, function (f) { splSet(30 + 55 * f, who); });
       return kongSeed(o);
     }).then(function (txt) {
-      kongBuild(JSON.parse(txt)); builtInSet(o); KONG.state = 'ready';
+      splSet(88); kongBuild(JSON.parse(txt)); builtInSet(o); KONG.state = 'ready'; if (KONG.asset) picNote('kingkong', '_kingkong', o, KONG.asset, null);
       var b = KONG.boot; KONG.boot = null; b();
     }).catch(function () {
       KONG.state = 'failed'; hideSplash(); pendingDone('kingkong'); renderLib();
@@ -7287,24 +7339,27 @@ var DECO = (function () {
     (k ? k.parts : []).forEach(function (p) { var g = BX.classify(p.name).group; if (g !== 'support' && out.indexOf(g) < 0) out.push(g); });
     return out;
   }
+  var pubP = null;
+  function pubGet() { if (!pubP) { pubP = DBX.collection('characters').where('published', '==', true).get(); pubP.catch(function () {}); } return pubP; }
   function loadPublished() {
     if (pubLoaded || !DBX || !LIB.length) return; pubLoaded = true;
     DBX.collection('characters').doc('_kingkong').get().then(function (d) { if (d.exists) builtInSet(d.data()); }).catch(function () {});
     admLoad();
-    DBX.collection('characters').where('published', '==', true).get().then(function (snap) {
+    pubGet().then(function (snap) {
       var docs = snap.docs.filter(function (d) { var data = d.data(); return data.asset && data.kind !== 'hat' && !(data.releaseAt && data.releaseAt > Date.now()); });   // hats were removed; scheduled ones wait for their date
       var known = {}; PENDING.forEach(function (p) { known[p.id] = p; });
       PENDING = docs.filter(function (d) { return !LIB.some(function (e) { return e.id === 'c-' + d.id; }); }).map(function (d) {
         var data = d.data(), id = 'c-' + d.id, old = known[id] || {};
-        return { id: id, name: data.name, nick: data.nick || '', theme: data.theme || 'Animals', thumb: old.thumb || null, asset: old.asset || '', tv: old.tv, badge: data.badge || '', created: data.created || 0, order: typeof data.order === 'number' ? data.order : 1e6 + (1e13 - (data.created || 0)) / 1e7 };
+        return { id: id, name: data.name, nick: data.nick || '', theme: data.theme || 'Animals', thumb: picGot(data, data.asset, data.slots) || old.thumb || null, asset: picGot(data, data.asset, data.slots) ? fileSig(data.asset, data.slots) : old.asset || '', tv: picGot(data, data.asset, data.slots) ? THUMB_V : old.tv, badge: data.badge || '', created: data.created || 0, order: typeof data.order === 'number' ? data.order : 1e6 + (1e13 - (data.created || 0)) / 1e7 };
       });
-      renderLib();
-      if (!docs.length) libCacheSave();
+      renderLib(); SPL.list = true; splCheck();
+      libCacheSave();
       FCACHE.keep(docs.reduce(function (a, d) { return a.concat(d.data().asset, (d.data().faces || []).map(function (f) { return f.asset; })); }, []).concat(KONG.asset ? [KONG.asset] : [], KONG.faces || []));
       var queue = docs.slice().sort(function (a, b) { var x = a.data(), y = b.data(); return (typeof x.order === 'number' ? x.order : 1e9) - (typeof y.order === 'number' ? y.order : 1e9); }), busy = 0;
       var next = function () {
-        while (busy < 2 && queue.length) {
+        while (queue.length) {
           var k = pendingPick ? queue.findIndex(function (d) { return 'c-' + d.id === pendingPick; }) : -1;
+          if (k < 0 && (busy > 0 || pendingPick)) break;
           var d = queue.splice(k > 0 ? k : 0, 1)[0], data = d.data(); busy++;
           (function (d, data) {
             assetText(data.asset).then(function (txt) { addPublished(d.id, data, b64ToBuf(txt.trim())); })
@@ -7313,8 +7368,8 @@ var DECO = (function () {
           })(d, data);
         }
       };
-      LOADQ.kick = next; next();
-    }).catch(function () {});
+      LOADQ.kick = next; setTimeout(next, 900);   // after the loading screen has faded, so it stays smooth
+    }).catch(function () { SPL.list = true; splCheck(); });
   }
   // ---------- Admin: a full-screen page with its own link (#admin/members and so on); the browser's Back button closes it ----------
   var ADMP = { root: null, body: null, sec: null, pushed: false, last: null };
@@ -8196,6 +8251,7 @@ var DECO = (function () {
             var prev = kk.colorable || [], on = function (g) { return kcb[g] && kcb[g].checked; };
             var cols = prev.filter(on).concat(kongGroups().filter(function (g) { return on(g) && prev.indexOf(g) < 0; }));   // keep the usual order, new ones at the end
             var nk = ni.value.trim(), doc = { note: n, rest: rv, colorable: cols, nick: nk, updated: Date.now() }; if (KONG.asset) doc.asset = KONG.asset;   // keep the link to his file
+            if (KONG.pic) { doc.pic = KONG.pic; doc.picSig = KONG.picSig; }
             if ((kk.faces || []).length) { doc.faces = kk.faces; if (kk.face0) doc.face0 = kk.face0; }
             DBX.collection('characters').doc('_kingkong').set(doc).then(function () { kk.nick = nk; builtInSet({ note: n, rest: rv, colorable: cols, nick: nk }); m.textContent = 'Saved. The preview and downloads use it now.'; goFlash(sv); })
               .catch(function () { m.textContent = 'That didn\u2019t work. Try again.'; }).then(function () { sv.disabled = false; });
@@ -10237,11 +10293,25 @@ var DECO = (function () {
 
   // ---------- polish: splash, first-visit tips, sounds, confetti, reset view ----------
   var REDUCE_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // loading screen: the bar shows what has really arrived. It waits for the first character and for the whole library's names and pictures
+  var SPL = { v: 12, kong: false, list: false, t: 0 };
+  function splSet(v, text) {
+    var sp = document.getElementById('splash'); if (!sp || sp.dataset.gone) return;
+    var i = sp.querySelector('.splbar i'), tx = document.getElementById('splTxt'); if (v > SPL.v) SPL.v = Math.min(100, v);
+    i.classList.add('live'); i.style.transform = 'translateX(' + (SPL.v - 100) + '%)'; if (text && tx && tx.textContent !== text) tx.textContent = text;
+  }
+  function splCheck(force) {   // a slow library list never holds the page up for more than 5 seconds after the first character
+    if (SPL.kong && !SPL.wait) SPL.wait = setTimeout(function () { splCheck(true); }, 5000);
+    if (SPL.kong && (SPL.list || force)) { splSet(100, 'Ready!'); setTimeout(hideSplash, 220); }
+  }
+  function splGuard(ms) {   // never leave it up for good (it stays behind the sign-in card, so the library is ready right after signing in)
+    clearTimeout(SPL.t); SPL.t = setTimeout(function () { var g = document.querySelector('.bxg'); if (g && !g.hidden) splGuard(3000); else hideSplash(); }, ms);
+  }
   function hideSplash() {
     var sp = document.getElementById('splash'); if (!sp || sp.dataset.gone) return; sp.dataset.gone = '1';
     sp.classList.add('out'); setTimeout(function () { sp.remove(); maybeTips(); }, REDUCE_MOTION ? 0 : 680);   // the bar fills up, then the picture fades
   }
-  setTimeout(hideSplash, 20000);   // never leave the splash up
+  splGuard(20000);
   // sounds: made on the fly, on unless the member turns them off
   var SFX = (function () {
     var on = true, ctx = null;
@@ -10785,28 +10855,95 @@ var DECO = (function () {
   setTimeout(function wait() { if (DBX) chatListen(); else setTimeout(wait, 1500); }, 1500);
   // reset the camera to the starting view
   document.getElementById('resetView').addEventListener('click', function () { frame.done = false; frame(); });
-  // first-visit tips (3 steps, once)
+  // ---------- first-visit guide: points at the real buttons, and each step moves on when the member has done it ----------
+  var TOUR = { on: false };
+  function tourSeen(v) { try { if (v) localStorage.setItem('bx-tips', 'done'); return localStorage.getItem('bx-tips') === 'done'; } catch (e) { return true; } }
   function maybeTips() {
-    try { if (localStorage.getItem('bx-tips') === 'done') return; } catch (e) { return; }
-    if (admHashSec() || (ADMP.root && !ADMP.root.hidden)) return;   // not on top of the Admin page (they get the tips on a normal visit)
-    var steps = [
-      ['Pick a character', 'Choose who goes in the box from the Characters shelf at the top of the panel.'],
-      ['Make it yours', 'Open the Character and Box tabs: colors, the name on the box, patterns, icons, textures and more. Drag the preview to turn it.'],
-      ['Print it', 'In the blue \u201cReady to print\u201d panel, check the Print plan for your printer, then press Download all.']
-    ], i = 0;
-    function show() {
-      openModal('Welcome to Boxedables!', function (b) {
-        var dots = el('div', 'tipdots'); steps.forEach(function (_, k) { dots.appendChild(el('i', k === i ? 'on' : '')); });
-        var card = el('div', 'tipcard'); card.appendChild(el('b', 'tipnum', String(i + 1))); var tx = el('div'); tx.appendChild(el('strong', '', steps[i][0])); tx.appendChild(el('p', '', steps[i][1])); card.appendChild(tx);
-        var row = el('div', 'tiprow'), skip = el('button', 'ghost', 'Skip'), next = el('button', 'go', i < steps.length - 1 ? 'Next' : 'Let\u2019s go!'); skip.type = next.type = 'button';
-        function done() { try { localStorage.setItem('bx-tips', 'done'); } catch (e) {} closeModal(); }
-        skip.addEventListener('click', done);
-        next.addEventListener('click', function () { if (i < steps.length - 1) { i++; show(); } else done(); });
-        row.appendChild(skip); row.appendChild(next);
-        b.appendChild(dots); b.appendChild(card); b.appendChild(row);
-      });
+    var ask = /[?&]tour=1\b/.test(location.search);   // boxedables.com/customize?tour=1 always shows it
+    if (admHashSec() || (ADMP.root && !ADMP.root.hidden)) return;   // not on top of the Admin page (they get it on a normal visit)
+    if (!ask && (tourSeen() || CLK.mine > 30)) return;   // a regular on a new device doesn't need it
+    tourStart();
+  }
+  function tourStart() {
+    if (TOUR.on) return; TOUR.on = true;
+    if (panelHidden) { panelHidden = false; syncPanel(); }
+    var $ = function (id) { return document.getElementById(id); }, side = document.querySelector('.side'), phone = function () { return !FLOAT_MQ.matches; };
+    var root = el('div', 'tour'), spot = el('div', 'tourspot none'), card = el('div', 'tourcard big'); card.setAttribute('role', 'dialog'); card.setAttribute('aria-live', 'polite'); card.setAttribute('aria-label', 'Quick guide');
+    root.appendChild(spot); root.appendChild(card); document.body.appendChild(root);
+    function nick() { return shownName(libOf(libSel)) || 'your character'; }
+    function cols() { return S.groupOrder.map(function (g) { return S.groups[g].color; }).join(); }
+    function openSec(id) { var d = $(id); if (d && !d.open) d.open = true; }
+    var base = {}, picked = false, lastType = 0;
+    var STEPS = [
+      { t: 'Pick a character', p: function () { return pendingPick ? 'Opening it now\u2026' : 'Tap one you like. You can switch any time.'; }, at: function () { return $('libGrid'); },
+        go: function () { base.char = libSel; picked = false; }, ok: function () { return !pendingPick && (picked || libSel !== base.char); }, yes: function () { return 'Good choice! Say hi to ' + nick() + '.'; }, wait: 1500 },
+      { t: 'Change a color', p: function () { return 'Tap a color and watch ' + nick() + ' change.'; }, at: function () { return $('colors').querySelector('.crow') || $('charColSec'); }, skip: function () { return $('charColSec').hidden; },
+        go: function () { tabChar.click(); openSec('charColSec'); var g = S.groupOrder.filter(function (x) { return x !== 'support' && !S.locked[x] && !SUB[x] && !onBox(x); })[0]; if (g) { openGroup = g; renderColors(); } base.char = libSel; base.cols = cols(); },
+        ok: function () { if (libSel !== base.char) { base.char = libSel; base.cols = cols(); } return cols() !== base.cols; }, yes: function () { return 'Looks great!'; }, wait: 1500 },
+      { t: 'Put a name on the box', p: function () { return 'Type a name here, or keep this one.'; }, at: function () { return $('name').closest('.namerow') || $('name'); },
+        go: function () { tabBox.click(); openSec('nameSec'); base.name = S.name; lastType = 0; }, ok: function () { return S.name !== base.name && performance.now() - lastType > 1300; }, yes: function () { return S.name.trim() ? '\u201c' + S.name.trim() + '\u201d is on the box!' : 'A box with no name works too.'; }, wait: 1500 },
+      { t: function () { return 'Press ' + nick() + '!'; }, p: function () { return 'The real one sits on a clicky keyboard switch. Try it here!'; },
+        at: function () { var r = $('stage').getBoundingClientRect(), w = r.width - panelCover(), k = Math.min(w * .62, r.height * .74); return { left: r.left + (w - k) / 2, top: r.top + r.height * (phone() ? .5 : .52) - k / 2, width: k, height: k }; }, scroll: function () { return $('stage'); },
+        go: function () { base.clk = CLK.mine; }, ok: function () { return CLK.mine > base.clk; }, yes: function () { return 'Click! That feels good.'; }, wait: 1900 },
+      { t: 'Print it', p: function () { return 'When your box is ready, get your files here. The print plan above shows what your printer needs.'; }, at: function () { return $('download'); }, go: function () {}, ok: function () { return false; }, last: true }
+    ], i = -1, T = {}, doneAt = 0, shown = '', raf = 0, still = 0;
+    function onPick(e) { var t = e.target.closest && e.target.closest('.libtile[data-id]'); if (t && i === 0) picked = true; }
+    function onType() { lastType = performance.now(); }
+    function onKey(e) { if (e.key === 'Escape' && !root.hidden) end(); }
+    document.addEventListener('click', onPick, true); $('name').addEventListener('input', onType); document.addEventListener('keydown', onKey);
+    function end(all) {
+      if (!TOUR.on) return; TOUR.on = false; tourSeen(true); cancelAnimationFrame(raf);
+      document.removeEventListener('click', onPick, true); $('name').removeEventListener('input', onType); document.removeEventListener('keydown', onKey);
+      root.style.opacity = 0; setTimeout(function () { root.remove(); }, 260);
+      if (phone()) window.scrollTo({ top: 0, behavior: REDUCE_MOTION ? 'auto' : 'smooth' }); else if (side) side.scrollTo({ top: 0, behavior: REDUCE_MOTION ? 'auto' : 'smooth' });
+      if (all) { SFX.play('reward'); toast('Have fun! You can open this guide again from your account.'); }
     }
-    show();
+    function reveal(x) {   // brings the spot into view: the page on phones, the panel on computers
+      if (!x || !x.getBoundingClientRect) return; var r = x.getBoundingClientRect(), vh = innerHeight, m = REDUCE_MOTION ? 'auto' : 'smooth';
+      if (phone()) window.scrollBy({ top: r.top + r.height / 2 - vh * (r.height > vh * .45 ? .4 : .6), behavior: m });
+      else if (side && side.contains(x)) { var q = side.getBoundingClientRect(); side.scrollBy({ top: r.top + r.height / 2 - (q.top + q.height / 2), behavior: m }); }
+    }
+    function step(n) {
+      while (STEPS[n] && STEPS[n].skip && STEPS[n].skip()) n++;
+      if (!STEPS[n]) return end(true);
+      i = n; T = STEPS[n]; doneAt = 0; shown = ''; card.classList.remove('big'); spot.classList.remove('none', 'ok', 'live'); still = performance.now();
+      T.go(); setTimeout(function () { reveal(T.scroll ? T.scroll() : T.at()); }, 60); paint();
+    }
+    function paint() {
+      var text = doneAt ? T.yes() : T.p(), title = typeof T.t === 'function' ? T.t() : T.t, key = i + text + title + !!doneAt; if (key === shown) return; shown = key;
+      var had = card.contains(document.activeElement); card.textContent = '';
+      var dots = el('div', 'tipdots'); STEPS.forEach(function (_, k) { dots.appendChild(el('i', k <= i ? 'on' : '')); }); card.appendChild(dots);
+      card.appendChild(el('h3', '', title)); card.appendChild(el('p', doneAt ? 'tourok' : '', text));
+      var row = el('div', 'tiprow'), sk = el('button', 'toursk', T.last ? '' : 'Skip the guide'), nx = el('button', 'go', T.last ? 'Start creating!' : 'Next'); sk.type = nx.type = 'button';
+      sk.addEventListener('click', function () { end(); }); nx.addEventListener('click', function () { if (T.last) end(true); else step(i + 1); });
+      if (T.last) row.appendChild(el('span')); else row.appendChild(sk); row.appendChild(nx); card.appendChild(row); if (had) nx.focus();
+    }
+    function place() {
+      raf = requestAnimationFrame(place);
+      var busy = !modal.hidden || document.body.classList.contains('admopen') || (CLAW && CLAW.on); if (root.hidden !== !!busy) root.hidden = !!busy; if (busy) return;   // steps aside for windows and the claw game
+      var vw = document.documentElement.clientWidth, vh = innerHeight, cw = card.offsetWidth, ch = card.offsetHeight;
+      if (i < 0) { card.style.transform = 'translate(' + (vw - cw) / 2 + 'px,' + ((vh - ch) / 2 + 30) + 'px)'; spot.style.transform = 'translate(' + vw / 2 + 'px,' + vh / 2 + 'px)'; return; }
+      if (!T.last && !doneAt && T.ok()) { doneAt = performance.now(); spot.classList.add('ok'); SFX.play('sparkle'); }
+      if (doneAt && performance.now() - doneAt > T.wait) { step(i + 1); return; }
+      paint();
+      var a = T.at(), r = a.getBoundingClientRect ? a.getBoundingClientRect() : a, pad = 7, x = r.left - pad, y = r.top - pad, w = r.width + pad * 2, h = r.height + pad * 2;
+      if (!phone() && side && a.getBoundingClientRect && side.contains(a)) { var q = side.getBoundingClientRect(), y2 = Math.min(y + h, q.bottom - 6); y = Math.max(y, q.top + 6); h = Math.max(30, y2 - y); }   // never past the panel's edge
+      x = Math.max(6, x); w = Math.min(w, vw - x - 6);
+      if (performance.now() - still > 520) spot.classList.add('live');   // after the slide it follows scrolling exactly
+      spot.style.width = w + 'px'; spot.style.height = h + 'px'; spot.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+      var cx, cy, gap = 18;
+      if (!phone()) {   // computers: next to the spot, on the preview side
+        if (x - gap - cw > 8) { cx = x - gap - cw; cy = y + h / 2 - ch / 2; } else { cx = x + w + gap; cy = y + h / 2 - ch / 2; }
+      } else { cx = (vw - cw) / 2; cy = y - gap - ch > 8 ? y - gap - ch : y + h + gap + ch < vh - 8 ? y + h + gap : vh - ch - 16; }
+      cx = Math.max(12, Math.min(vw - cw - 12, cx)); cy = Math.max(12, Math.min(vh - ch - 18, cy));
+      card.style.transform = 'translate(' + Math.round(cx) + 'px,' + Math.round(cy) + 'px)';
+    }
+    // hello card
+    var me = libOf(libSel); if (me && me.thumb) { var im = el('img'); im.alt = ''; im.src = me.thumb; card.appendChild(im); }
+    card.appendChild(el('h3', '', 'Welcome to Boxedables!')); card.appendChild(el('p', '', 'Want a quick look around? You\u2019ll make your first box along the way.'));
+    var r0 = el('div', 'tiprow'), s0 = el('button', 'toursk', 'Skip'), g0 = el('button', 'go', 'Show me!'); s0.type = g0.type = 'button';
+    s0.addEventListener('click', function () { end(); }); g0.addEventListener('click', function () { step(0); }); r0.appendChild(s0); r0.appendChild(g0); card.appendChild(r0);
+    place(); g0.focus({ preventScroll: true });
   }
 
   // ---------- preview light ----------
@@ -12518,12 +12655,13 @@ var DECO = (function () {
   function shownName(e) { return (e && (e.nick || e.name)) || ''; }   // the character's own name (Rocco), or its type (Gorilla) if it has none
   function libTile(e, after) {
     if (e.pending) {   // still downloading: same tile, with a small spinner
-      var pb = document.createElement('button'); pb.type = 'button'; pb.className = 'libtile pending'; pb.setAttribute('role', 'option');
-      pb.setAttribute('aria-selected', String(e.id === pendingPick)); pb.title = shownName(e) + ' (loading)'; pb.setAttribute('aria-label', shownName(e) + ', loading');
+      var pb = document.createElement('button'); pb.type = 'button'; var pbusy = e.id === pendingPick || !e.thumb; pb.className = 'libtile pending' + (pbusy ? ' busy' : ''); pb.setAttribute('role', 'option');
+      pb.setAttribute('aria-selected', String(e.id === pendingPick)); pb.title = e.nick ? e.nick + ' the ' + e.name : e.name; pb.setAttribute('aria-label', shownName(e) + (pbusy ? ', loading' : ''));
       if (e.thumb) { var pim = document.createElement('img'); pim.src = e.thumb; pim.alt = ''; pb.appendChild(pim); }
       else { var pph = document.createElement('span'); pph.className = 'ph'; pph.textContent = e.name.charAt(0); pb.appendChild(pph); }
       var pnm = document.createElement('span'); pnm.textContent = shownName(e); pb.appendChild(pnm);
-      var pth = document.createElement('small'); pth.textContent = 'Loading…'; pb.appendChild(pth);
+      var pth = document.createElement('small'); pth.textContent = e.id === pendingPick ? 'Opening…' : pbusy ? 'Loading…' : e.nick ? e.name : e.theme; pb.appendChild(pth);
+      if (e.badge) { var pbd = document.createElement('i'); pbd.className = 'libbadge ' + e.badge; pbd.textContent = e.badge === 'new' ? 'NEW' : '★'; pb.appendChild(pbd); }
       pb.addEventListener('click', function () { pendingPick = e.id; renderLib(); LOADQ.kick(); if (after) after(); });   // opens as soon as it's ready
       return pb;
     }
@@ -12792,7 +12930,7 @@ var DECO = (function () {
     if (!PENDING.some(function (p) { return p.id === 'kingkong'; })) PENDING.unshift({ id: 'kingkong', name: 'Gorilla', theme: 'Animals', thumb: null, order: -1 });
     renderThemes(); renderLib();
     KONG.boot = function () {   // runs once Gorilla's file has arrived from the database
-      selectChar('kingkong'); setTimeout(hideSplash, 200);
+      selectChar('kingkong'); SPL.kong = true; splSet(94); setTimeout(splCheck, 60);
     var pool = SWATCHES.filter(function (s) { return START_BOX.indexOf(s[0]) >= 0; });   // black latch and white name stay readable
     try { var ap = JSON.parse(localStorage.getItem('bx-boxpool') || 'null'); if (ap && ap.length) { var fromAdmin = SWATCHES.filter(function (s) { return ap.indexOf(s[1]) >= 0; }); if (fromAdmin.length) pool = fromAdmin; } } catch (e) {}
     var lastBox = ''; try { lastBox = localStorage.getItem('bx-lastbox') || ''; } catch (e) {}
