@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Boxedables</title>
-<script>(function (l) { var own = /^#(top|yours|characters|how|features|shelf|chat|license|teaser|story|faq|last)?$/; if (/[?&]l=/.test(l.search) || (l.hash && !own.test(l.hash))) l.replace('/customize' + l.search + l.hash); })(location);</script>
+<script>(function (l) { var own = /^#(top|yours|characters|how|features|sell|plans|shelf|chat|license|teaser|story|faq|last)?$/; if (/[?&]l=/.test(l.search) || (l.hash && !own.test(l.hash))) l.replace('/customize' + l.search + l.hash); })(location);</script>
 <meta name="description" content="Cute characters in boxes that click. Design your own Boxedable, then print it.">
 <style>
 @font-face { font-family: "Lilita One"; src: url(font/lilita.woff2) format("woff2"); font-display: swap; }
@@ -144,7 +144,7 @@ section.flow { padding: var(--pad) 0; }
 .plan { background: #0B4F4A radial-gradient(circle, rgba(255,255,255,.07) 2px, transparent 2.6px) 0 0 / 26px 26px; overflow: hidden; }
 .plan .hd { display: grid; gap: 14px; justify-items: center; text-align: center; margin-bottom: clamp(24px, 3.4vw, 48px); }
 .tabs { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 6px; border: 4px solid var(--ink); border-radius: 22px; background: #073B37; box-shadow: 0 6px 0 var(--ink); }
-.tabs::before { content: ""; position: absolute; left: 6px; top: 6px; bottom: 6px; width: calc((100% - 12px) / 4); border: 3px solid var(--ink); border-radius: 15px; background: var(--gold); transform: translateX(calc(var(--k, 0) * 100%)); transition: transform .5s cubic-bezier(.3,1.35,.5,1); }
+.tabs::before { box-sizing: border-box; content: ""; position: absolute; left: 6px; top: 6px; bottom: 6px; width: calc((100% - 12px) / 4); border: 3px solid var(--ink); border-radius: 15px; background: var(--gold); transform: translateX(calc(var(--k, 0) * 100%)); transition: transform .5s cubic-bezier(.3,1.35,.5,1); }
 .tabs button { position: relative; min-height: 58px; padding: 6px; border: 0; background: none; font: 400 clamp(16px, 1.7vw, 24px)/1.1 "Lilita One", sans-serif; color: #CFEDEA; cursor: pointer; transition: color .2s; } .tabs button[aria-pressed="true"] { color: var(--ink); }
 .job { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: clamp(20px, 4vw, 64px); align-items: center; margin-top: clamp(20px, 3vw, 44px); }
 .bed { position: relative; aspect-ratio: 1.06; } .bed img { position: absolute; inset: 0; width: 100%; height: 100%; } .bed .go2 { clip-path: inset(calc(100% - var(--p, 0) * 1%) 0 0 0); } .bed .gh { opacity: .2; filter: brightness(0) invert(1); }
@@ -172,6 +172,27 @@ section.flow { padding: var(--pad) 0; }
 .win .f { display: flex; gap: 8px; padding: 11px; border-top: 3px solid var(--ink); background: #0B4F4A; } .win .f span { flex: 1; padding: 9px 13px; border: 3px solid var(--ink); border-radius: 13px; background: #FFFFFF; color: #6A7F7B; font-size: 15px; font-weight: 600; } .win .f b { padding: 8px 18px; border: 3px solid var(--ink); border-radius: 13px; background: var(--gold); color: var(--ink); font: 400 17px "Lilita One", sans-serif; }
 .party { position: relative; } .party { width: min(100%, 520px); margin: 0 auto; } .party > img { position: absolute; z-index: 3; width: 30%; max-width: 230px; } .party > img:nth-of-type(1) { left: -19%; bottom: 40px; } .party > img:nth-of-type(2) { right: -17%; bottom: 66px; } .party > img:nth-of-type(3) { z-index: 1; right: 3%; top: -27%; }
 
+/* start selling: a small shop with a counter */
+.sell { background: linear-gradient(180deg, #FFF3CF, #FFD98A); color: #3A2A00; overflow: hidden; } .sell .hd { display: grid; gap: 12px; justify-items: center; text-align: center; } .sell .lead { max-width: 32em; font-weight: 600; }
+.stall { position: relative; width: min(100%, 1080px, 128vh); margin: clamp(18px, 3vh, 40px) auto 0; }
+.awn { position: relative; z-index: 3; height: clamp(46px, 9vh, 104px); margin: 0 -1.5%; --s: calc(100% / 12); border: 5px solid var(--ink); border-bottom: 0; border-radius: 18px 18px 0 0; background: repeating-linear-gradient(90deg, #12908A 0 calc(100% / 12), #FFFFFF 0 calc(100% / 6)); }
+.awn::after { content: ""; position: absolute; left: -5px; right: -5px; top: 100%; height: clamp(16px, 3vh, 34px); background: radial-gradient(50% 100% at 50% 0, #12908A 86%, var(--ink) 87% 99%, transparent 100%) 0 0 / calc(100% / 6) 100%, radial-gradient(50% 100% at 50% 0, #FFFFFF 86%, var(--ink) 87% 99%, transparent 100%) calc(100% / 12 * 12 / 11) 0 / calc(100% / 6) 100%; }
+.goods { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1%; align-items: end; padding: clamp(34px, 7vh, 80px) 4% 0; border: 5px solid var(--ink); border-width: 0 5px; background: linear-gradient(180deg, #0B4F4A, #12736D); }
+.good { position: relative; z-index: 2; margin-bottom: -5%; } .good .toy { width: 114%; margin-left: -7%; }
+.sold { position: absolute; z-index: 3; right: -9%; top: -11%; padding: .3em .6em; border: 4px solid var(--ink); border-radius: 14px; background: linear-gradient(180deg, #FF8A8A, #E5484D 55%, #C22F35); color: #FFFFFF; font: 400 clamp(16px, 2.1vw, 32px)/1 "Lilita One", sans-serif; -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; pointer-events: none; opacity: 0; transform: rotate(9deg) scale(2.2); transition: transform .32s cubic-bezier(.5,0,.6,1.5), opacity .12s; }
+.stall.open .sold { opacity: 1; transform: rotate(9deg); } .good:nth-child(2) .sold { transition-delay: .5s; } .good:nth-child(5) .sold { transition-delay: 1.2s; } .good:nth-child(4) .sold { transition-delay: 1.9s; }
+.cnt { position: relative; z-index: 1; margin: 0 -2.5%; padding: clamp(12px, 2.4vh, 28px); display: grid; place-items: center; border: 5px solid var(--ink); border-radius: 10px 10px 20px 20px; background: linear-gradient(180deg, #D89A5B 0 16%, #B9743A 17%, #A4632E); box-shadow: 0 8px 0 var(--ink); } .cnt span { padding: .25em 1em .3em; border: 4px solid var(--ink); border-radius: 14px; background: #FFFFFF; color: var(--ink); font: 400 clamp(20px, 2.3vw, 36px)/1.1 "Lilita One", sans-serif; }
+.why { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(16px, 2.6vw, 44px); margin: clamp(28px, 4.4vh, 54px) 0 0; padding: 0; list-style: none; text-align: center; } .why h3 { font-size: clamp(20px, 1.9vw, 30px); } .why p { margin: 6px 0 0; font-weight: 600; }
+.sell .go { display: grid; justify-items: center; gap: 12px; margin-top: clamp(22px, 3.6vh, 44px); text-align: center; } .sell .go p { margin: 0; max-width: 44em; font-size: 15px; font-weight: 600; opacity: .85; }
+
+/* plans */
+.plans { background: var(--sky); color: #06283F; } .plans .hd { display: grid; gap: 12px; justify-items: center; text-align: center; } .plans .lead { font-weight: 700; } .plans .tabs { margin-top: 6px; } .plans .eg { margin: clamp(22px, 3.4vh, 40px) auto 0; max-width: 46em; text-align: center; color: #FFFFFF; opacity: 1; font-size: 15px; }
+.pks { display: grid; grid-template-columns: repeat(2, minmax(0, 470px)); justify-content: center; gap: clamp(20px, 3vw, 44px); margin-top: clamp(24px, 4vh, 48px); }
+.pk { position: relative; padding: clamp(20px, 3vh, 34px) clamp(20px, 2.2vw, 36px) clamp(22px, 3.4vh, 38px); border: 5px solid var(--ink); border-radius: 30px; box-shadow: inset 0 0 0 4px rgba(255,255,255,.3), 0 9px 0 var(--ink); color: #FFFFFF; } .pk p { margin: 0; }
+.mk { background: radial-gradient(circle, rgba(255,255,255,.1) 2px, transparent 2.5px) 0 0 / 22px 22px, linear-gradient(180deg, #2BBDB1, #0C8F87 60%, #08736D); } .cm { background: radial-gradient(circle, rgba(255,255,255,.1) 2px, transparent 2.5px) 0 0 / 22px 22px, linear-gradient(180deg, #A77BF0, #7A4CC9 60%, #5E35A8); }
+.pk h3 { font-size: clamp(32px, 3.2vw, 48px); line-height: 1; } .pk .for { margin-top: 6px; font-weight: 700; } .pr { display: flex; align-items: baseline; gap: 10px; margin-top: clamp(10px, 1.8vh, 22px) !important; } .pr b { font: 400 clamp(52px, 5.4vw, 84px)/1 "Lilita One", sans-serif; color: var(--sun); -webkit-text-stroke: 8px var(--ink); paint-order: stroke fill; } .pr span { font-weight: 700; font-size: 18px; } .pk .nt { min-height: 1.5em; margin-top: 4px; font-weight: 700; font-size: 16px; }
+.pk .pts { margin-top: clamp(12px, 2vh, 24px); color: #FFFFFF; font-size: clamp(16px, 1.25vw, 19px); gap: 10px; } .flag { position: absolute; right: 22px; top: -20px; padding: 7px 16px; border: 4px solid var(--ink); border-radius: 14px; background: var(--gold); color: var(--ink); font: 400 18px/1 "Lilita One", sans-serif; }
+
 /* license */
 .lics { background: radial-gradient(80% 90% at 50% 20%, #35C9BC 0%, #12908A 55%, #0A5F5A 100%); overflow: hidden; } .lics .wrap { display: grid; justify-items: center; gap: 22px; text-align: center; }
 .chk { display: flex; gap: 12px; width: min(620px, 100%); margin-top: 6px; } .chk .in { flex: 1; min-width: 0; min-height: 68px; display: flex; align-items: center; padding: 0 22px; border: 4px solid var(--ink); border-radius: 20px; background: #FFFFFF; color: #10302D; font: 700 clamp(20px, 2.2vw, 28px) "Figtree", sans-serif; letter-spacing: 1.5px; box-shadow: 0 6px 0 var(--ink); } .chk .in::after { content: ""; width: 3px; height: 30px; margin-left: 3px; background: #01948C; animation: car 1s steps(2) infinite; } @keyframes car { 50% { opacity: 0; } } .chk .btn { min-height: 68px; }
@@ -193,7 +214,7 @@ footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } foote
 @media (min-width: 1900px) and (min-height: 1000px) { .cap .btn { min-height: 72px; font-size: 28px; padding: 12px 38px; } .cap .chips button { min-height: 58px; font-size: 24px; padding: 8px 22px; } .cap .sw button { width: 70px; height: 70px; } .cap .pick > b { font-size: 26px; } }
 @media (min-width: 1001px) {
   .flow.plan { padding-top: max(28px, 5vh); padding-bottom: max(32px, 6vh); } .plan .hd { gap: 8px; margin-bottom: 2.6vh; } .plan .hd h2 { font-size: clamp(36px, 7vh, 84px); } .plan .hd .lead { max-width: none; } .plan .job { margin-top: 3vh; } .plan .bed { width: min(100%, 58vh); margin: 0 auto; } .plan .pc { margin-top: 1.9vh; } .plan .nums b { font-size: clamp(34px, min(4.6vw, 7.4vh), 66px); } .plan .tabs button { min-height: clamp(44px, 6.4vh, 72px); }
-  .flow.lics { padding-top: max(28px, 6vh); padding-bottom: max(32px, 6vh); } .lics .wrap { gap: 2vh; } .lics h2 { font-size: clamp(36px, 7vh, 84px); } .lcard { width: min(100%, max(420px, 76vh)); } .chat1 { height: clamp(250px, 44vh, 520px); }
+  .flow.sell, .flow.plans { padding-top: max(28px, 6vh); padding-bottom: max(32px, 6vh); } .plans h2 { font-size: clamp(36px, 7vh, 84px); } .sell h2 { font-size: clamp(36px, 7.4vh, 88px); } .flow.lics { padding-top: max(28px, 6vh); padding-bottom: max(32px, 6vh); } .lics .wrap { gap: 2vh; } .lics h2 { font-size: clamp(36px, 7vh, 84px); } .lcard { width: min(100%, max(420px, 76vh)); } .chat1 { height: clamp(250px, 44vh, 520px); }
 }
 @media (min-width: 2200px) and (min-height: 1150px) { .flow > .wrap { zoom: 1.24; } .top .wrap { zoom: 1.15; } }
 @media (max-width: 1000px) {
@@ -203,7 +224,7 @@ footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } foote
   .sel .more { display: none; } .sel h2 .y { display: inline; } #c5 { width: calc(100% - 24px); } .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; width: 100%; } .tile { padding: 1px 1px 5px; border-radius: 12px; } .tile b { font-size: 12.5px; } .tile[aria-pressed="true"]::after { width: 21px; height: 21px; right: -5px; top: -7px; }
   .long { display: none; } .shrt { display: inline; }
   .story .wrap, .faq .wrap, .talk .wrap, .job { grid-template-columns: minmax(0, 1fr); } .story .toyw { max-width: 440px; margin: 0 auto; width: 100%; } .bed { max-width: 460px; width: 100%; margin: 0 auto; }
-  .wood .txt .wrap { grid-template-columns: minmax(0, 1fr); } .talk .party { margin-top: 90px; } .party > img { width: 24%; } .party > img:nth-of-type(1) { left: -2%; bottom: auto; top: -84px; } .party > img:nth-of-type(2) { right: 28%; bottom: auto; top: -84px; z-index: 1; } .party > img:nth-of-type(1) { z-index: 1; } .party > img:nth-of-type(3) { right: 0; top: -84px; }
+  .why { grid-template-columns: 1fr 1fr; } .plans .tabs { width: min(100%, 420px); } .wood .txt .wrap { grid-template-columns: minmax(0, 1fr); } .talk .party { margin-top: 90px; } .party > img { width: 24%; } .party > img:nth-of-type(1) { left: -2%; bottom: auto; top: -84px; } .party > img:nth-of-type(2) { right: 28%; bottom: auto; top: -84px; z-index: 1; } .party > img:nth-of-type(1) { z-index: 1; } .party > img:nth-of-type(3) { right: 0; top: -84px; }
 }
 @media (max-width: 640px) {
   body { font-size: 17px; }
@@ -211,6 +232,7 @@ footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } foote
   .chips { gap: 7px; } .chips button { min-height: 44px; padding: 4px 12px; font-size: 16px; } .sw button { width: 46px; height: 46px; } .sw { gap: 10px; } .pick { gap: 7px; } .facts { gap: 18px; }
   .tagline i { display: none; } .tagline::before { width: 15px; height: 15px; border-width: 3px; } .tagline b { position: absolute; left: 0; top: 14px; transform: translateX(-66%); padding: 5px 9px; } .tagline.l b { left: auto; right: -52px; top: auto; bottom: 14px; transform: translateX(96%); }
   .sel { gap: 11px; } .sel .facts { gap: 22px; } #lc, #lt { display: none; } .cap.sel p { font-size: 16.5px; line-height: 1.35; } .sel .pick { gap: 8px; justify-items: center; } .pts, .stp { font-size: 15.5px; text-align: left; gap: 7px; } .stp { grid-template-columns: repeat(3, 1fr); } .stp li { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 4px; font-size: 13px; line-height: 1.2; align-content: start; } .chips { justify-content: center; } .cap.sel .chips button { min-height: 44px; padding: 3px 10px; font-size: 15px; } .sel .nm { grid-template-columns: auto auto; gap: 10px; }
+  .pks { grid-template-columns: minmax(0, 1fr); gap: 34px; } .goods { grid-template-columns: repeat(3, 1fr); } .good:nth-child(3), .good:nth-child(1) { display: none; } .sold { border-width: 3px; }
   .hint { display: none; } #c0 .btn { min-height: 52px; font-size: 20px; padding: 8px 20px; }
   .steps { grid-template-columns: minmax(0, 1fr); gap: 26px; } .steps li { grid-template-columns: 92px 1fr; justify-items: start; text-align: left; gap: 4px 18px; } .steps .ic { width: 88px; height: 88px; grid-row: 1 / 3; } .steps .ic img { width: 54px; } .steps h3 { align-self: end; }
   .steps::before, .steps .run { left: 40px; right: auto; top: 6%; bottom: 10%; width: 8px; height: auto; } .steps .run { transform-origin: 50% 0; transform: scaleY(0); }
@@ -224,7 +246,7 @@ footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } foote
 <body>
 <header class="top"><div class="wrap">
   <a class="logo" href="#top"><img src="img/logo.webp" width="660" height="131" alt="Boxedables"></a>
-  <nav class="nav" aria-label="Sections"><a href="#yours" data-go="4">Make it yours</a><a href="#characters" data-go="5">Characters</a><a href="#how">How it works</a><a href="#features">Print plan</a><a href="#shelf">Community</a><a href="#story">Story</a><a href="#faq">Questions</a></nav>
+  <nav class="nav" aria-label="Sections"><a href="#yours" data-go="4">Make it yours</a><a href="#characters" data-go="5">Characters</a><a href="#how">How it works</a><a href="#shelf">Community</a><a href="#sell">Sell yours</a><a href="#plans">Plans</a><a href="#faq">Questions</a></nav>
   <button class="icob" id="snd" type="button" aria-label="Click sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0B3B38" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z" fill="#0B3B38"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5M21 9.500l-5 5"/></svg></button>
   <a class="btn green sm" href="/customize">Customize<span class="long">&nbsp;yours</span></a>
 </div><i class="bar" id="bar"></i></header>
@@ -236,7 +258,7 @@ footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } foote
   <div class="tagline" id="t1"><i></i><b>Your switch</b></div><div class="tagline" id="t2"><i></i><b>Clear front sheet</b></div><div class="tagline l" id="t3"><i></i><b>Lid clicks on</b></div><div class="tagline" id="t4"><i></i><b>Leans back 10°</b></div>
   <div class="who" id="who"><b></b><span></span></div>
 
-  <div class="cap" id="c0"><h1 class="out">Cute characters in boxes that <span class="y">click</span></h1><p>Pick a character, style its box and 3D print it at home. Press it and it really clicks.</p><div class="row"><a class="btn" href="/customize">Start customizing</a><a class="btn white" href="#teaser">Watch the teaser</a></div></div>
+  <div class="cap" id="c0"><h1 class="out">Cute characters in boxes that <span class="y">click</span></h1><p>Pick a character, style its box and 3D print it at home. Keep it, gift it, or start selling yours.</p><div class="row"><a class="btn" href="/customize">Start customizing</a><a class="btn white" href="#teaser">Watch the teaser</a></div></div>
   <div class="cap sel" id="c1"><h2 class="out">Meet <span class="y">Quack</span></h2><p>A 3D printed character in his own little box.</p><ul class="pts"><li>The colors are printed in, no painting</li><li>His name is on the box</li><li>Small enough to hold two in one hand</li></ul></div>
   <div class="cap sel" id="c2"><h2 class="out">He really <span class="y">clicks</span></h2><p>There’s a keyboard switch under him. Press him down and he clicks like a key.</p><ul class="pts"><li>Fits any MX-style switch</li><li>You choose the switch, it’s not included</li></ul></div>
   <div class="cap sel" id="c3"><h2 class="out">Change his <span class="y">mood</span></h2><p>Same character, different face.</p><div class="pick"><b>Right now: <span class="roll" id="mood">grumpy</span></b><div class="chips" id="faces" role="group" aria-label="Mood"></div></div></div>
@@ -278,15 +300,31 @@ footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } foote
       <p class="eg">Estimates for Quack in a plain blue box. Your slicer shows the real numbers.</p></div></div>
 </div></section>
 
+<section class="flow sell" id="sell"><div class="wrap">
+  <div class="hd rv"><h2 class="out">Start selling <span class="y">yours</span></h2><p class="lead">At a market, in your shop or online. Print them yourself and make them your own little business.</p></div>
+  <div class="stall" id="stall"><div class="awn" aria-hidden="true"></div><div class="goods"><div class="good"><button class="toy" type="button" data-toy="Rocco" aria-label="Press Rocco"></button></div><div class="good sale"><button class="toy" type="button" data-toy="Finn" aria-label="Press Finn"></button><b class="sold" aria-hidden="true">Sold!</b></div><div class="good"><button class="toy" type="button" data-toy="Nugget" aria-label="Press Nugget"></button></div><div class="good sale"><button class="toy" type="button" data-toy="Taro" aria-label="Press Taro"></button><b class="sold" aria-hidden="true">Sold!</b></div><div class="good sale"><button class="toy" type="button" data-toy="Peanut" aria-label="Press Peanut"></button><b class="sold" aria-hidden="true">Sold!</b></div></div><div class="cnt"><span>Your shop</span></div></div>
+  <ul class="why"><li class="rv"><h3>Make it personal</h3><p>Put your customer’s name on the box.</p></li><li class="rv"><h3>Know your cost</h3><p>See print time and filament before you print.</p></li><li class="rv"><h3>Make it a gift</h3><p>Add a display box in matching colors.</p></li><li class="rv"><h3>Sell it officially</h3><p>Your license card shows buyers you’re allowed to.</p></li></ul>
+  <div class="go rv"><a class="btn" href="/customize">Design your first one</a><p>Selling needs a Commercial plan. It covers the toys you print, not the files.</p></div>
+</div></section>
+
+<section class="flow lics" id="license"><div class="wrap"><h2 class="out rv">Is that seller <span class="y">official?</span></h2><p class="lead rv">Commercial members get a license card with a number. Anyone can type it in on the website and see if it’s still valid.</p>
+  <div class="chk rv"><div class="in" id="licn"></div><button class="btn" type="button" id="licb">Check</button></div>
+  <div class="lcard rv" id="lcard"><div><img src="img/lic.webp" width="1000" height="571" alt="Example of a Boxedables license card"><i class="shine"></i><b class="stamp">Valid!</b></div></div><p class="eg">Example license</p></div></section>
+
+<section class="flow plans" id="plans"><div class="wrap">
+  <div class="hd rv"><h2 class="out">Pick your <span class="y">plan</span></h2><p class="lead">Print for yourself, or print to sell.</p><div class="tabs two" id="bill" role="group" aria-label="Billing"></div></div>
+  <div class="pks"><div class="pk mk rv"><h3 class="out">Maker</h3><p class="for">For you and your friends</p><p class="pr"><b id="pm"></b><span id="pmu"></span></p><p class="nt" id="pmn"></p><ul class="pts"><li>Every character, box and texture</li><li>Display boxes and storage trays</li><li>New characters every month</li><li>Keep every file you download</li></ul></div>
+  <div class="pk cm rv"><b class="flag">For sellers</b><h3 class="out">Commercial</h3><p class="for">For your shop, online or at markets</p><p class="pr"><b id="pc"></b><span id="pcu"></span></p><p class="nt" id="pcn"></p><ul class="pts"><li>Everything in Maker</li><li>Sell the toys you print</li><li>License card with your shop name</li><li>A license number buyers can check</li></ul></div></div>
+  <p class="eg rv">Plans open at launch. You can sell prints while your Commercial plan is active. The files can’t be shared or sold.</p>
+</div></section>
+
 <section class="wood" id="shelf"><div class="pn2"><img id="wd0" src="img/shelfw.webp" alt="A wooden 3D shelf with saved Boxedables under small lights"><img id="wd1" class="off" src="img/commw.webp" alt="The community shelf with designs by members">
   <div class="txt"><div class="wrap"><div><h2 class="out" id="wdt">Your own <span class="y">3D shelf</span></h2><p class="lead" id="wdp">Save up to 300 designs and see them all standing together.</p></div><div class="tabs two" id="shelves" role="group" aria-label="Shelf"></div></div></div></div></section>
 
 <section class="flow talk" id="chat"><div class="wrap"><div><h2 class="out rv">Hang out with <span class="y">everyone</span></h2><p class="lead rv">A community chat is built into the website. Ask about a print, share a picture of yours, or post the design you’re working on.</p><p class="eg rv" style="margin-top:14px">Example chat, starring the characters</p></div>
   <div class="party"><img src="img/Rocco0.webp" alt="" loading="lazy"><img src="img/Taro0.webp" alt="" loading="lazy"><img src="img/Finn0.webp" alt="" loading="lazy"><div class="win"><div class="h">Boxedables Community<span>5 online</span></div><div class="chat1" id="chat1" role="img" aria-label="Example chat between the characters"></div><div class="f"><span>Say something nice…</span><b>Send</b></div></div></div></div></section>
 
-<section class="flow lics" id="license"><div class="wrap"><h2 class="out rv">Is that seller <span class="y">official?</span></h2><p class="lead rv">Commercial members get a license card with a number. Anyone can type it in on the website and see if it’s still valid.</p>
-  <div class="chk rv"><div class="in" id="licn"></div><button class="btn" type="button" id="licb">Check</button></div>
-  <div class="lcard rv" id="lcard"><div><img src="img/lic.webp" width="1000" height="571" alt="Example of a Boxedables license card"><i class="shine"></i><b class="stamp">Valid!</b></div></div><p class="eg">Example license</p></div></section>
+
 
 <section class="flow film" id="teaser"><h2 class="out rv">30 seconds of <span class="y">Boxedables</span></h2><video id="vid" controls playsinline preload="none" poster="img/poster.webp" src="teaser.mp4"></video></section>
 
@@ -300,9 +338,9 @@ footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } foote
 
 <section class="flow faq" id="faq"><div class="wrap"><h2 class="rv">Good <span class="y">questions</span></h2><div id="qas"></div></div></section>
 
-<section class="last" id="last"><img src="img/thumb.webp" width="1920" height="1080" loading="lazy" alt="Boxedables characters flying out of their boxes under a claw"><div class="over"><h2 class="out rv">Which one is <span class="y">yours?</span></h2><a class="btn rv" href="/customize">Start customizing</a></div></section>
+<section class="last" id="last"><img src="img/thumb.webp" width="1920" height="1080" loading="lazy" alt="Boxedables characters flying out of their boxes under a claw"><div class="over"><h2 class="out rv">Which one is <span class="y">yours?</span></h2><p class="lead">Make one for yourself, or fill your own shop.</p><a class="btn rv" href="/customize">Start customizing</a></div></section>
 </main>
 <footer><div class="wrap"><img src="img/logo.webp" width="660" height="131" alt="Boxedables"><span>Original designs by Obunaga3D</span></div></footer>
-<script src="/show.js?v=3d0c4f2c"></script>
+<script src="/show.js?v=537e7022"></script>
 </body>
 </html>

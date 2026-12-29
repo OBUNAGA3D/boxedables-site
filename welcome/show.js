@@ -264,6 +264,16 @@ wood();
   if (calm) $('chat1').innerHTML = CT.slice(0, 5).map(function (m) { return msg(m, m[1]); }).join('');
   else { new IntersectionObserver(function (x) { talkOn = x[0].isIntersecting; }, { threshold: 0.3 }).observe($('chat1')); setInterval(function () { if (talkOn && !document.hidden) say(); }, 2100); }
 
+  // the shop: sold signs drop on when it comes into view
+  seen($('stall'), function () { $('stall').classList.add('open'); }, 0.55);
+
+  // plans: [monthly, yearly] in dollars. Change the prices here
+  var COST = { m: [15, 120], c: [22, 180] }, setB = tabs($('bill'), ['Monthly', 'Yearly'], bill);
+  function bill(k) {
+    setB(k); [['m', 'pm'], ['c', 'pc']].forEach(function (x) { var c = COST[x[0]]; $(x[1]).textContent = '$' + c[k]; $(x[1] + 'u').textContent = k ? 'a year' : 'a month'; $(x[1] + 'n').textContent = k ? 'That\u2019s $' + +(c[1] / 12).toFixed(2) + ' a month. You save $' + (c[0] * 12 - c[1]) + '.' : 'Billed every month.'; });
+  }
+  bill(1);
+
   // license
   var NUM = 'BXC-1234-5678', typing = 0, lc = $('lcard'), li = lc.firstElementChild;
   function check() { clearInterval(typing); $('license').classList.remove('done'); $('licn').textContent = ''; var k = 0; if (calm) { $('licn').textContent = NUM; $('license').classList.add('done'); return; } typing = setInterval(function () { $('licn').textContent = NUM.slice(0, ++k); if (k >= NUM.length) { clearInterval(typing); setTimeout(function () { $('license').classList.add('done'); }, 350); } }, 75); }
@@ -276,7 +286,7 @@ wood();
    ['Which switch do I need?', 'Any MX-style keyboard switch. The switch isn\u2019t included, so pick the click you like best.'],
    ['Do I need a multi-color printer?', 'That\u2019s the easiest way. The files come with the colors already set. Every character uses up to 4 filaments in its standard colors, and the box adds the colors you choose.'],
    ['Which slicer can I use?', 'Bambu Studio, OrcaSlicer, Creality Print and Snapmaker Orca open the files with their colors. You also get STL files for other slicers.'],
-   ['Can I sell what I print?', 'Yes, with a Commercial pass. It covers physical prints, not the files. Details come at launch.'],
+   ['Can I sell what I print?', 'Yes, with a Commercial plan. You can sell the toys you print at markets, in your shop or online. The files can\u2019t be shared or sold.'],
    ['When does it launch?', 'Soon. We\u2019re finishing the last characters now.']].forEach(function (x, i) {
     var d = document.createElement('div'), b = document.createElement('button'), a = document.createElement('div'); d.className = 'qa rv'; b.type = 'button'; b.textContent = x[0]; b.setAttribute('aria-expanded', String(!i)); a.innerHTML = '<p><span></span></p>'; a.firstChild.firstChild.textContent = x[1];
     b.addEventListener('click', function () { b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true')); }); d.appendChild(b); d.appendChild(a); $('qas').appendChild(d); d.style.setProperty('--d', i); seen(d, function () { d.classList.add('in'); }, 0.1);

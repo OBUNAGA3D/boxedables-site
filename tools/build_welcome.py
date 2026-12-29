@@ -25,7 +25,7 @@ def sub(a, b, n):
     global s
     if s.count(a) != n: sys.exit(f"build_welcome: expected {n} of {a!r}, found {s.count(a)}")
     s = s.replace(a, b)
-sub("https://claude.ai/artifact/LVrW9SrragqrisMYsUHqer", "/customize", 3)
+sub("https://claude.ai/artifact/LVrW9SrragqrisMYsUHqer", "/customize", 4)
 sub('src="show.js"', f'src="/show.js?v={hashlib.sha256((dst / "show.js").read_bytes()).hexdigest()[:8]}"', 1)
-sub("<title>Boxedables: welcome page (draft)</title>", "<title>Boxedables</title>\n<script>(function (l) { var own = /^#(top|yours|characters|how|features|shelf|chat|license|teaser|story|faq|last)?$/; if (/[?&]l=/.test(l.search) || (l.hash && !own.test(l.hash))) l.replace('/customize' + l.search + l.hash); })(location);</script>", 1)
+sub("<title>Boxedables: welcome page (draft)</title>", "<title>Boxedables</title>\n<script>(function (l) { var own = /^#(top|yours|characters|how|features|sell|plans|shelf|chat|license|teaser|story|faq|last)?$/; if (/[?&]l=/.test(l.search) || (l.hash && !own.test(l.hash))) l.replace('/customize' + l.search + l.hash); })(location);</script>", 1)
 (dst / "index.html").write_text(s, encoding="utf-8"); print("build_welcome: wrote public/index.html")
