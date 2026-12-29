@@ -254,7 +254,7 @@ wood();
   setS(0); seen(bed, function () { plan(0); }, 0.35);
 
   // the shelf: a wide picture that travels past
-  var sh = $('shelf'), W0 = $('wd0'), W1 = $('wd1'), setW = tabs($('shelves'), ['My shelf', 'Community'], function (k) { setW(k); W0.classList.toggle('off', k === 1); W1.classList.toggle('off', k === 0); $('wdt').innerHTML = k ? 'The <span class="y">community shelf</span>' : 'Your own <span class="y">3D shelf</span>'; $('wdp').textContent = k ? 'Walk past designs by other members, like your favorites, and share yours.' : 'Save up to 300 designs and see them all standing together.'; });
+  var sh = $('shelf'), W0 = $('wd0'), W1 = $('wd1'), setW = tabs($('shelves'), ['My shelf', 'Community'], function (k) { setW(k); W0.classList.toggle('off', k === 1); W1.classList.toggle('off', k === 0); $('wdt').innerHTML = k ? 'The <span class="y">community shelf</span>' : 'Show off your <span class="y">collection</span>'; $('wdp').textContent = k ? 'Walk past designs by other members, like your favorites, and share yours.' : 'Every design you save stands on your own 3D shelf. There\u2019s room for 300.'; });
   function wood() { var r = sh.getBoundingClientRect(); if (r.top > vh || r.bottom < 0) return; var t = seg(-r.top, -vh * 0.6, r.height - vh * 0.7), w = W0.offsetWidth - innerWidth; W0.style.transform = W1.style.transform = 'translate3d(' + -Math.max(0, w) * (calm ? 0.3 : t) + 'px,' + (-t * 9) + '%,0)'; }
 
   // chat
