@@ -33,6 +33,12 @@ for gk,ks in G.items():
         i=Image.open(K+k+'.webp').convert('RGBA').crop(bb)
         i.save(O+k+'.webp',quality=80,method=4); tot+=os.path.getsize(O+k+'.webp')
 import vid; VR=json.load(open('vid.json')); R.update(VR); R['ix']=ix(); h=VR['hand']; c=vid.comp('h000'); c.crop((h[0]+150,h[1]+750,h[0]+150+h[2],h[1]+750+h[3])).save(O+'hand.webp',quality=86,method=5)
+R['shop']=[]
+if os.path.exists('st/c_3.webp'):
+    order=['a_Peanut','a_Rocco','a_Pebble','a_Churro','a_Finn','a_Bluebell','a_Nugget','a_Taro','a_Mochi','b_Rocco','b_Taro','b_Bluebell','b_Finn','b_Mochi','c_3','c_1','c_2']
+    Image.open('st/stall.webp').convert('RGBA').save(O+'stall.webp',quality=84,method=5)
+    for n in order:
+        i=Image.open(f'st/{n}.webp').convert('RGBA'); b=i.getchannel('A').point(lambda v:255*(v>6)).getbbox(); f='shop_'[:0]+n; i.crop(b).save(O+f+'.webp',quality=82,method=5); R['shop'].append([f,round(b[0]/14.8,3),round(b[1]/11.5,3),round((b[2]-b[0])/14.8,3)])
 R['sw']=[598,752]; R['tags']=[[782,745],[338,476],[776,955]]
 q=Image.open('q/up.webp').convert('RGBA'); q.crop(q.getchannel('A').getbbox()).save(O+'pquack.webp',quality=86)
 s=open('site/show.tpl.js',encoding='utf-8').read(); a='/*RECTS*/{}/*END*/'; assert a in s

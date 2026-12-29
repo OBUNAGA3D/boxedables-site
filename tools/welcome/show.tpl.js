@@ -264,13 +264,27 @@ wood();
   if (calm) $('chat1').innerHTML = CT.slice(0, 5).map(function (m) { return msg(m, m[1]); }).join('');
   else { new IntersectionObserver(function (x) { talkOn = x[0].isIntersecting; }, { threshold: 0.3 }).observe($('chat1')); setInterval(function () { if (talkOn && !document.hidden) say(); }, 2100); }
 
-  // the shop: sold signs drop on when it comes into view
-  seen($('stall'), function () { $('stall').classList.add('open'); }, 0.55);
+  // the shop: pick what to sell and it lands on the counter; the name goes on the sign
+  var GOODS = [['Characters', 'a', ['Put your customer\u2019s name on the box', 'See print time and filament before you print', 'Your license card shows you\u2019re an official seller']],
+    ['Gift boxes', 'b', ['Add a display box in matching colors', 'The clear front shows who\u2019s inside', 'Your license card shows you\u2019re an official seller']],
+    ['Sets', 'c', ['Fill a tray with a whole gang', 'Let your customer choose who goes in', 'Your license card shows you\u2019re an official seller']]];
+  chips($('goodsb'), GOODS.map(function (x) { return x[0]; }), stock);
+  function stock(k) {
+    mark($('goodsb'), k); $('goodsp').innerHTML = GOODS[k][2].map(function (x) { return '<li>' + x + '</li>'; }).join('');
+    $('goods').innerHTML = R.shop.filter(function (x) { return x[0].charAt(0) === GOODS[k][1]; }).map(function (x, i) { return '<img alt="" src="img/' + x[0] + '.webp" style="left:' + x[1] + '%;top:' + x[2] + '%;width:' + x[3] + '%;animation-delay:' + (calm ? 0 : i * 60) + 'ms">'; }).join('');
+  }
+  seen($('stall'), function () { stock(0); }, 0.3); mark($('goodsb'), 0); $('goodsp').innerHTML = GOODS[0][2].map(function (x) { return '<li>' + x + '</li>'; }).join('');
+  function sign() { var t = $('shopn').value.trim() || 'Your shop'; $('sign').textContent = t; $('sign').style.setProperty('--n', Math.max(8, t.length)); }
+  $('shopn').addEventListener('input', sign); sign();
 
-  // plans: [monthly, yearly] in dollars. Change the prices here
-  var COST = { m: [15, 120], c: [22, 180] }, setB = tabs($('bill'), ['Monthly', 'Yearly'], bill);
+  // plans in dollars: [a month, a year, early bird year]. When the early bird is over, set EARLY to false: the normal prices come back everywhere
+  var EARLY = true, SEATS = 50, COST = { m: [15, 120, 65], c: [22, 180, 100] }, setB = tabs($('bill'), ['Monthly', 'Yearly'], bill);
   function bill(k) {
-    setB(k); [['m', 'pm'], ['c', 'pc']].forEach(function (x) { var c = COST[x[0]]; $(x[1]).textContent = '$' + c[k]; $(x[1] + 'u').textContent = k ? 'a year' : 'a month'; $(x[1] + 'n').textContent = k ? 'That\u2019s $' + +(c[1] / 12).toFixed(2) + ' a month. You save $' + (c[0] * 12 - c[1]) + '.' : 'Billed every month.'; });
+    setB(k); $('early').hidden = !EARLY; $('early').textContent = k ? 'Early bird: only for the first ' + SEATS + ' people' : 'The early bird price is on the yearly plans'; $('plans').classList.toggle('eb', EARLY && k === 1);
+    [['m', 'pm'], ['c', 'pc']].forEach(function (x) {
+      var c = COST[x[0]], e = EARLY && k === 1, p = e ? c[2] : c[k]; $(x[1]).textContent = '$' + p; $(x[1] + 'o').textContent = e ? '$' + c[1] : ''; $(x[1] + 'u').textContent = e ? 'first year' : k ? 'a year' : 'a month';
+      $(x[1] + 'n').textContent = e ? 'You save $' + (c[1] - c[2]) + '. Later it\u2019s $' + c[1] + ' a year.' : k ? 'That\u2019s $' + +(c[1] / 12).toFixed(2) + ' a month. You save $' + (c[0] * 12 - c[1]) + '.' : 'Billed every month.';
+    });
   }
   bill(1);
 
