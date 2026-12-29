@@ -280,10 +280,10 @@ wood();
   // plans in dollars: [a month, a year, early bird year]. When the early bird is over, set EARLY to false: the normal prices come back everywhere
   var EARLY = true, SEATS = 50, COST = { m: [15, 120, 65], c: [22, 180, 100] }, setB = tabs($('bill'), ['Monthly', 'Yearly'], bill);
   function bill(k) {
-    setB(k); $('early').hidden = !EARLY; $('early').textContent = k ? 'Early bird: only for the first ' + SEATS + ' people' : 'The early bird price is on the yearly plans'; $('plans').classList.toggle('eb', EARLY && k === 1);
+    setB(k); $('early').hidden = !EARLY; $('ebt').textContent = k ? 'Early bird price!' : 'Psst, early bird!'; $('ebs').textContent = k ? 'Almost half off your first year.' : 'Yearly plans are almost half off right now.'; $('ebn').innerHTML = 'First <b>' + SEATS + '</b> people'; $('plans').classList.toggle('eb', EARLY && k === 1);
     [['m', 'pm'], ['c', 'pc']].forEach(function (x) {
       var c = COST[x[0]], e = EARLY && k === 1, p = e ? c[2] : c[k]; $(x[1]).textContent = '$' + p; $(x[1] + 'o').textContent = e ? '$' + c[1] : ''; $(x[1] + 'u').textContent = e ? 'first year' : k ? 'a year' : 'a month';
-      $(x[1] + 'n').textContent = e ? 'You save $' + (c[1] - c[2]) + '. Later it\u2019s $' + c[1] + ' a year.' : k ? 'That\u2019s $' + +(c[1] / 12).toFixed(2) + ' a month. You save $' + (c[0] * 12 - c[1]) + '.' : 'Billed every month.';
+      $(x[1] + 'n').innerHTML = e ? '<b class="sv">Save $' + (c[1] - c[2]) + '</b>Later it\u2019s $' + c[1] + ' a year.' : k ? 'That\u2019s $' + +(c[1] / 12).toFixed(2) + ' a month. You save $' + (c[0] * 12 - c[1]) + '.' : 'Billed every month.';
     });
   }
   bill(1);
