@@ -191,7 +191,7 @@ section.flow { padding: var(--pad) 0; }
 .pk { position: relative; padding: clamp(20px, 3vh, 34px) clamp(20px, 2.2vw, 36px) clamp(22px, 3.4vh, 38px); border: 5px solid var(--ink); border-radius: 30px; box-shadow: inset 0 0 0 4px rgba(255,255,255,.3), 0 9px 0 var(--ink); color: #FFFFFF; } .pk p { margin: 0; }
 .mk { background: radial-gradient(circle, rgba(255,255,255,.1) 2px, transparent 2.5px) 0 0 / 22px 22px, linear-gradient(180deg, #2BBDB1, #0C8F87 60%, #08736D); } .cm { background: radial-gradient(circle, rgba(255,255,255,.1) 2px, transparent 2.5px) 0 0 / 22px 22px, linear-gradient(180deg, #A77BF0, #7A4CC9 60%, #5E35A8); }
 .pk h3 { font-size: clamp(32px, 3.2vw, 48px); line-height: 1; } .pk .for { margin-top: 6px; font-weight: 700; } .pr { display: flex; align-items: baseline; gap: 10px; margin-top: clamp(10px, 1.8vh, 22px) !important; } .pr b { font: 400 clamp(52px, 5.4vw, 84px)/1 "Lilita One", sans-serif; color: var(--sun); -webkit-text-stroke: 8px var(--ink); paint-order: stroke fill; } .pr span { font-weight: 700; font-size: 18px; } .pk .nt { min-height: 1.5em; margin-top: 4px; font-weight: 700; font-size: 16px; }
-.pk .pts { margin-top: clamp(12px, 2vh, 24px); color: #FFFFFF; font-size: clamp(16px, 1.25vw, 19px); gap: 10px; } .flag { position: absolute; right: 22px; top: -20px; padding: 7px 16px; border: 4px solid var(--ink); border-radius: 14px; background: var(--gold); color: var(--ink); font: 400 18px/1 "Lilita One", sans-serif; }
+.pk .pts { margin-top: clamp(12px, 2vh, 24px); color: #FFFFFF; font-size: clamp(16px, 1.25vw, 19px); gap: 10px; } .pk .pts .no::before { background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m6 6 8 8M14 6l-8 8' fill='none' stroke='%23D63B3B' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/100%; } .flag { position: absolute; right: 22px; top: -20px; padding: 7px 16px; border: 4px solid var(--ink); border-radius: 14px; background: var(--gold); color: var(--ink); font: 400 18px/1 "Lilita One", sans-serif; }
 
 /* license */
 .lics { background: radial-gradient(80% 90% at 50% 20%, #35C9BC 0%, #12908A 55%, #0A5F5A 100%); overflow: hidden; } .lics .wrap { display: grid; justify-items: center; gap: 22px; text-align: center; }
@@ -255,24 +255,24 @@ footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } foote
 <section class="show" id="show" aria-label="Boxedables"><div class="pin" id="pin">
   <div class="stage" id="stage" aria-hidden="true"><img id="hd" src="img/hand.webp" alt=""><canvas id="gv"></canvas><img id="bd" src="img/board.webp" alt=""><canvas id="cv" width="1100" height="1150"></canvas></div>
   <button class="main" id="main" type="button" aria-label="Press the character"></button>
-  <div class="tagline" id="t1"><i></i><b>Your switch</b></div><div class="tagline" id="t2"><i></i><b>Clear front sheet</b></div><div class="tagline l" id="t3"><i></i><b>Lid clicks on</b></div><div class="tagline" id="t4"><i></i><b>Leans back 10°</b></div>
+  <div class="tagline" id="t1"><i></i><b>Your switch</b></div><div class="tagline" id="t2"><i></i><b>Clear front sheet</b></div><div class="tagline l" id="t3"><i></i><b>Lid clicks on</b></div><div class="tagline" id="t4"><i></i><b>Leans back a little</b></div>
   <div class="who" id="who"><b></b><span></span></div>
 
   <div class="cap" id="c0"><h1 class="out">Cute characters in boxes that <span class="y">click</span></h1><p>Pick a character, style its box and 3D print it at home. Keep it, gift it, or start selling yours.</p><div class="row"><a class="btn" href="/customize">Start customizing</a><a class="btn white" href="#teaser">Watch the teaser</a></div></div>
-  <div class="cap sel" id="c1"><h2 class="out">Meet <span class="y">Quack</span></h2><p>A 3D printed character in his own little box.</p><ul class="pts"><li>The colors are printed in, no painting</li><li>His name is on the box</li><li>Small enough to hold two in one hand</li></ul></div>
-  <div class="cap sel" id="c2"><h2 class="out">He really <span class="y">clicks</span></h2><p>There’s a keyboard switch under him. Press him down and he clicks like a key.</p><ul class="pts"><li>Fits any MX-style switch</li><li>You choose the switch, it’s not included</li></ul></div>
-  <div class="cap sel" id="c3"><h2 class="out">Change his <span class="y">mood</span></h2><p>Same character, different face.</p><div class="pick"><b>Right now: <span class="roll" id="mood">grumpy</span></b><div class="chips" id="faces" role="group" aria-label="Mood"></div></div></div>
+  <div class="cap sel" id="c1"><h2 class="out">Meet <span class="y">Quack</span></h2><p>A 3D printed character in his own little box.</p><ul class="pts"><li>Printed in color, no painting needed</li><li>Put any name on the box</li><li>Fits in your hand</li></ul></div>
+  <div class="cap sel" id="c2"><h2 class="out">He really <span class="y">clicks</span></h2><p>There’s a keyboard switch under him. Press him down and he clicks like a key.</p><ul class="pts"><li>Works with any MX-style keyboard switch</li><li>You add your own switch</li></ul></div>
+  <div class="cap sel" id="c3"><h2 class="out">Change his <span class="y">mood</span></h2><p>Same character, different face.</p><div class="pick"><b>Choose a mood</b><span id="mood" hidden></span><div class="chips" id="faces" role="group" aria-label="Mood"></div></div></div>
   <div class="cap sel" id="c4"><h2 class="out">Style the <span class="y">box</span></h2><p>Pick a color and a texture, then add any name.</p>
-    <div class="pick"><b id="lc">Color</b><div class="sw" id="sw" role="group" aria-labelledby="lc"></div></div>
-    <div class="pick"><b id="lt">Texture</b><div class="chips" id="tx" role="group" aria-labelledby="lt"></div></div>
-    <div class="pick nm"><b>Name</b><span class="fld" id="nmf">Quack</span></div></div>
+    <div class="pick"><b id="lc">Box color</b><div class="sw" id="sw" role="group" aria-labelledby="lc"></div></div>
+    <div class="pick"><b id="lt">Box texture</b><div class="chips" id="tx" role="group" aria-labelledby="lt"></div></div>
+    <div class="pick nm"><b>Name on the box</b><span class="fld" id="nmf">Quack</span></div></div>
   <div class="cap sel" id="c5"><h2 class="out">Pick your <span class="y">character</span></h2><p>Tap one to see it.</p><div class="tiles" id="tiles" role="group" aria-label="Characters"></div><p class="more">New characters come every month.</p></div>
   <div class="cap sel" id="c6"><h2 class="out">Add a <span class="y">display box</span></h2><p>A window box to show him off on your desk.</p>
-    <ol class="stp" id="stp"><li>Put him in</li><li>Slide in the clear front</li><li>Press the lid on</li></ol>
-    <div class="pick"><b id="ld">Box and lid colors</b><div class="sw duo" id="duo" role="group" aria-labelledby="ld"></div></div></div>
-  <div class="cap sel" id="c7"><h2 class="out">Store them <span class="y">together</span></h2><p>One tray for the whole gang. Every slot has its own switch, so they still click.</p>
-    <ul class="facts"><li><b>2 to 10</b>slots</li><li><b>6</b>designs</li><li><b>11</b>side patterns</li></ul>
-    <div class="pick"><b>Tray design</b><div class="chips" id="trays" role="group" aria-label="Tray design"></div></div></div>
+    <ol class="stp" id="stp"><li>Put the character inside</li><li>Slide in the clear front</li><li>Press the lid on</li></ol>
+    <div class="pick"><b id="ld">Choose the colors</b><div class="sw duo" id="duo" role="group" aria-labelledby="ld"></div></div></div>
+  <div class="cap sel" id="c7"><h2 class="out">Store them <span class="y">together</span></h2><p>One tray for all your characters.</p>
+    <ul class="pts"><li>Holds 2, 4, 6, 8 or 10 characters</li><li>Every spot has its own switch, so they still click</li><li>Add a pattern to the sides</li></ul>
+    <div class="pick"><b>Choose a tray design</b><div class="chips" id="trays" role="group" aria-label="Tray design"></div></div></div>
   <div class="hint" id="hint">Scroll<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.500 8 10.500l5-5" fill="none" stroke="#0B3B38" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <div class="dots" id="dots" role="group" aria-label="Chapters"></div>
 </div></section>
@@ -313,8 +313,8 @@ footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } foote
 
 <section class="flow plans" id="plans"><div class="wrap">
   <div class="hd rv"><h2 class="out">Pick your <span class="y">plan</span></h2><p class="lead">Print for yourself, or print to sell.</p><div class="tabs two" id="bill" role="group" aria-label="Billing"></div></div>
-  <div class="pks"><div class="pk mk rv"><h3 class="out">Maker</h3><p class="for">For you and your friends</p><p class="pr"><b id="pm"></b><span id="pmu"></span></p><p class="nt" id="pmn"></p><ul class="pts"><li>Every character, box and texture</li><li>Display boxes and storage trays</li><li>New characters every month</li><li>Keep every file you download</li></ul></div>
-  <div class="pk cm rv"><b class="flag">For sellers</b><h3 class="out">Commercial</h3><p class="for">For your shop, online or at markets</p><p class="pr"><b id="pc"></b><span id="pcu"></span></p><p class="nt" id="pcn"></p><ul class="pts"><li>Everything in Maker</li><li>Sell the toys you print</li><li>License card with your shop name</li><li>A license number buyers can check</li></ul></div></div>
+  <div class="pks"><div class="pk mk rv"><h3 class="out">Maker</h3><p class="for">Print for yourself and as gifts</p><p class="pr"><b id="pm"></b><span id="pmu"></span></p><p class="nt" id="pmn"></p><ul class="pts"><li>Every character, box and texture</li><li>Display boxes and storage trays</li><li>New characters every month</li><li>Keep every file you download</li><li class="no">No license to sell</li></ul></div>
+  <div class="pk cm rv"><b class="flag">For sellers</b><h3 class="out">Commercial</h3><p class="for">Print and sell, online or at markets</p><p class="pr"><b id="pc"></b><span id="pcu"></span></p><p class="nt" id="pcn"></p><ul class="pts"><li>Everything in Maker</li><li><b>License to sell the toys you print</b></li><li>License card with your shop name</li><li>A license number buyers can check</li><li>Valid while your plan is active</li></ul></div></div>
   <p class="eg rv">Plans open at launch. You can sell prints while your Commercial plan is active. The files can’t be shared or sold.</p>
 </div></section>
 
