@@ -220,12 +220,10 @@
   $('main').addEventListener('click', function () { if (!idle) return; click(); plus($('main')); pressUntil = performance.now() + 150; dirty = true; });
 
   // ---------- the rest of the page ----------
-  var words = $('words'); words.innerHTML = words.textContent.split(' ').map(function (w) { return '<span>' + w + '</span>'; }).join(' ');
   var par = [].slice.call(document.querySelectorAll('[data-par]')), steps = $('steps'), lis = [].slice.call(steps.querySelectorAll('li')), vh = innerHeight;
   var mid = function (e) { var r = e.getBoundingClientRect(); return r.top + r.height / 2; };
   function flow() {
-    vh = innerHeight; var r = words.getBoundingClientRect(), p, i;
-    if (r.top < vh && r.bottom > -vh) { p = seg(vh * 0.86 - r.top, 0, r.height + vh * 0.28) * words.children.length; for (i = 0; i < words.children.length; i++) words.children[i].classList.toggle('lit', i < p); }
+    vh = innerHeight; var r, p, i;
     par.forEach(function (e) { var h = e.parentElement.getBoundingClientRect(); if (h.bottom < -200 || h.top > vh + 200) return; var t = clamp((h.top + h.height / 2 - vh / 2) / vh, -1, 1); if (calm) t = 0; e.style.transform = 'translate3d(0,' + (-t * e.dataset.par) + 'px,0)' + (e.hasAttribute('data-zoom') ? ' scale(' + mix(1, 0.8, clamp(t, 0, 1)) + ')' : ''); });
     r = steps.getBoundingClientRect(); p = seg(vh * 0.78 - r.top, 0, Math.max(r.height, vh * 0.42)); steps.firstElementChild.style.transform = innerWidth > 640 ? 'scaleX(' + p + ')' : 'scaleY(' + p + ')'; lis.forEach(function (l, i) { l.classList.toggle('on', p > i / 3.1); });
 wood();
@@ -258,7 +256,7 @@ wood();
   function wood() { var r = sh.getBoundingClientRect(); if (r.top > vh || r.bottom < 0) return; var t = seg(-r.top, -vh * 0.6, r.height - vh * 0.7), w = W0.offsetWidth - innerWidth; W0.style.transform = W1.style.transform = 'translate3d(' + -Math.max(0, w) * (calm ? 0.3 : t) + 'px,' + (-t * 9) + '%,0)'; }
 
   // chat
-  var CT = [['Rocco', 'Who took my banana?'], ['Finn', 'Not me. I only eat fish. And compliments.'], ['Quack', 'I\u2019m not grumpy. This is just my face.', 1], ['Mochi', '*click* *click* *click*'], ['Taro', 'Pink box or purple box? Wrong answers only.'], ['Quack', 'Blue. With waves.', 1], ['Nugget', 'Look at us! <img src="img/real3.webp" alt="">'], ['Rocco', 'My good side. Finally.']], cn = 0, talkOn = false;
+  var CT = [['Rocco', 'Who took my banana?'], ['Finn', 'Not me. I only eat fish. And compliments.'], ['Quack', 'I\u2019m not grumpy. This is just my face.', 1], ['Mochi', '*click* *click* *click*'], ['Taro', 'Pink box or purple box? Wrong answers only.'], ['Quack', 'Blue. With waves.', 1], ['Nugget', 'Look at us! <img src="img/thumb.webp" alt="">'], ['Rocco', 'My good side. Finally.']], cn = 0, talkOn = false;
   function msg(m, body) { return '<div class="msg' + (m[2] ? ' me' : '') + '"><i style="background-image:url(img/' + m[0] + '0.webp)"></i><p><b>' + m[0] + '</b>' + body + '</p></div>'; }
   function say() { var box = $('chat1'), m = CT[cn++ % CT.length]; box.insertAdjacentHTML('beforeend', msg(m, '<span class="dotsy"><u></u><u></u><u></u></span>')); var e = box.lastChild; setTimeout(function () { e.outerHTML = msg(m, m[1]).replace('class="msg', 'style="animation:none" class="msg'); while (box.children.length > 7) box.removeChild(box.firstChild); }, 850); }
   if (calm) $('chat1').innerHTML = CT.slice(0, 5).map(function (m) { return msg(m, m[1]); }).join('');
