@@ -122,7 +122,7 @@ cl=lambda v:max(0,min(1,v))
 if part=='V1':
     def f(g):
         stl(g,'Quack',name='Quack'); g.evaluate(HAND,json.load(open('/home/claude/hand/hand2.json')))
-        n=80
+        n=160
         for i in range(n):
             t=i/(n-1); y=46*(1-e(min(1,t/.5))); op=e(cl((t-.53)/.17)); aw=max(0,(t-.62)/.38); up=6*op+190*aw*aw*(1.6-.6*aw)
             g.evaluate(MOVE,y); g.evaluate("([y,x,z,o])=>{__X.G.position.set(x,y,z);__X.pose(o)}",[y+up,-12*aw,-20*aw,op*(1-.35*aw)]); sv(g,f'h{i:03d}',EX)
@@ -199,3 +199,12 @@ if part=='SB':
         g.evaluate("()=>__K.size(900,900)"); open('/home/claude/sheep/box0.png','wb').write(B.b64decode(g.evaluate("()=>__K.solo({az:-16,el:14,d:215,x:0,y:25,z:0,fov:20})"))); open('/home/claude/sheep/box1.png','wb').write(B.b64decode(g.evaluate("()=>__K.solo({az:140,el:22,d:215,x:0,y:25,z:0,fov:20})")))
         print(g.evaluate("()=>{const p=document.getElementById('planBtn')||[...document.querySelectorAll('button')].find(b=>/Print plan/.test(b.textContent));p.click();return p.textContent}")); g.wait_for_timeout(3500); print(g.evaluate("()=>{const m=document.getElementById('modal');return m.innerText.slice(0,900)}"))
     run('Sheep','Sheep',None,f)
+
+def handat(g,t):
+    y=46*(1-e(min(1,t/.5))); op=e(cl((t-.53)/.17)); aw=max(0,(t-.62)/.38); up=6*op+190*aw*aw*(1.6-.6*aw)
+    g.evaluate(MOVE,y); g.evaluate("([y,x,z,o])=>{__X.G.position.set(x,y,z);__X.pose(o)}",[y+up,-12*aw,-20*aw,op*(1-.35*aw)])
+if part=='HC':
+    def f(g):
+        stl(g,'Quack',name='Quack'); g.evaluate(HAND,json.load(open('/home/claude/hand/hand2.json')))
+        for i in (0,30,45,60,70): handat(g,i/79); shot(g,f'hc{i:02d}',EX)
+    run('Quack','Quack',Q,f)

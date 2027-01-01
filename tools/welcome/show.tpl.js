@@ -72,7 +72,7 @@
   // Frames are decoded ahead of time and kept as textures on the graphics chip, so showing one is instant. (Jumping inside a normal video takes 20 to 50 ms a time.)
   var KEEP = 16, GOP = 4, now0 = null, STAT = { frames: 0, late: 0, mode: '' };
   function clip(file, rect) {
-    var o = { want: 0, have: -1, box: R[rect], ok: false }, IX = R.ix && R.ix[file], total = IX ? IX.s.length : 0, tex = {}, free = [], data = null, dec = null, busy = false, made = 0, dir = 1, slow = null, tried = '';
+    var o = { want: 0, have: -1, box: R[rect], ok: false }, IX = R.ix && R.ix[file], total = IX ? IX.s.length : 0, tex = {}, free = [], data = null, dec = null, busy = false, made = 0, dir = 1, slow = null, tried = '', have = 0, whole = false;   // have: how many bytes of the file are here
     function paint(t, w) {
       if (gv._o !== o) { gv._o = o; gv.width = o.box[2]; gv.height = o.box[3]; G.viewport(0, 0, gv.width, gv.height); css(gv, 'left', o.box[0] + 'px'); css(gv, 'top', o.box[1] + 'px'); css(gv, 'width', o.box[2] + 'px'); css(gv, 'height', o.box[3] + 'px'); }
       G.bindTexture(G.TEXTURE_2D, t); G.uniform1f(G.eps, 0.75 / w); G.drawArrays(G.TRIANGLE_STRIP, 0, 4);
@@ -89,15 +89,16 @@
     function feed() {   // decode the group of pictures we need next, one group at a time
       if (busy || !dec || dec.state !== 'configured') return;
       var g0 = Math.floor(o.want / GOP), list = [g0, g0 + dir, g0 - dir], g = -1, k, n;
-      for (k = 0; k < list.length && g < 0; k++) { if (list[k] < 0 || list[k] * GOP >= total) continue; for (n = list[k] * GOP; n < Math.min(total, list[k] * GOP + GOP); n++) if (!tex[n]) { g = list[k]; break; } }
+      for (k = 0; k < list.length && g < 0; k++) { if (list[k] < 0 || list[k] * GOP >= total) continue; n = IX.s[Math.min(total, list[k] * GOP + GOP) - 1]; if (n[0] + n[1] > have) continue; for (n = list[k] * GOP; n < Math.min(total, list[k] * GOP + GOP); n++) if (!tex[n]) { g = list[k]; break; } }
       if (g < 0 || tried === g + '/' + o.want) return; tried = g + '/' + o.want; busy = true;
-      for (n = g * GOP; n < Math.min(total, g * GOP + GOP); n++) dec.decode(new EncodedVideoChunk({ type: n % GOP ? 'delta' : 'key', timestamp: n * 1000, data: new Uint8Array(data, IX.s[n][0], IX.s[n][1]) }));
-      dec.flush().then(function () { busy = false; o.ok = true; if (now0 === o) dirty = true; feed(); }, function () { busy = false; plain(); });
+      try { for (n = g * GOP; n < Math.min(total, g * GOP + GOP); n++) dec.decode(new EncodedVideoChunk({ type: n % GOP ? 'delta' : 'key', timestamp: n * 1000, data: new Uint8Array(data, IX.s[n][0], IX.s[n][1]) })); } catch (e) { busy = false; o.broken(); return; }
+      dec.flush().then(function () { busy = false; o.ok = true; if (now0 === o) dirty = true; feed(); }, function () { busy = false; o.broken(); });
     }
     o.go = function (f) { if (f === o.want) { if (!slow) feed(); return; } dir = f < o.want ? -1 : 1; o.want = f; if (slow) slow.step(); else feed(); };
     o.use = function () { now0 = o; if (!o.ok || !G) return; if (slow) slow.draw(); else show(); };
     o.rest = function () { if (slow || !made || busy || now0 === o) return; for (var k in tex) G.deleteTexture(tex[k].t); free.forEach(function (t) { G.deleteTexture(t); }); tex = {}; free = []; made = 0; o.have = -1; tried = ''; };   // give the memory back
     // older browsers: jump inside a normal video instead
+    o.broken = function () { var w = setInterval(function () { if (whole) { clearInterval(w); plain(); } }, 200); try { if (dec) dec.close(); } catch (e) {} dec = null; };   // needs the whole file
     function plain() {
       if (slow || !data) return; try { if (dec) dec.close(); } catch (e) {} dec = null; o.ok = false; STAT.mode = 'video';
       var v = document.createElement('video'), wait = false, going = 0, t = null; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
@@ -109,14 +110,23 @@
       v.src = URL.createObjectURL(new Blob([data], { type: 'video/mp4' })); v.load();
     }
     o.load = function (then) {
-      fetch(file + '.mp4').then(function (x) { if (!x.ok) throw 0; return x.arrayBuffer(); }).then(function (b) {
-        data = b; if (typeof VideoDecoder !== 'function' || !IX || /[?&]video=1/.test(location.search)) return plain();
+      function start() {   // the decoder can begin with the first part of the file, while the rest is still coming in
+        if (typeof VideoDecoder !== 'function' || !IX || /[?&]video=1/.test(location.search)) return false;
         var cfg = { codec: IX.c, description: Uint8Array.from(atob(IX.d), function (c) { return c.charCodeAt(0); }), codedWidth: IX.w, codedHeight: IX.h, optimizeForLatency: true };
-        return VideoDecoder.isConfigSupported(cfg).then(function (r) {
-          if (!r.supported) return plain();
-          dec = new VideoDecoder({ output: function (f) { store(Math.round(f.timestamp / 1000), f, IX.w); f.close(); }, error: function () { plain(); } }); dec.configure(cfg); STAT.mode = 'frames'; feed();
-        });
-      }).catch(function () { plain(); }).then(function () { if (then) then(); });
+        VideoDecoder.isConfigSupported(cfg).then(function (r) {
+          if (!r.supported) throw 0;
+          dec = new VideoDecoder({ output: function (f) { store(Math.round(f.timestamp / 1000), f, IX.w); f.close(); }, error: function () { fail(); } }); dec.configure(cfg); STAT.mode = 'frames'; feed();
+        }).catch(fail);
+        return true;
+      }
+      function fail() { bad = true; if (whole) plain(); }
+      var bad = false, go1 = start(); if (!go1) bad = true;
+      fetch(file + '.mp4').then(function (x) {
+        if (!x.ok) throw 0; var len = +x.headers.get('content-length') || 0;
+        if (!x.body || !x.body.getReader || !len || x.headers.get('content-encoding')) return x.arrayBuffer().then(function (b) { data = b; have = b.byteLength; });
+        var u = new Uint8Array(len), rd = x.body.getReader(), fed = 0; data = u.buffer;
+        return (function more() { return rd.read().then(function (p) { if (p.done) { if (have < len) throw 0; return; } u.set(p.value, have); have += p.value.length; if (have - fed > 60000) { fed = have; tried = ''; feed(); } return more(); }); })();
+      }).then(function () { whole = true; tried = ''; if (bad) plain(); else feed(); }).catch(function () { whole = true; if (bad && data) plain(); }).then(function () { if (then) then(); });
     };
     return o;
   }
@@ -358,11 +368,12 @@ wood();
 
   // ---------- run ----------
   if (matchMedia('(hover: hover)').matches && !calm) addEventListener('pointermove', function (e) { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; }, { passive: true });
-  var lastY = -1, live = true;
+  var lastY = -1, live = true, before = performance.now();
   pin.addEventListener('scroll', function () { pin.scrollLeft = pin.scrollTop = 0; });   // older browsers without overflow: clip
   function tick(now) {
     requestAnimationFrame(tick);
-    goal = clamp((scrollY - T) / beat, 0, B.end); cur = calm || Math.abs(goal - cur) < 0.0006 ? goal : cur + clamp((goal - cur) * 0.13, -0.6, 0.6); px += (mx - px) * 0.06; py += (my - py) * 0.06;
+    goal = clamp((scrollY - T) / beat, 0, B.end); cur = calm || Math.abs(goal - cur) < 0.0006 ? goal : cur + clamp((goal - cur) * (1 - Math.exp(-Math.min(50, now - before) / 80)), -0.6, 0.6); before = now;   // follows the scroll in the same time on every screen, 60 or 120 pictures a second
+    px += (mx - px) * 0.06; py += (my - py) * 0.06;
     var inShow = scrollY < T + show.offsetHeight, moving = live || dirty || Math.abs(cur - last) > 1e-5 || Math.abs(mx - px) + Math.abs(my - py) > 0.004 || now - born < 1200 || now < busyUntil || now < pressUntil + 80 || now < blinkUntil + 80;
     if (inShow && moving) { dirty = false; live = show1(now); last = cur; }
     if (scrollY !== lastY) { flow(); lastY = scrollY; }
