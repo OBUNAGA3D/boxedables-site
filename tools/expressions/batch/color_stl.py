@@ -1,9 +1,9 @@
 """Plain STL (one file, many closed parts) -> colored Bambu 3MF with the same build-up as the other characters. Colors by part, read from the owner's picture."""
 from parts13 import *; import zipfile,re,json,io,uuid; from rend import view; from PIL import Image
 NAME='Sheep'; TPL='/mnt/user-data/outputs/Cow_Boxedables.3mf'; DST='/mnt/user-data/outputs/Sheep_Boxedables.3mf'
-SLOT=[('Eye whites','#FFF9EB'),('Pupils','#23221F'),('Wool','#FAF8F1'),('Face','#EFBB91'),('Eyelids','#EFBB91'),('Ears','#EFBB91'),('Horns','#7A563B'),('Hooves','#7A563B'),('Nose','#7A563B'),('Irises','#7A563B')]
+SLOT=[('Eye whites','#FFF9EB'),('Pupils','#23221F'),('Wool','#FAF8F1'),('Face & ears','#EFBB91'),('Eyelids','#EFBB91'),('Horns','#7A563B'),('Nose & hooves','#7A563B'),('Irises','#7A563B')]
 # bottom to top: part in the STL -> (name, slot)
-ORD=[(0,'Body',3),(1,'Head',3),(6,'Arm L',3),(7,'Arm R',3),(8,'Leg L',3),(9,'Leg R',3),(14,'Ear L',6),(15,'Ear R',6),(4,'Horn L',7),(5,'Horn R',7),(3,'Face',4),(12,'Hand hoof L',8),(13,'Hand hoof R',8),(18,'Foot hoof L',8),(19,'Foot hoof R',8),(16,'Eyeball L',1),(17,'Eyeball R',1),(26,'Lower eyelid L',5),(27,'Lower eyelid R',5),(24,'Upper eyelid L',5),(25,'Upper eyelid R',5),(20,'Iris L',10),(21,'Iris R',10),(22,'Pupil L',2),(23,'Pupil R',2),(10,'Shine L',1),(11,'Shine R',1),(2,'Nose',9)]
+ORD=[(0,'Body',3),(1,'Head',3),(6,'Arm L',3),(7,'Arm R',3),(8,'Leg L',3),(9,'Leg R',3),(14,'Ear L',4),(15,'Ear R',4),(4,'Horn L',6),(5,'Horn R',6),(3,'Face',4),(12,'Hand hoof L',7),(13,'Hand hoof R',7),(18,'Foot hoof L',7),(19,'Foot hoof R',7),(16,'Eyeball L',1),(17,'Eyeball R',1),(26,'Lower eyelid L',5),(27,'Lower eyelid R',5),(24,'Upper eyelid L',5),(25,'Upper eyelid R',5),(20,'Iris L',8),(21,'Iris R',8),(22,'Pupil L',2),(23,'Pupil R',2),(10,'Shine L',1),(11,'Shine R',1),(2,'Nose',7)]
 hx=lambda h:tuple(int(h[k:k+2],16) for k in(1,3,5))
 def main():
     P=load(); a=np.concatenate([p['v'] for p in P.values()]); C=(a.min(0)+a.max(0))/2; assert sorted(o[0] for o in ORD)==list(range(28))
@@ -23,7 +23,7 @@ def main():
     c=f'<?xml version="1.0" encoding="UTF-8"?>\n<config>\n  <object id="{N}">\n    <metadata key="name" value="13_Sheep_-_Boxedables_2026.stl"/>\n    <metadata key="extruder" value="3"/>\n    <metadata face_count="{nt}"/>\n'
     for k,p in R.items(): c+=f'    <part id="{k}" subtype="normal_part" uuid="{uuid.uuid5(uuid.NAMESPACE_URL,"boxedables-sheep-%d"%k)}">\n      <metadata key="name" value="13_Sheep_-_Boxedables_2026.stl_{k}"/>\n      <metadata key="matrix" value="1 0 0 {p["c"][0]:.6f} 0 1 0 {p["c"][1]:.6f} 0 0 1 {p["c"][2]:.6f} 0 0 0 1"/>\n      <metadata key="extruder" value="{p["e"]}"/>\n      <mesh_stat face_count="{len(p["f"])}" edges_fixed="0" degenerate_facets="0" facets_removed="0" facets_reversed="0" backwards_edges="0"/>\n    </part>\n'
     c+='  </object>\n'+pl+f'  <assemble>\n   <assemble_item object_id="{N}" instance_id="0" transform="1 0 0 0 1 0 0 0 1 0 0 {-R[1]["v"][:,2].min():.6f}" offset="0 0 0" />\n  </assemble>\n</config>\n'; F['Metadata/model_settings.config']=c
-    j=json.loads(F['Metadata/project_settings.config']); H=[s[1] for s in SLOT]; j['filament_colour']=H; j['filament_multi_colour']=H; F['Metadata/project_settings.config']=json.dumps(j,indent=4)
+    j=json.loads(zipfile.ZipFile('/mnt/user-data/uploads/41caf578-Cat_Boxedables.3mf').read('Metadata/project_settings.config')); assert len(j['filament_colour'])==len(SLOT); H=[s[1] for s in SLOT]; j['filament_colour']=H; j['filament_multi_colour']=H; F['Metadata/project_settings.config']=json.dumps(j,indent=4)
     def pic(az,el,S):
         A,B=[view(R,az,el,c=(0,0,0),half=23,W=512,bg=(q,)*3).astype(float) for q in(0,255)]; al=np.clip(255-(B-A).mean(2),0,255); rgb=np.where(al[...,None]>0,A*255/np.maximum(al,1)[...,None],0).clip(0,255); b=io.BytesIO(); Image.fromarray(np.dstack([rgb,al]).astype(np.uint8)).resize((S,S),3).save(b,'PNG'); return b.getvalue()
     F['Metadata/plate_1.png']=F['Metadata/plate_no_light_1.png']=pic(-20,18,512); F['Metadata/plate_1_small.png']=pic(-20,18,128); F['Metadata/top_1.png']=F['Metadata/pick_1.png']=pic(0,89,512)

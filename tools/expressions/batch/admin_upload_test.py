@@ -9,7 +9,7 @@ with sync_playwright() as p:
     nx=lambda:(g.evaluate("()=>[...document.querySelectorAll('.admbody button')].filter(x=>x.offsetParent&&/^Next/.test(x.textContent.trim()))[0].click()"),g.wait_for_timeout(1800))
     txt=lambda:g.evaluate("()=>{const a=document.querySelector('.admbody').innerText;return a.slice(a.indexOf('Publish')+7,a.indexOf('Publish')+1500)}")
     nx(); print('CHECK',txt()[:700]); nx(); g.screenshot(path='up3.png')
-    N=['Eye whites','Pupils','Wool','Face','Eyelids','Ears','Horns','Hooves','Nose','Irises']
+    N=['Eye whites','Pupils','Wool','Face & ears','Eyelids','Horns','Nose & hooves','Irises']
     I=g.locator('.admbody input[type=text],.admbody input:not([type])'); vis=[i for i in range(I.count()) if I.nth(i).is_visible()]; print('inputs',len(vis),[I.nth(i).input_value() for i in vis])
     for k,i in enumerate(vis[:10]): I.nth(i).fill(N[k]); I.nth(i).blur()
     g.wait_for_timeout(600); g.screenshot(path='up3.png'); print(g.evaluate("()=>[...document.querySelectorAll('.admbody input[type=checkbox],.admbody [role=switch]')].filter(x=>x.offsetParent).map(x=>[x.getAttribute('aria-label')||x.parentNode.textContent.trim().slice(0,30),x.checked??x.getAttribute('aria-checked')])"))
