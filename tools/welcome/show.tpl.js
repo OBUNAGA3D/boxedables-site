@@ -143,14 +143,21 @@
   function choose(what, v) { pick[what] = v; pickAt[what] = cur; dirty = true; }
   function chosen(what, auto) { if (pick[what] != null && Math.abs(cur - pickAt[what]) > 0.22) pick[what] = null; return pick[what] != null ? pick[what] : auto; }
   chips($('faces'), FACE, function (k) { choose('mood', k); });
+  // the choices are little pictures, cut from the pictures the scene already uses
+  function pics(host, src) { host.classList.add('pics'); host.style.setProperty('--n', host.children.length); [].forEach.call(host.children, function (b, k) { b.innerHTML = '<i></i><b></b>'; b.style.setProperty('--i', k); b.lastChild.textContent = src[k][0]; b.firstChild.style.backgroundImage = 'url(img/' + src[k][1] + '.webp)'; }); }
+  pics($('faces'), FACE.map(function (n, k) { return [n, k ? 'f' + n : 'up']; }));
   function autoLook() { return LOOKS[clamp(Math.floor((cur - B.yours - 0.8) / 0.22), 0, LOOKS.length - 1)]; }
   chips($('tx'), TEX, function (k) { choose('look', [chosen('look', autoLook())[0], k]); });
+  pics($('tx'), TEX.map(function (n, k) { return [n, 'm0' + k]; })); var txc = 0;
+  function tint(i) { if (i === txc) return; txc = i; [].forEach.call($('tx').children, function (b, k) { b.firstChild.style.backgroundImage = 'url(img/m' + i + k + '.webp)'; }); }   // the textures take the chosen box color
   function dot(host, name, c, c2, fn) { var b = document.createElement('button'); b.type = 'button'; b.style.setProperty('--c', c); if (c2) b.style.setProperty('--c2', c2); b.setAttribute('aria-label', name); b.addEventListener('click', fn); host.appendChild(b); }
   COL.forEach(function (c, k) { dot($('sw'), c[0], c[1], '', function () { choose('look', [k, chosen('look', autoLook())[1]]); }); });
   DUO.forEach(function (c, k) { dot($('duo'), c[0], c[1], c[2], function () { choose('duo', k); if (cur < B.disp + 1.4) go(B.disp + 1.5); }); });
   chips($('trays'), TRAY.map(function (t) { return t[0]; }), function (k) { choose('tray', k); if (cur < B.tray + 1.25) go(B.tray + 1.4); });
-  CAST.forEach(function (n, k) { var b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.setAttribute('aria-pressed', String(!k)); b.innerHTML = '<img src="img/' + n + '0.webp" alt=""><b></b>'; b.lastChild.textContent = n; b.addEventListener('click', function () { choose('cast', k); if (sound) click(); }); $('tiles').appendChild(b); });
-  $('tiles').insertAdjacentHTML('beforeend', '<div class="tile soon"><i>?</i><b>New ones every month</b></div>');
+  pics($('trays'), TRAY);
+  var TINT = { Quack: '#FF8FA8', Rocco: '#5FD6A0', Bluebell: '#FFB14A', Finn: '#FFDB5C', Mochi: '#A9E05A', Nugget: '#FFCB3D', Taro: '#A9E05A', Peanut: '#FF93AC', Mallow: '#FFA24A', Churro: '#FFD04F', Pebble: '#FF9270', Domino: '#6FDDAA' };   // not blue, so the tiles stand out from the sky
+  CAST.forEach(function (n, k) { var b = document.createElement('button'); b.style.setProperty('--t', TINT[n] || '#FFCB3D'); b.style.setProperty('--i', k % 5); b.type = 'button'; b.className = 'tile'; b.setAttribute('aria-pressed', String(!k)); b.innerHTML = '<img src="img/' + n + '0.webp" alt=""><b></b>'; b.lastChild.textContent = n; b.addEventListener('click', function () { choose('cast', k); if (sound) click(); }); $('tiles').appendChild(b); });
+  $('tiles').insertAdjacentHTML('beforeend', '<div class="tile soon"><i>?</i><span><b>The library keeps growing</b><small>New characters every month</small></span></div>');
   CH.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.title = c[0]; b.setAttribute('aria-label', c[0]); b.addEventListener('click', function () { go(c[1]); }); $('dots').appendChild(b); });
 
   // ---------- layout ----------
@@ -188,6 +195,7 @@
   function vis(e, on) { css(e, 'visibility', on ? 'visible' : 'hidden'); }
   function cap(id, a, b, c, d) {
     var i = a < 0 ? 1 : ease(seg(cur, a, b)), o = ease(seg(cur, c, d)), v = i * (1 - o), e = $(id), y = (1 - i) * 54 - o * 60;
+    if (e._on !== v > 0.35) { e._on = v > 0.35; e.classList.toggle('on', e._on); }
     vis(e, v > 0.01); if (v <= 0.01) return; css(e, 'opacity', v); css(e, 'transform', 'translate3d(' + (wide ? '0' : '-50%') + ',' + (id === 'c0' && !wide ? -y : y) + 'px,0)'); css(e, 'pointerEvents', v > 0.6 ? 'auto' : 'none');
   }
   var SX = function (x) { return ox + x * u; }, SY = function (y) { return oy + y * u; };
@@ -199,7 +207,7 @@
     else if (c < B.lift) { q = Math.round(ease(seg(c, B.spin, B.lift - 0.1)) * AT.r[1]) % AT.r[1]; if (q) { film = SHOW; fr = AT.r[0] + q; } else idle = 'Q'; }
     else if (c < B.mood - 0.1) { up = ease(seg(c, B.lift, B.lift + 0.6)) * (1 - Math.pow(seg(c, B.mood - 0.62, B.mood - 0.34), 2)); q = Math.round(up * (AT.l[1] - 1)); if (q) { film = SHOW; fr = AT.l[0] + q; } else if (c > B.mood - 0.34 && c < B.mood - 0.24) key = 'dn'; if (key === 'dn' && !wasDown) { wasDown = true; click(true); plus($('main'), 'Click!'); } if (q > 3) wasDown = false; }
     else if (c < B.yours) { k = chosen('mood', clamp(Math.floor((c - B.mood - 0.1) / MOOD), 0, 5)); key = k ? 'f' + FACE[k] : 'up'; if (!k) idle = 'Q'; mark($('faces'), k); var mw = $('mood'); if (mw._m !== k) { mw._m = k; mw.textContent = MOODS[k]; mw.classList.remove('go'); void mw.offsetWidth; if (!calm) mw.classList.add('go'); } }
-    else if (c < B.cast - 0.18) { q = Math.floor(seg(c, B.yours + 0.15, B.yours + 0.72) * 5.99); var nf = pick.look || q >= 5 ? 'Luna' : ['Quack', 'Quac', 'Qu', '', 'Lu'][q]; if ($('nmf').textContent !== nf) $('nmf').textContent = nf; if (q < 1 && !pick.look) key = 'up'; else if (q < 5 && !pick.look) key = 'n' + (q - 1); else { a = chosen('look', autoLook()); key = 'm' + a[0] + a[1]; mark($('sw'), a[0]); mark($('tx'), a[1]); } }
+    else if (c < B.cast - 0.18) { q = Math.floor(seg(c, B.yours + 0.15, B.yours + 0.72) * 5.99); var nf = pick.look || q >= 5 ? 'Luna' : ['Quack', 'Quac', 'Qu', '', 'Lu'][q]; if ($('nmf').textContent !== nf) $('nmf').textContent = nf; if (q < 1 && !pick.look) key = 'up'; else if (q < 5 && !pick.look) key = 'n' + (q - 1); else { a = chosen('look', autoLook()); key = 'm' + a[0] + a[1]; mark($('sw'), a[0]); mark($('tx'), a[1]); tint(a[0]); } }
     else if (c < B.disp - 0.12) {   // character select: the old one hops off, the new one drops in
       k = chosen('cast', TOUR[clamp(Math.floor((c - B.cast - 0.12) / PER), 0, TOUR.length - 1)]); if (k !== who) { whoOld = who; who = k; whoAt = now; busyUntil = now + 700; }
       mark($('tiles'), k); q = calm ? 1 : (now - whoAt) / 1000; key = who ? 'c' + CAST[who] : 'up'; idle = CAST[who];
@@ -304,6 +312,9 @@ wood();
   if (!calm) lc.addEventListener('pointermove', function (e) { var r = lc.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; li.style.setProperty('--rx', (x - 0.5) * 22); li.style.setProperty('--ry', (0.5 - y) * 16); li.style.setProperty('--sh', 130 - x * 190); });
   lc.addEventListener('pointerleave', function () { li.style.setProperty('--rx', 0); li.style.setProperty('--ry', 0); });
 
+  $('kc').addEventListener('click', function () { var b = this; click(); plus(b); b.classList.add('dn'); setTimeout(function () { b.classList.remove('dn'); }, 130); });
+  [].forEach.call(document.querySelectorAll('.cap .pts li, .cap .stp li'), function (l) { l.style.setProperty('--i', [].indexOf.call(l.parentNode.children, l)); });
+
   // ---------- the menu on small screens ----------
   (function () {
     var b = $('burger'), n = $('nav'); function set(v) { n.classList.toggle('open', v); b.setAttribute('aria-expanded', String(v)); b.setAttribute('aria-label', v ? 'Close the menu' : 'Menu'); }
@@ -348,11 +359,12 @@ wood();
    ['How big is one?', 'About 42 mm wide and 48 mm tall, or 1.7 by 1.9 inches. It fits in your hand.'],
    ['Which slicer can I use?', 'Bambu Studio and OrcaSlicer open the files with their colors. Creality Print and Snapmaker Orca use the same kind of file. You also get STL files for other slicers.'],
    ['Does it work on my phone?', 'Yes, you can design on your phone. To print, open the files in your slicer, usually on a computer.'],
+   ['Will there be more characters?', 'Yes. The library keeps growing, with new characters every month. They\u2019re included in your plan while it\u2019s active.'],
    ['Can I sell what I print?', 'Yes, with a Commercial plan. You can sell the toys you print at markets, in your shop or online. The files can\u2019t be shared or sold.'],
    ['What is the early bird price?', 'A lower price for your first year. The first ' + SEATS + ' people on each plan get it. After the first year, it\u2019s the normal price.'],
    ['What happens when my plan ends?', 'You keep every file you downloaded. To download new ones, you renew. Selling prints needs an active Commercial plan.'],
    ['Can I get a refund?', 'Yes, within 14 days, as long as you haven\u2019t downloaded anything yet. After your first download we can\u2019t give a refund.'],
-   ['When does it launch?', 'Soon. We\u2019re finishing the last characters now. Leave your email and we\u2019ll tell you.']].forEach(function (x, i) {
+   ['When does it launch?', 'Soon. We\u2019re finishing the first set of characters now. Leave your email and we\u2019ll tell you.']].forEach(function (x, i) {
     var d = document.createElement('div'), b = document.createElement('button'), a = document.createElement('div'); d.className = 'qa rv'; b.type = 'button'; b.textContent = x[0]; b.setAttribute('aria-expanded', String(!i)); a.innerHTML = '<p><span></span></p>'; a.firstChild.firstChild.textContent = x[1];
     b.addEventListener('click', function () { b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true')); }); d.appendChild(b); d.appendChild(a); $('qas').appendChild(d); d.style.setProperty('--d', i); seen(d, function () { d.classList.add('in'); }, 0.1);
   });
