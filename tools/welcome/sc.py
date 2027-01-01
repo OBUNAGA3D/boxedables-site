@@ -8,6 +8,7 @@ SD.open_page=lambda p,f,*a:_hp(p,'/home/claude/work/studio8.html',*a)
 O='/home/claude/land/k/'; FD='/home/claude/duck/out/'; Q='/mnt/user-data/uploads/d4b1af97-Duck_Boxedables.3mf'
 W0,H0=1100,1150; CAM=dict(az=-24,el=24,d=462,x=0,y=48,z=0,fov=20)
 FILES['Peanut']=('c-ele','Elephant',U+'57aae541-Elephant_Boxedables.3mf')
+FILES['Sheep']=('c-sheep','Sheep','/mnt/user-data/outputs/Sheep_Boxedables.3mf'); BX['Sheep']=('#7FD8A8','knitted',0,LT)
 BX.update(Quack=('#2F62DB','waves',0,LT),Rocco=('#F9C22B',None,1,DARK),Mochi=('#B28CFF','quilted',1,LT),Finn=('#FF8A3D','scales',0,LT),Nugget=('#E5484D','bricks',0,LT),Taro=('#FF7E9E',None,0,LT),Pebble=('#A6D93B','ribbed',0,DARK),Bluebell=('#F7E3BF','bamboo',1,DARK),Churro=('#12908A','scales',0,LT),Peanut=('#F9C22B','honeycomb',1,DARK),Mallow=('#7A4CC9','waves',0,LT))
 COL['Quack']={'slot4':'#F37D2C'}; e=lambda t:t*t*(3-2*t)
 INIT="""()=>{const K=__K,T=K.T,X=__X;
@@ -166,3 +167,35 @@ if part=='DT':
     run('Quack','Quack',Q,f)
 if part=='SZ':
     run('Quack','Quack',Q,lambda g:(st(g,'Quack',tex=None,name='Quack'),print('box',g.evaluate("()=>__K.box()"))))
+if part=='SH':
+    FILES['Sheep']=('c-sheep','Sheep','/mnt/user-data/outputs/Sheep_Boxedables.3mf'); BX['Sheep']=('#7FD8A8','knitted',0,LT)
+    M="""(v)=>{const K=__K,T=K.T;K.press(v);K.model.updateMatrixWorld(true);const out={};K.S.parts.forEach((p,i)=>{if(!p.mesh.visible)return;const a=p.mesh.geometry.attributes.position,m=p.mesh.matrixWorld,w=new T.Vector3(),b=[];for(let k=0;k<a.count;k++){w.fromBufferAttribute(a,k).applyMatrix4(m);b.push(+w.x.toFixed(3),+w.y.toFixed(3),+w.z.toFixed(3))}out[i]={g:p.group,n:p.name||'',v:b}});return out}"""
+    import numpy as np
+    for w in sys.argv[2:]:
+        def f(g):
+            st(g,w,tex=None,name=' ',rnd=0)
+            for v in(0,1):
+                D=g.evaluate(M,v); bx=[np.array(d['v']).reshape(-1,3) for d in D.values() if d['n']=='Box']; ch=[np.array(d['v']).reshape(-1,3) for d in D.values() if d['n'] not in('Box','Latch','ClickerAttach','fixed-slot3','character','')]
+                if not v and w==sys.argv[2]: print({(d['g'],d['n'][:14]) for d in D.values()})
+                if not ch or len(ch)<5: print([d['n'] for d in D.values()])
+                B=np.concatenate(bx); C=np.concatenate(ch); rim=B[:,1].max(); q=C[C[:,1]<rim]
+                print(w,'pressed' if v else 'at rest','rim y',rim,'bottom',C[:,1].min().round(2),'inside box x',q[:,0].min().round(2),q[:,0].max().round(2),'front/back',q[:,2].max().round(2),q[:,2].min().round(2),'| box inner x/z',[sorted(set(np.round(B[(B[:,1]>rim-3)][:,k],1)))[::1][:3]+['..']+sorted(set(np.round(B[(B[:,1]>rim-3)][:,k],1)))[-3:] for k in(0,2)] if not v and w==sys.argv[2] else '')
+        run(w,w,None,f)
+if part=='SI':
+    import numpy as np
+    M="""(v)=>{const K=__K,T=K.T;K.press(v);K.model.updateMatrixWorld(true);return K.S.parts.map(p=>{const a=p.mesh.geometry.attributes.position,m=p.mesh.matrixWorld,w=new T.Vector3(),b=[];for(let k=0;k<a.count;k++){w.fromBufferAttribute(a,k).applyMatrix4(m);b.push(+w.x.toFixed(3),+w.y.toFixed(3),+w.z.toFixed(3))}return {n:p.name||'',vis:p.mesh.visible,v:b}})}"""
+    for w in sys.argv[2:]:
+        def f(g):
+            st(g,w,tex=None,name=' ',rnd=0)
+            for v in(0,1):
+                D=[(d['n'],d['vis'],np.array(d['v']).reshape(-1,3)) for d in g.evaluate(M,v)]
+                if not v: [print('   ',n,vis,len(a),a.min(0).round(1),a.max(0).round(1)) for n,vis,a in D if n in('character','fixed-slot3','ClickerAttach','','Box','Body') or len(a)>30000]
+                C=np.concatenate([a for n,vis,a in D if n not in('Box','Latch','ClickerAttach') and vis]); q=C[C[:,1]<22.58]; print(w,'PRESSED' if v else 'REST','bottom',C[:,1].min().round(2),'x',q[:,0].min().round(2),q[:,0].max().round(2),'front/back',q[:,2].max().round(2),q[:,2].min().round(2))
+        run(w,w,None,f)
+if part=='SB':
+    def f(g):
+        st(g,'Sheep',name='Pretzel'); g.evaluate("()=>{__K.press(1);__K.press(0)}")
+        import base64 as B
+        g.evaluate("()=>__K.size(900,900)"); open('/home/claude/sheep/box0.png','wb').write(B.b64decode(g.evaluate("()=>__K.solo({az:-16,el:14,d:215,x:0,y:25,z:0,fov:20})"))); open('/home/claude/sheep/box1.png','wb').write(B.b64decode(g.evaluate("()=>__K.solo({az:140,el:22,d:215,x:0,y:25,z:0,fov:20})")))
+        print(g.evaluate("()=>{const p=document.getElementById('planBtn')||[...document.querySelectorAll('button')].find(b=>/Print plan/.test(b.textContent));p.click();return p.textContent}")); g.wait_for_timeout(3500); print(g.evaluate("()=>{const m=document.getElementById('modal');return m.innerText.slice(0,900)}"))
+    run('Sheep','Sheep',None,f)
