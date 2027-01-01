@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Boxedables</title>
 <script>(function (l) { var own = /^#(top|yours|characters|how|features|sell|plans|shelf|chat|license|teaser|story|faq|last)?$/; if (/[?&]l=/.test(l.search) || (l.hash && !own.test(l.hash))) l.replace('/customize' + l.search + l.hash); })(location);</script>
+<link rel="icon" href="/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/icon.png">
+<meta name="theme-color" content="#F9E11B">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Boxedables">
+<meta property="og:title" content="Boxedables: cute collectibles in boxes that click">
+<meta property="og:description" content="Pick a character, style its box and 3D print it at home. Collect them, gift them, or start selling yours.">
+<meta property="og:url" content="https://boxedables.com/">
+<meta property="og:image" content="https://boxedables.com/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A hand holding Quack, a grumpy yellow duck in a small blue box">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Cute characters in boxes that click. Design your own Boxedable, then print it.">
 <style>
 @font-face { font-family: "Lilita One"; src: url(font/lilita.woff2) format("woff2"); font-display: swap; }
@@ -42,6 +55,7 @@ section { position: relative; padding: var(--pad) 0; }
 .btn.green { background: var(--green); color: #FFFFFF; text-shadow: 0 2px 0 rgba(0,0,0,.35); }
 .btn.sm { min-height: 46px; padding: 6px 20px; font-size: 18px; border-width: 3px; border-radius: 14px; }
 .row { display: flex; flex-wrap: wrap; gap: 14px; }
+.tease { display: inline-flex; align-items: center; gap: 9px; justify-self: start; min-height: 34px; color: var(--ink); font-weight: 800; font-size: 17px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; } .tease svg { width: 22px; height: 22px; }
 
 /* top bar */
 .top { position: sticky; top: 0; z-index: 30; border-bottom: 5px solid var(--ink); background: linear-gradient(180deg, #FCEF6E 0%, #F9E11B 40%, #F9D41B 72%, #F7BC1E 100%); }
@@ -52,7 +66,8 @@ section { position: relative; padding: var(--pad) 0; }
 .nav a:hover { background: rgba(255,255,255,.55); }
 .icob { width: 46px; height: 46px; flex: none; border: 3px solid var(--ink); border-radius: 14px; background: var(--white); cursor: pointer; display: grid; place-items: center; }
 .icob svg { width: 24px; height: 24px; }
-.icob .off { display: none; } .mute .icob .on { display: none; } .mute .icob .off { display: block; }
+.icob .off { display: none; } .mute #snd .on { display: none; } .mute #snd .off { display: block; }
+.burger { display: none; } .burger[aria-expanded="true"] .on { display: none; } .burger[aria-expanded="true"] .off { display: block; }
 
 /* a character you can press: two pictures on top of each other */
 .toy { position: relative; display: block; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
@@ -97,12 +112,12 @@ section { position: relative; padding: var(--pad) 0; }
 /* character select: the website's own panel and tiles */
 /* the words stand right on the sky: big title, one line under it, then the things to press */
 .sel { gap: clamp(12px, 2.6vh, 34px); } .sel h2 { line-height: 1; } .sel h2 .y { display: block; }
-.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(7px, .8vw, 14px); }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(7px, .8vw, 14px); }
 .tile { position: relative; display: grid; justify-items: center; padding: 3px 3px 7px; border: 3px solid var(--ink); border-radius: 16px; background: radial-gradient(circle at 50% 30%, #FFFFFF 0%, #8FD3FF 55%, #3B9AE6 100%); box-shadow: 0 4px 0 var(--ink); color: var(--ink); cursor: pointer; transition: transform .16s cubic-bezier(.3,1.6,.5,1); }
 .tile:hover { transform: translateY(-3px); } .tile img { width: min(100%, 12.6vh); aspect-ratio: 1.06; object-fit: contain; } .tile b { font: 400 clamp(14px, 1.2vw, 22px)/1.1 "Lilita One", sans-serif; }
 .tile[aria-pressed="true"] { background: radial-gradient(circle at 50% 30%, #FFFDE8 0%, #FFE46B 55%, #F7B500 100%); transform: translateY(-4px); box-shadow: 0 0 0 4px #FFFFFF, 0 8px 0 var(--ink); }
 .tile[aria-pressed="true"]::after { content: ""; position: absolute; right: -7px; top: -9px; width: 27px; height: 27px; border: 3px solid var(--ink); border-radius: 50%; background: #34C759 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 10.500 3.500 3.500L15 7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%; }
-.tile.soon { place-content: center; border-style: dashed; background: rgba(255,255,255,.5); box-shadow: none; cursor: default; } .tile.soon i { font: 400 clamp(30px, 3.4vw, 58px)/1 "Lilita One", sans-serif; } .tile.soon:hover { transform: none; }
+.tile.soon { place-content: center; border-style: dashed; background: rgba(255,255,255,.5); box-shadow: none; cursor: default; } .tile.soon i { font: 400 clamp(30px, 3.4vw, 58px)/1 "Lilita One", sans-serif; } .tile.soon:hover { transform: none; } .tile.soon { grid-column: span 3; grid-auto-flow: column; align-content: center; justify-content: center; align-items: center; gap: 12px; padding: 6px 12px; } .tile.soon b { max-width: 8em; text-align: left; line-height: 1.15; }
 .who { position: absolute; z-index: 5; left: 0; top: 0; padding: 8px 26px 9px; border: 4px solid var(--ink); border-radius: 18px; background: linear-gradient(180deg, #FFDF5E, #F7B500 60%, #EE9F00); box-shadow: inset 0 3px 0 rgba(255,255,255,.55), 0 5px 0 var(--ink); color: #FFFFFF; text-align: center; visibility: hidden; } .who b { display: block; font: 400 clamp(24px, 2.6vw, 46px)/1 "Lilita One", sans-serif; -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; } .who span { font: 700 15px "Figtree", sans-serif; color: var(--ink); }
 .facts { display: flex; flex-wrap: wrap; gap: clamp(10px, 1.6vw, 32px); margin: 0; padding: 0; list-style: none; } .facts li { font-weight: 700; font-size: clamp(14px, 1.1vw, 20px); } .facts b { display: block; font: 400 clamp(32px, min(3.8vw, 6.6vh), 78px)/1 "Lilita One", sans-serif; color: #FFFFFF; -webkit-text-stroke: .15em var(--ink); paint-order: stroke fill; }
 .sel p { margin: 0; max-width: 24em; font-size: clamp(18px, min(1.75vw, 3.1vh), 36px); line-height: 1.38; font-weight: 700; text-wrap: balance; } .sel .pick { gap: clamp(7px, 1.2vh, 14px); } .sel .pick > b { font-size: clamp(18px, min(1.6vw, 2.8vh), 32px); }
@@ -165,7 +180,7 @@ section.flow { padding: var(--pad) 0; }
 .msg.me { grid-template-columns: minmax(0, 1fr) 44px; } .msg.me i { order: 2; } .msg.me p { justify-self: end; border-radius: 16px 16px 4px 16px; background: #FFE98A; } .msg img { width: 150px; margin-top: 5px; border-radius: 10px; }
 .dotsy { display: inline-flex; gap: 5px; padding: 5px 0; } .dotsy u { width: 9px; height: 9px; border-radius: 50%; background: #7C918E; animation: dy 1s infinite; } .dotsy u:nth-child(2) { animation-delay: .15s; } .dotsy u:nth-child(3) { animation-delay: .3s; } @keyframes dy { 40% { transform: translateY(-6px); } }
 .win .f { display: flex; gap: 8px; padding: 11px; border-top: 3px solid var(--ink); background: #0B4F4A; } .win .f span { flex: 1; padding: 9px 13px; border: 3px solid var(--ink); border-radius: 13px; background: #FFFFFF; color: #6A7F7B; font-size: 15px; font-weight: 600; } .win .f b { padding: 8px 18px; border: 3px solid var(--ink); border-radius: 13px; background: var(--gold); color: var(--ink); font: 400 17px "Lilita One", sans-serif; }
-.party { position: relative; } .party { width: min(100%, 520px); margin: 0 auto; } .party > img { position: absolute; z-index: 3; width: 30%; max-width: 230px; } .party > img:nth-of-type(1) { left: -19%; bottom: 40px; } .party > img:nth-of-type(2) { right: -17%; bottom: 66px; } .party > img:nth-of-type(3) { z-index: 1; right: 3%; top: -27%; }
+.party { position: relative; } .party { width: min(100%, 520px); margin: 0 auto; } .party > img { position: absolute; z-index: 3; width: 30%; max-width: 230px; } .party > img:nth-of-type(1) { left: -19%; bottom: 40px; } .party > img:nth-of-type(2) { right: -25%; bottom: 20px; } .party > img:nth-of-type(3) { z-index: 1; right: 3%; top: -27%; }
 
 /* start selling: a 3D stall that shows what you pick */
 .sell { background: radial-gradient(70% 90% at 72% 46%, #FFF6D6 0%, #FFE08A 55%, #FFC93F 100%); color: #3A2A00; overflow: hidden; } .sell .wrap { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(20px, 3.4vw, 60px); align-items: center; }
@@ -177,6 +192,10 @@ section.flow { padding: var(--pad) 0; }
 .stall { position: relative; container-type: inline-size; width: min(118%, 104vh); margin: 0 -9%; justify-self: center; } .stall > img { display: block; width: 100%; height: auto; filter: drop-shadow(0 30px 24px rgba(110,60,0,.28)); }
 #goods img { position: absolute; height: auto; animation: put .5s cubic-bezier(.3,1.35,.5,1) both; } @keyframes put { from { transform: translateY(-16%); opacity: 0; } }
 .sign { position: absolute; left: 28.3%; top: 78.8%; width: 43.4%; height: 11.6%; display: grid; place-items: center; white-space: nowrap; font: 400 calc(min(6.4, 68 / var(--n, 14)) * 1cqw)/1 "Lilita One", sans-serif; color: var(--ink); }
+
+@media (max-width: 640px) and (max-height: 740px) { #c5 p, #c6 > p, #c6 .pick > b, .tile.soon { display: none; } .who { display: none; } .cap h2 { font-size: 29px; } }
+@media (max-width: 400px) { .top .wrap { gap: 8px; width: calc(100% - 24px); } .top .logo { flex: 1; min-width: 0; } .icob { width: 42px; height: 42px; } .top .btn { padding: 6px 11px; font-size: 16px; } }
+.ask1 .in2:has(.ok) #askp { display: none; }
 
 /* plans */
 .plans { background: var(--sky); color: #06283F; } .plans .hd { display: grid; gap: 12px; justify-items: center; text-align: center; } .plans .lead { font-weight: 700; } .plans .tabs { margin-top: 6px; background: #0E6A8F; } .plans .eg { margin: clamp(22px, 3.4vh, 40px) auto 0; max-width: 46em; text-align: center; color: #FFFFFF; opacity: 1; font-size: 15px; }
@@ -192,6 +211,8 @@ section.flow { padding: var(--pad) 0; }
 .early > img { animation: ebq 4.5s ease-in-out infinite; } @keyframes ebq { 0%, 70%, 100% { transform: none; } 76% { transform: translateY(-9px) rotate(-4deg); } 82% { transform: scale(1.04, .95); } 88% { transform: translateY(-4px) rotate(3deg); } 94% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .early::after, .early > img { animation: none; } }
 @media (max-width: 560px) { .early { width: 100%; } .early > img { width: 108px; margin: -48px -8px -9px -16px; } .early .tx { flex: 1; padding: 12px 8px 13px 4px; } .early .tx b { font-size: 25px; } .early .tx span { font-size: 14.5px; } .early .st { padding: 8px 12px; font-size: 13.5px; } .early .st b { font-size: 34px; } }
+.pk { display: flex; flex-direction: column; } .pk .ask { width: 100%; margin-top: auto; } .pk .pts { margin-bottom: clamp(18px, 2.600vh, 28px); }
+.early .st small { font: inherit; white-space: nowrap; }
 .sv { justify-self: start; padding: 5px 12px 6px; border: 3px solid var(--ink); border-radius: 12px; background: #F0432F; color: #FFFFFF; font: 400 18px/1 "Lilita One", sans-serif; margin-right: 8px; display: inline-block; }
 .pk .nt { min-height: 1.5em; margin-top: 4px; font-weight: 700; font-size: 16px; }
 .pk .pts { margin-top: clamp(12px, 2vh, 24px); color: #FFFFFF; font-size: clamp(16px, 1.25vw, 19px); gap: 10px; } .pk .pts .no::before { background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m6 6 8 8M14 6l-8 8' fill='none' stroke='%23D63B3B' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/100%; } .flag { position: absolute; right: 22px; top: -20px; padding: 7px 16px; border: 4px solid var(--ink); border-radius: 14px; background: var(--gold); color: var(--ink); font: 400 18px/1 "Lilita One", sans-serif; }
@@ -210,8 +231,13 @@ section.flow { padding: var(--pad) 0; }
 .qa { border-bottom: 2px solid rgba(255,255,255,.22); } .qa button { width: 100%; display: flex; gap: 16px; justify-content: space-between; align-items: center; padding: 19px 2px; border: 0; background: none; text-align: left; font: 400 23px/1.2 "Lilita One", sans-serif; cursor: pointer; } .qa button::after { content: "+"; color: var(--sun); font-size: 32px; line-height: 1; transition: transform .35s cubic-bezier(.3,1.6,.5,1); } .qa button[aria-expanded="true"]::after { transform: rotate(135deg); }
 .qa div { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(.16,1,.3,1); } .qa div > p { overflow: hidden; min-height: 0; visibility: hidden; transition: visibility .4s; } .qa button[aria-expanded="true"] + div { grid-template-rows: 1fr; } .qa button[aria-expanded="true"] + div > p { visibility: visible; } .qa div > p span { display: block; padding: 0 40px 20px 2px; }
 .last { padding: 0; overflow: hidden; background: #0B4F4A; } .last > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.mail { display: grid; gap: 10px; width: min(560px, 100%); margin: 0 auto; text-align: left; } .mail .ln { display: flex; gap: 10px; } .mail input[type="email"] { flex: 1; min-width: 0; min-height: 58px; padding: 0 18px; border: 4px solid var(--ink); border-radius: 18px; background: #FFFFFF; color: var(--ink); font: 700 18px "Figtree", sans-serif; } .mail input[type="email"]::placeholder { color: #6A7F7B; } .mail input[type="email"]:focus { outline: 4px solid #35C9BC; outline-offset: 1px; } .mail .btn { flex: none; }
+.mail .no2 { position: absolute; left: -9999px; } .mail small { font-size: 14.5px; font-weight: 600; line-height: 1.45; } .mail small a { color: inherit; } .mail .er { min-height: 0; font-weight: 800; color: #FFC9C2; } .mail .er:empty { display: none; } .mail.ok { text-align: center; } .mail.ok b { font: 400 27px/1.15 "Lilita One", sans-serif; }
+.ask1 { width: min(480px, calc(100vw - 28px)); padding: 0; border: 5px solid var(--ink); border-radius: 28px; background: linear-gradient(180deg, #FFFFFF, #E9F6FF); color: var(--ink); overflow: visible; box-shadow: 0 9px 0 var(--ink), 0 30px 60px rgba(3,34,32,.5); } .ask1::backdrop { background: rgba(3,34,32,.7); } .ask1 .in2 { position: relative; padding: 26px 26px 28px; display: grid; gap: 12px; } .ask1 h3 { font-size: 31px; line-height: 1.05; padding-right: 40px; } .ask1 p { font-weight: 600; } .ask1 .duck { position: absolute; right: 10px; top: -96px; width: 138px; height: auto; pointer-events: none; } .ask1 .x { position: absolute; right: 14px; top: 14px; width: 44px; height: 44px; border: 3px solid var(--ink); border-radius: 14px; background: #FFFFFF; font: 400 20px/1 "Lilita One", sans-serif; color: var(--ink); cursor: pointer; } .ask1 .mail { width: 100%; } .ask1 .mail .ln { flex-direction: column; } .ask1 .mail input[type="email"] { flex: none; } .ask1 .mail .er { color: #C42A1E; }
 .last .over { padding: clamp(26px, 3.4vw, 54px) 20px clamp(34px, 4.4vw, 70px); display: grid; justify-items: center; gap: 18px; text-align: center; border-top: 5px solid var(--ink); }
-footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; } footer img { width: 180px; height: auto; }
+footer { padding: clamp(34px, 4vw, 60px) 0 clamp(40px, 4.4vw, 66px); background: var(--deep); font-size: 16px; } footer .wrap { display: grid; grid-template-columns: 1.7fr 1fr 1fr 1fr; gap: 28px clamp(20px, 4vw, 60px); } footer img { width: 210px; height: auto; } .fl { display: grid; gap: 14px; align-content: start; } .fl p { max-width: 21em; } footer nav { display: grid; gap: 2px; align-content: start; justify-items: start; } footer nav b { margin-bottom: 4px; font: 400 19px "Lilita One", sans-serif; color: var(--sun); } footer nav a { padding: 6px 0; color: #E9FBF8; text-decoration: none; } footer nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 760px) { footer .wrap { grid-template-columns: 1fr 1fr; } .fl { grid-column: 1 / 3; } footer nav a { padding: 9px 0; } }
+@media (max-width: 480px) { .last .mail .ln { flex-direction: column; } .last .mail input[type="email"] { flex: none; } }
 
 @media (max-height: 760px) and (min-width: 1001px) { #c0 .btn { min-height: 48px; padding: 6px 22px; font-size: 19px; } .cap .chips button { min-height: 42px; font-size: 16px; padding: 4px 13px; } .cap .sw button { width: 44px; height: 44px; } .cap .pick { gap: 6px; } .cap .pick > b { font-size: 17px; } }
 @media (min-width: 1900px) and (min-height: 1000px) { .cap .btn { min-height: 72px; font-size: 28px; padding: 12px 38px; } .cap .chips button { min-height: 58px; font-size: 24px; padding: 8px 22px; } .cap .sw button { width: 70px; height: 70px; } .cap .pick > b { font-size: 26px; } }
@@ -221,10 +247,14 @@ footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } foote
 }
 @media (min-width: 2200px) and (min-height: 1150px) { .flow > .wrap { zoom: 1.24; } .top .wrap { zoom: 1.15; } }
 @media (max-width: 1000px) {
-  .nav { display: none; } .icob { margin-left: auto; } .dots { display: none; }
+  .hint { display: none; } .tease { justify-self: center; color: #FFFFFF; }
+  .icob { margin-left: auto; } .burger { display: grid; margin-left: 0; } .dots { display: none; }
+  .nav { position: absolute; left: 0; right: 0; top: calc(100% + 5px); margin: 0; padding: 12px 20px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: linear-gradient(180deg, #F9D41B, #F7BC1E); border-bottom: 5px solid var(--ink); box-shadow: 0 18px 30px rgba(3,34,32,.35); visibility: hidden; opacity: 0; transform: translateY(-14px); transition: opacity .18s, transform .22s, visibility 0s .22s; }
+  .nav.open { visibility: visible; opacity: 1; transform: none; transition: opacity .18s, transform .22s; }
+  .nav a { min-height: 52px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 15px; background: #FFFFFF; box-shadow: 0 4px 0 var(--ink); font-size: 19px; } .nav a:last-child { grid-column: 1 / 3; }
   .cap { left: 50%; top: 82px; width: min(640px, calc(100% - 32px)); text-align: center; justify-items: center; gap: 11px; } .cap .chips, .cap .sw, .cap .row, .facts { justify-content: center; }
   #c0 { top: auto; bottom: 26px; } .cap h1 { font-size: clamp(38px, 11vw, 84px); } .cap h2 { font-size: clamp(33px, 8.4vw, 64px); } .cap p { font-size: 17px; line-height: 1.42; }
-  .sel .more { display: none; } .sel h2 .y { display: inline; } #c5 { width: calc(100% - 24px); } .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; width: 100%; } .tile { padding: 1px 1px 5px; border-radius: 12px; } .tile b { font-size: 12.5px; } .tile[aria-pressed="true"]::after { width: 21px; height: 21px; right: -5px; top: -7px; }
+  .sel .more { display: none; } .sel h2 .y { display: inline; } #c5 { width: calc(100% - 24px); } .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; width: 100%; } .tile.soon { grid-column: 1 / 7; padding: 2px 10px 4px; } .tile.soon i { font-size: 24px; } .tile.soon b { max-width: none; } .tile { padding: 1px 1px 5px; border-radius: 12px; } .tile b { font-size: 12.5px; } .tile[aria-pressed="true"]::after { width: 21px; height: 21px; right: -5px; top: -7px; }
   .long { display: none; } .shrt { display: inline; }
   .story .wrap, .faq .wrap, .talk .wrap, .job { grid-template-columns: minmax(0, 1fr); } .story .toyw { max-width: 440px; margin: 0 auto; width: 100%; } .bed { max-width: 460px; width: 100%; margin: 0 auto; }
   .sell .wrap { grid-template-columns: minmax(0, 1fr); } .stall { order: -1; width: 108%; margin: 0 -4%; } .sl { max-width: 620px; margin: 0 auto; } .plans .tabs { width: min(100%, 420px); } .wood .txt .wrap { grid-template-columns: minmax(0, 1fr); } .talk .party { margin-top: 90px; } .party > img { width: 24%; } .party > img:nth-of-type(1) { left: -2%; bottom: auto; top: -84px; } .party > img:nth-of-type(2) { right: 28%; bottom: auto; top: -84px; z-index: 1; } .party > img:nth-of-type(1) { z-index: 1; } .party > img:nth-of-type(3) { right: 0; top: -84px; }
@@ -237,7 +267,7 @@ footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } foote
   .sel { gap: 11px; } .sel .facts { gap: 22px; } #lc, #lt { display: none; } .cap.sel p { font-size: 16.5px; line-height: 1.35; } .sel .pick { gap: 8px; justify-items: center; } .pts, .stp { font-size: 15.5px; text-align: left; gap: 7px; } .stp { grid-template-columns: repeat(3, 1fr); } .stp li { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 4px; font-size: 13px; line-height: 1.2; align-content: start; } .chips { justify-content: center; } .cap.sel .chips button { min-height: 44px; padding: 3px 10px; font-size: 15px; } .sel .nm { grid-template-columns: auto auto; gap: 10px; }
   .pks { grid-template-columns: minmax(0, 1fr); gap: 34px; }
   .sl .chips { justify-content: flex-start; } .sl .pts { font-size: 16.5px; }
-  .hint { display: none; } #c0 .btn { min-height: 52px; font-size: 20px; padding: 8px 20px; }
+  .hint { display: none; } #c0 .btn { min-height: 50px; font-size: 18px; padding: 8px 15px; } #c0 .row { flex-wrap: nowrap; gap: 10px; } .tease { justify-self: center; color: #FFFFFF; font-size: 16px; }
   .steps { grid-template-columns: minmax(0, 1fr); gap: 26px; } .steps li { grid-template-columns: 92px 1fr; justify-items: start; text-align: left; gap: 4px 18px; } .steps .ic { width: 88px; height: 88px; grid-row: 1 / 3; } .steps .ic img { width: 54px; } .steps h3 { align-self: end; }
   .steps::before, .steps .run { left: 40px; right: auto; top: 6%; bottom: 10%; width: 8px; height: auto; } .steps .run { transform-origin: 50% 0; transform: scaleY(0); }
   .tabs:not(.two) { grid-template-columns: 1fr 1fr; } .tabs:not(.two)::before { width: calc((100% - 12px) / 2); bottom: auto; height: 58px; transform: translate(calc(var(--kx, 0) * 100%), calc(var(--ky, 0) * 100%)); }
@@ -249,9 +279,10 @@ footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } foote
 <body>
 <header class="top"><div class="wrap">
   <a class="logo" href="#top"><img src="img/logo.webp" width="660" height="131" alt="Boxedables"></a>
-  <nav class="nav" aria-label="Sections"><a href="#yours" data-go="4">Make it yours</a><a href="#characters" data-go="5">Characters</a><a href="#how">How it works</a><a href="#shelf">Community</a><a href="#sell">Sell yours</a><a href="#plans">Plans</a><a href="#faq">Questions</a></nav>
+  <nav class="nav" id="nav" aria-label="Sections"><a href="#yours" data-go="4">Make it yours</a><a href="#characters" data-go="5">Characters</a><a href="#how">How it works</a><a href="#sell">Sell yours</a><a href="#plans">Plans</a><a href="#shelf">Community</a><a href="#faq">Questions</a></nav>
   <button class="icob" id="snd" type="button" aria-label="Click sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0B3B38" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z" fill="#0B3B38"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5M21 9.500l-5 5"/></svg></button>
   <a class="btn green sm" href="/customize">Customize<span class="long">&nbsp;yours</span></a>
+  <button class="icob burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="#0B3B38" stroke-width="3.2" stroke-linecap="round"><path class="on" d="M4.500 7h15M4.500 12h15M4.500 17h15"/><path class="off" d="m6 6 12 12M18 6 6 18"/></svg></button>
 </div><i class="bar" id="bar"></i></header>
 
 <main id="top">
@@ -261,7 +292,7 @@ footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } foote
   <div class="tagline" id="t1"><i></i><b>Your switch</b></div><div class="tagline" id="t2"><i></i><b>Clear front sheet</b></div><div class="tagline l" id="t3"><i></i><b>Lid clicks on</b></div><div class="tagline" id="t4"><i></i><b>Leans back a little</b></div>
   <div class="who" id="who"><b></b><span></span></div>
 
-  <div class="cap" id="c0"><h1 class="out">Cute collectibles in boxes that <span class="y">click</span></h1><p>Pick a character, style its box and 3D print it at home. Collect them, gift them, or start selling yours.</p><div class="row"><a class="btn" href="/customize">Start customizing</a><a class="btn white" href="#teaser">Watch the teaser</a></div></div>
+  <div class="cap" id="c0"><h1 class="out">Cute collectibles in boxes that <span class="y">click</span></h1><p>Pick a character, style its box and 3D print it at home. Collect them, gift them, or start selling yours.</p><div class="row"><a class="btn" href="/customize">Start customizing</a><a class="btn white" href="#plans">See plans</a></div><a class="tease" href="#teaser"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#0B3B38"/><path d="M8 6.200v7.600l6-3.800Z" fill="#FFFFFF"/></svg>Watch the 30 second teaser</a></div>
   <div class="cap sel" id="c1"><h2 class="out">Meet <span class="y">Quack</span></h2><p>A 3D printed character in his own little box.</p><ul class="pts"><li>Printed in color, no painting needed</li><li>Put any name on the box</li><li>Fits in your hand</li></ul></div>
   <div class="cap sel" id="c2"><h2 class="out">He really <span class="y">clicks</span></h2><p>There’s a keyboard switch under him. Press him down and he clicks like a key.</p><ul class="pts"><li>Works with any MX-style keyboard switch</li><li>You add your own switch</li></ul></div>
   <div class="cap sel" id="c3"><h2 class="out">Change his <span class="y">mood</span></h2><p>Same character, different face.</p><div class="pick"><b>Choose a mood</b><span id="mood" hidden></span><div class="chips" id="faces" role="group" aria-label="Mood"></div></div></div>
@@ -269,7 +300,7 @@ footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } foote
     <div class="pick"><b id="lc">Box color</b><div class="sw" id="sw" role="group" aria-labelledby="lc"></div></div>
     <div class="pick"><b id="lt">Box texture</b><div class="chips" id="tx" role="group" aria-labelledby="lt"></div></div>
     <div class="pick nm"><b>Name on the box</b><span class="fld" id="nmf">Quack</span></div></div>
-  <div class="cap sel" id="c5"><h2 class="out">Collect them <span class="y">all</span></h2><p>Every one has a name and a face of its own. Tap one to see it.</p><div class="tiles" id="tiles" role="group" aria-label="Characters"></div><p class="more">New ones to collect every month.</p></div>
+  <div class="cap sel" id="c5"><h2 class="out">Collect them <span class="y">all</span></h2><p>Every one has a name and a face of its own. Tap one to see it.</p><div class="tiles" id="tiles" role="group" aria-label="Characters"></div></div>
   <div class="cap sel" id="c6"><h2 class="out">Add a <span class="y">display box</span></h2><p>A window box to show him off on your desk.</p>
     <ol class="stp" id="stp"><li>Put the character inside</li><li>Slide in the clear front</li><li>Press the lid on</li></ol>
     <div class="pick"><b id="ld">Choose the colors</b><div class="sw duo" id="duo" role="group" aria-labelledby="ld"></div></div></div>
@@ -307,16 +338,16 @@ footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } foote
   <div class="stall" id="stall"><img src="img/stall.webp" width="1480" height="1150" alt="A market stall with your characters on the counter"><div id="goods"></div><b class="sign" id="sign"></b></div>
 </div></section>
 
+<section class="flow plans" id="plans"><div class="wrap">
+  <div class="hd rv"><h2 class="out">Pick your <span class="y">plan</span></h2><p class="lead">Print for yourself, or print to sell.</p><div class="tabs two" id="bill" role="group" aria-label="Billing"></div><div class="early" id="early"><img src="img/Quack0.webp" width="760" height="760" alt=""><div class="tx"><b id="ebt"></b><span id="ebs"></span></div><div class="st" id="ebn"></div></div></div>
+  <div class="pks"><div class="pk mk rv"><h3 class="out">Maker</h3><p class="for">Print for yourself and as gifts</p><p class="pr"><b id="pm"></b><s id="pmo"></s><span id="pmu"></span></p><p class="nt" id="pmn"></p><ul class="pts"><li>Every character, box and texture</li><li>Display boxes and storage trays</li><li>New characters to collect every month</li><li>Keep every file you download</li><li class="no">No license to sell</li></ul><button class="btn ask" type="button" data-ask="Maker">Tell me when it opens</button></div>
+  <div class="pk cm rv"><b class="flag">For sellers</b><h3 class="out">Commercial</h3><p class="for">Print and sell, online or at markets</p><p class="pr"><b id="pc"></b><s id="pco"></s><span id="pcu"></span></p><p class="nt" id="pcn"></p><ul class="pts"><li>Everything in Maker</li><li><b>License to sell the toys you print</b></li><li>License card with your shop name</li><li>A license number buyers can check</li><li>Valid while your plan is active</li></ul><button class="btn ask" type="button" data-ask="Commercial">Tell me when it opens</button></div></div>
+  <p class="eg rv">Plans open at launch. You can sell prints while your Commercial plan is active. The files can’t be shared or sold.</p>
+</div></section>
+
 <section class="flow lics" id="license"><div class="wrap"><h2 class="out rv">Is that seller <span class="y">official?</span></h2><p class="lead rv">Commercial members get a license card with a number. Anyone can type it in on the website and see if it’s still valid.</p>
   <div class="chk rv"><div class="in" id="licn"></div><button class="btn" type="button" id="licb">Check</button></div>
   <div class="lcard rv" id="lcard"><div><img src="img/lic.webp" width="1000" height="571" alt="Example of a Boxedables license card"><i class="shine"></i><b class="stamp">Valid!</b></div></div><p class="eg">Example license</p></div></section>
-
-<section class="flow plans" id="plans"><div class="wrap">
-  <div class="hd rv"><h2 class="out">Pick your <span class="y">plan</span></h2><p class="lead">Print for yourself, or print to sell.</p><div class="tabs two" id="bill" role="group" aria-label="Billing"></div><div class="early" id="early"><img src="img/Quack0.webp" width="760" height="760" alt=""><div class="tx"><b id="ebt"></b><span id="ebs"></span></div><div class="st" id="ebn"></div></div></div>
-  <div class="pks"><div class="pk mk rv"><h3 class="out">Maker</h3><p class="for">Print for yourself and as gifts</p><p class="pr"><b id="pm"></b><s id="pmo"></s><span id="pmu"></span></p><p class="nt" id="pmn"></p><ul class="pts"><li>Every character, box and texture</li><li>Display boxes and storage trays</li><li>New characters to collect every month</li><li>Keep every file you download</li><li class="no">No license to sell</li></ul></div>
-  <div class="pk cm rv"><b class="flag">For sellers</b><h3 class="out">Commercial</h3><p class="for">Print and sell, online or at markets</p><p class="pr"><b id="pc"></b><s id="pco"></s><span id="pcu"></span></p><p class="nt" id="pcn"></p><ul class="pts"><li>Everything in Maker</li><li><b>License to sell the toys you print</b></li><li>License card with your shop name</li><li>A license number buyers can check</li><li>Valid while your plan is active</li></ul></div></div>
-  <p class="eg rv">Plans open at launch. You can sell prints while your Commercial plan is active. The files can’t be shared or sold.</p>
-</div></section>
 
 <section class="wood" id="shelf"><div class="pn2"><img id="wd0" src="img/shelfw.webp" alt="A wooden 3D shelf with saved Boxedables under small lights"><img id="wd1" class="off" src="img/commw.webp" alt="The community shelf with designs by members">
   <div class="txt"><div class="wrap"><div><h2 class="out" id="wdt">Show off your <span class="y">collection</span></h2><p class="lead" id="wdp">Every design you save stands on your own 3D shelf. There’s room for 300.</p></div><div class="tabs two" id="shelves" role="group" aria-label="Shelf"></div></div></div></div></section>
@@ -338,9 +369,16 @@ footer { padding: 30px 0 44px; background: var(--deep); font-size: 16px; } foote
 
 <section class="flow faq" id="faq"><div class="wrap"><h2 class="rv">Good <span class="y">questions</span></h2><div id="qas"></div></div></section>
 
-<section class="last" id="last"><img src="img/thumb.webp" width="1920" height="1080" loading="lazy" alt="Boxedables characters flying out of their boxes under a claw"><div class="over"><h2 class="out rv">Which one is <span class="y">yours?</span></h2><p class="lead">Start your collection, or fill your own shop.</p><a class="btn rv" href="/customize">Start customizing</a></div></section>
+<section class="last" id="last"><img src="img/thumb.webp" width="1920" height="1080" loading="lazy" alt="Boxedables characters flying out of their boxes under a claw"><div class="over"><h2 class="out rv">Which one is <span class="y">yours?</span></h2><p class="lead">Leave your email and we’ll tell you the moment Boxedables opens.</p><form class="mail rv" data-from="end" novalidate></form></div></section>
 </main>
-<footer><div class="wrap"><img src="img/logo.webp" width="660" height="131" alt="Boxedables"><span>Original designs by Obunaga3D</span></div></footer>
-<script src="/show.js?v=0aba7267"></script>
+<footer><div class="wrap">
+  <div class="fl"><img src="img/logo.webp" width="660" height="131" alt="Boxedables"><p>Cute collectibles in boxes that click. Original designs by Obunaga3D.</p></div>
+  <nav aria-label="Website"><b>Website</b><a href="#how">How it works</a><a href="#plans">Plans</a><a href="#license">Check a license</a><a href="#faq">Questions</a></nav>
+  <nav aria-label="Follow"><b>Follow</b><a href="https://www.instagram.com/obunaga3d/" target="_blank" rel="noopener">Instagram</a><a href="https://www.patreon.com/c/OBUNAGA3D" target="_blank" rel="noopener">Patreon</a><a href="https://makerworld.com/en/@OBUNAGA3D" target="_blank" rel="noopener">MakerWorld</a></nav>
+  <nav aria-label="Legal"><b>The small print</b><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="https://www.instagram.com/obunaga3d/" target="_blank" rel="noopener">Contact us</a></nav>
+</div></footer>
+<dialog class="ask1" id="ask1" aria-labelledby="askt"><div class="in2"><img class="duck" src="img/Quack0.webp" width="760" height="760" alt=""><button class="x" type="button" id="askx" aria-label="Close">✕</button><h3 id="askt">Tell me when it opens</h3><p id="askp"></p><form class="mail" data-from="plans" novalidate></form></div></dialog>
+<script src="/firebase-config.js"></script>
+<script src="/show.js?v=5b72ae3d"></script>
 </body>
 </html>

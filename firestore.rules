@@ -192,6 +192,19 @@ service cloud.firestore {
       allow delete: if isAdmin() || (signedIn() && id == me());
     }
 
+    // "Tell me when it opens" on the landing page: anyone can add their email, only admins can see or delete the list
+    match /waitlist/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['email', 't', 'from', 'plan'])
+        && request.resource.data.keys().hasAll(['email', 't'])
+        && request.resource.data.email is string && request.resource.data.email.size() <= 120
+        && request.resource.data.email.matches('[^@ ]+@[^@ ]+[.][^@ ]+')
+        && request.resource.data.t is int && request.resource.data.t < nowMs() + 86400000
+        && request.resource.data.get('from', '') in ['', 'plans', 'end']
+        && request.resource.data.get('plan', '') in ['', 'Maker', 'Commercial'];
+      allow read, delete: if isAdmin();
+      allow update: if false;
+    }
+
     // anything else: closed
     match /{path=**} {
       allow read, write: if false;

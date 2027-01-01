@@ -13,6 +13,7 @@ import base64, hashlib, pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FB = "https://www.gstatic.com/firebasejs/10.14.1/"
 HEAD = (
+    '<link rel="icon" href="/icon.png" type="image/png">\n'
     f'<script src="{FB}firebase-app-compat.js"></script>\n'
     f'<script src="{FB}firebase-auth-compat.js"></script>\n'
     f'<script src="{FB}firebase-firestore-compat.js"></script>\n'

@@ -1,12 +1,12 @@
 """Frames in v/ -> two small videos. Left half: the picture (black where empty). Right half: how solid each pixel is. show.js joins them again."""
-import glob,json,subprocess,sys
+import glob,os,json,subprocess,sys
 from PIL import Image
 import numpy as np
 B=Image.open('k/board.webp').convert('RGBA'); L=lambda n:Image.open(f'v/{n}.webp').convert('RGBA')
 def names(p): return sorted(x[2:-5] for x in glob.glob(f'v/{p}[0-9][0-9][0-9].webp'))
 def comp(n):
     if n[0]=='h': c=Image.new('RGBA',(1400,1900)); c.alpha_composite(B,(150,750)); c.alpha_composite(L(n)); return c
-    c=(L('b'+n[1:]) if n[0]=='l' else B).copy(); c.alpha_composite(L(n)); return c
+    c=(L('b'+n[1:]) if n[0]=='l' else L('b'+n) if os.path.exists(f'v/b{n}.webp') else B).copy(); c.alpha_composite(L(n)); return c
 def make(out,ns):
     bb=None
     for n in ns: b=comp(n).getchannel('A').point(lambda v:255*(v>6)).getbbox(); bb=b if bb is None else (min(bb[0],b[0]),min(bb[1],b[1]),max(bb[2],b[2]),max(bb[3],b[3]))

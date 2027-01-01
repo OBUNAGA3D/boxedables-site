@@ -3,7 +3,7 @@
   var $ = function (i) { return document.getElementById(i); }, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; }, mix = function (a, b, t) { return a + (b - a) * t; };
   var seg = function (v, a, b) { return clamp((v - a) / (b - a), 0, 1); }, ease = function (t) { return t * t * (3 - 2 * t); }, out = function (t) { return 1 - Math.pow(1 - t, 3); };
-  var KIND = { Rocco: 'gorilla', Quack: 'duck', Bluebell: 'cat', Finn: 'shark', Taro: 'hippo', Nugget: 'chicken', Mochi: 'mouse', Peanut: 'elephant', Mallow: 'polar bear', Churro: 'capybara', Pebble: 'rhino' };
+  var KIND = { Rocco: 'gorilla', Quack: 'duck', Bluebell: 'cat', Finn: 'shark', Taro: 'hippo', Nugget: 'chicken', Mochi: 'mouse', Peanut: 'elephant', Mallow: 'polar bear', Churro: 'capybara', Pebble: 'rhino', Domino: 'cow' };
 
   // ---------- the click: same recipe as the customizer ----------
   var ctx = null, buf = null, sound = true;
@@ -48,7 +48,7 @@
   function grp(k) { return k === 'board' ? 'board' : /^[bhrld]\d\d$/.test(k) ? k.charAt(0) : /^dv/.test(k) ? 'd' : /^t[ev\d]/.test(k) ? 't' : /^[cpz][A-Z]/.test(k) ? 'c' : 'q'; }
   var FACE = ['Grumpy', 'Sleepy', 'Angry', 'Surprised', 'Side-eye', 'Asleep'], MOODS = ['grumpy', 'sleepy', 'angry', 'surprised', 'side-eye', 'asleep'], TEX = ['Waves', 'Bricks', 'Honeycomb', 'Knitted', 'Smooth'];
   var COL = [['Blue', '#2F62DB'], ['Pink', '#FF7E9E'], ['Lime', '#A6D93B'], ['Purple', '#7A4CC9'], ['Red', '#E5484D']], LOOKS = [[0, 0], [1, 0], [1, 2], [2, 4], [2, 1], [3, 3], [4, 1]];
-  var CAST = ['Quack', 'Rocco', 'Bluebell', 'Finn', 'Mochi', 'Nugget', 'Taro', 'Peanut', 'Mallow', 'Churro', 'Pebble'];
+  var CAST = ['Quack', 'Rocco', 'Bluebell', 'Finn', 'Mochi', 'Nugget', 'Taro', 'Peanut', 'Mallow', 'Churro', 'Pebble', 'Domino'];
   var DUO = [['Orange and cream', '#FF8A3D', '#F7E3BF', 'd33'], ['Teal and yellow', '#12908A', '#F9C22B', 'dv0'], ['Purple and pink', '#7A4CC9', '#FF7E9E', 'dv1'], ['White and blue', '#F4F4F2', '#2F62DB', 'dv2']];
   var TRAY = [['Rounded', 't35'], ['Keycap', 'tv0'], ['Fence', 'tv1'], ['Egg', 'tv2'], ['Crate', 'tv3'], ['Classic', 'tv4']];
   var LIST = ['up', 'dn', 'fAsleep'], i, j, dirty = true;
@@ -140,20 +140,21 @@
   DUO.forEach(function (c, k) { dot($('duo'), c[0], c[1], c[2], function () { choose('duo', k); if (cur < B.disp + 1.4) go(B.disp + 1.5); }); });
   chips($('trays'), TRAY.map(function (t) { return t[0]; }), function (k) { choose('tray', k); if (cur < B.tray + 1.25) go(B.tray + 1.4); });
   CAST.forEach(function (n, k) { var b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.setAttribute('aria-pressed', String(!k)); b.innerHTML = '<img src="img/' + n + '0.webp" alt=""><b></b>'; b.lastChild.textContent = n; b.addEventListener('click', function () { choose('cast', k); if (sound) click(); }); $('tiles').appendChild(b); });
-  $('tiles').insertAdjacentHTML('beforeend', '<div class="tile soon"><i>?</i><b>Soon</b></div>');
+  $('tiles').insertAdjacentHTML('beforeend', '<div class="tile soon"><i>?</i><b>New ones every month</b></div>');
   CH.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.title = c[0]; b.setAttribute('aria-label', c[0]); b.addEventListener('click', function () { go(c[1]); }); $('dots').appendChild(b); });
 
   // ---------- layout ----------
   var show = $('show'), pin = $('pin'), cv = $('cv'), g = cv.getContext('2d'), stage = $('stage'), W, H, T, wide, beat, u, fx, fy, ox, oy, right0, cur = 0, goal = 0, mx = 0, my = 0, px = 0, py = 0;
   function size() {
+    ['t1', 't2', 't3', 't4'].forEach(function (k) { var t = $(k), b = t.children[1]; t._w = Math.max(t.offsetWidth, b.offsetLeft + b.offsetWidth); });
     W = pin.clientWidth; H = pin.clientHeight; wide = W > 1000; T = show.offsetTop; beat = (show.offsetHeight - H) / B.end; 
     right0 = wide ? $('c1').offsetLeft + $('c1').offsetWidth + 10 : 0;
     dirty = true;
   }
   // the camera: what to look at (center x, y and height, in frame units) for each part. The whole square board always fits
-  var VIEW = { hero: [570, 612, 1070], stand: [570, 812, 668], lift: [578, 772, 780], cast: [570, 812, 690], disp: [612, 774, 800], tray: [570, 806, 700] };
+  var VIEW = { hero: [570, 612, 1070], stand: [570, 812, 668], lift: [578, 772, 780], cast: [570, 812, 690], disp: [600, 745, 760], tray: [570, 806, 700] };
   function view(n) {
-    var v = VIEW[n], s = wide ? Math.min((H - 76) * 0.95 / v[2], (W - 44 - right0) / 930) : Math.min(W * 0.985 / 911, H * 0.36 / 606);
+    var v = VIEW[n], s = wide ? Math.min((H - 76) * 0.95 / v[2], (W - 44 - right0) / 930) : Math.min(W * 0.985 / 911, H * 0.36 / 606) * (n === 'disp' ? 0.88 : 1);
     var x = wide ? (right0 + W - 44) / 2 : W / 2, y = wide ? 76 + (H - 76) / 2 : n === 'hero' ? H * 0.6 - (1147 - v[1]) * s : H * 0.75 + (v[1] - 844) * s;
     return [s, x, y, v[0], v[1]];
   }
@@ -180,7 +181,7 @@
     vis(e, v > 0.01); if (v <= 0.01) return; css(e, 'opacity', v); css(e, 'transform', 'translate3d(' + (wide ? '0' : '-50%') + ',' + (id === 'c0' && !wide ? -y : y) + 'px,0)'); css(e, 'pointerEvents', v > 0.6 ? 'auto' : 'none');
   }
   var SX = function (x) { return ox + x * u; }, SY = function (y) { return oy + y * u; };
-  function tag(id, v, x, y) { var t = $(id); vis(t, v > 0.01); if (v <= 0.01) return; css(t, 'opacity', v); var left = t.classList.contains('l'); t.style.transform = 'translate3d(' + SX(x) + 'px,' + SY(y) + 'px,0) translate(' + (left ? '-100%' : '0') + ',-50%)'; t.children[0].style.transform = 'scaleX(' + v + ')'; t.children[1].style.transform = 'scale(' + (0.7 + v * 0.3) + ')'; }
+  function tag(id, v, x, y) { var t = $(id); vis(t, v > 0.01); if (v <= 0.01) return; css(t, 'opacity', v); var left = t.classList.contains('l'), tx = SX(x); if (!wide && !left) tx = Math.min(tx, W - 8 - (t._w || t.offsetWidth)); t.style.transform = 'translate3d(' + tx + 'px,' + SY(y) + 'px,0) translate(' + (left ? '-100%' : '0') + ',-50%)'; t.children[0].style.transform = 'scaleX(' + v + ')'; t.children[1].style.transform = 'scale(' + (0.7 + v * 0.3) + ')'; }
   function show1(now) {
     var c = cur, film = null, fr = 0, key = 'up', dy = 0, sx = 0, sy = 0, al = 1, q, k, up = 0, a;
     idle = '';
@@ -203,7 +204,7 @@
     var part = function (o, f) { return o === HAND ? 'h' : f < AT.l[0] ? 'r' : f < AT.d[0] ? 'l' : f < AT.t[0] ? 'd' : 't'; }, vid = false, hd = $('hd');
     if (G && c > B.lift) HAND.rest(); if (film) { film.go(fr); film.use(); vid = !!G && film.ok && film.have >= 0 && gv._o === film && part(film, film.have) === part(film, fr); }
     else { if (c < B.lift) HAND.go(AT.h[1] - 1); SHOW.go(c < B.spin + 0.5 ? AT.r[0] + 1 : c < B.lift + 0.1 ? AT.l[0] + 1 : c < B.disp + 0.6 ? AT.l[0] + 1 : AT.t[0]); if (c > B.yours && c < B.disp) SHOW.go(AT.d[0]); }
-    var poster = film === HAND && !vid && (G || c < 0.9); vis(hd, poster); vis(gv, vid); if (!vid && !poster) still(key && key !== '' ? key : c < B.tray - 0.1 ? 'd33' : 't35'); vis(cv, !vid && !poster && drawn !== ''); vis($('bd'), !vid && !poster);
+    var poster = film === HAND && !vid && (G || c < 0.9); vis(hd, poster); vis(gv, vid); if (!vid && !poster) still(key && key !== '' ? key : c < B.tray - 0.1 ? 'd33' : 't35'); vis(cv, !vid && !poster && drawn !== ''); vis($('bd'), !vid && !poster && !/^d[3v]/.test(drawn));
     css(cv, 'transform', sx || dy ? 'translate3d(0,' + dy + 'px,0) scale(' + (sx || 1) + ',' + (sy || 1) + ')' : 'none'); css(cv, 'opacity', al);
     var enter = calm ? 1 : out(seg(now - born, 60, 800)), jx = wide ? px * -9 : 0, jy = wide ? py * -5 : 0;
     stage.style.transform = 'translate3d(' + (ox + jx) + 'px,' + (oy + jy - (1 - enter) * 90) + 'px,0) scale(' + u + ')';
@@ -260,7 +261,7 @@ wood();
   function msg(m, body) { return '<div class="msg' + (m[2] ? ' me' : '') + '"><i style="background-image:url(img/' + m[0] + '0.webp)"></i><p><b>' + m[0] + '</b>' + body + '</p></div>'; }
   function say() { var box = $('chat1'), m = CT[cn++ % CT.length]; box.insertAdjacentHTML('beforeend', msg(m, '<span class="dotsy"><u></u><u></u><u></u></span>')); var e = box.lastChild; setTimeout(function () { e.outerHTML = msg(m, m[1]).replace('class="msg', 'style="animation:none" class="msg'); while (box.children.length > 7) box.removeChild(box.firstChild); }, 850); }
   if (calm) $('chat1').innerHTML = CT.slice(0, 5).map(function (m) { return msg(m, m[1]); }).join('');
-  else { new IntersectionObserver(function (x) { talkOn = x[0].isIntersecting; }, { threshold: 0.3 }).observe($('chat1')); setInterval(function () { if (talkOn && !document.hidden) say(); }, 2100); }
+  else { $('chat1').innerHTML = CT.slice(0, 3).map(function (m) { return msg(m, m[1]).replace('class="msg', 'style="animation:none" class="msg'); }).join(''); cn = 3; new IntersectionObserver(function (x) { talkOn = x[0].isIntersecting; }, { threshold: 0.3 }).observe($('chat1')); setInterval(function () { if (talkOn && !document.hidden) say(); }, 2100); }
 
   // the shop: pick what to sell and it lands on the counter; the name goes on the sign
   var GOODS = [['Characters', 'a', ['Put your customer\u2019s name on the box', 'See print time and filament before you print', 'Your license card shows you\u2019re an official seller']],
@@ -278,7 +279,7 @@ wood();
   // plans in dollars: [a month, a year, early bird year]. When the early bird is over, set EARLY to false: the normal prices come back everywhere
   var EARLY = true, SEATS = 50, COST = { m: [15, 120, 65], c: [22, 180, 100] }, setB = tabs($('bill'), ['Monthly', 'Yearly'], bill);
   function bill(k) {
-    setB(k); $('early').hidden = !EARLY; $('ebt').textContent = k ? 'Early bird price!' : 'Psst, early bird!'; $('ebs').textContent = k ? 'Almost half off your first year.' : 'Yearly plans are almost half off right now.'; $('ebn').innerHTML = 'First <b>' + SEATS + '</b> people'; $('plans').classList.toggle('eb', EARLY && k === 1);
+    setB(k); $('early').hidden = !EARLY; $('ebt').textContent = k ? 'Early bird price!' : 'Psst, early bird!'; $('ebs').textContent = k ? 'Almost half off your first year.' : 'Yearly plans are almost half off right now.'; $('ebn').innerHTML = 'First <b>' + SEATS + '</b><small>on each plan</small>'; $('plans').classList.toggle('eb', EARLY && k === 1);
     [['m', 'pm'], ['c', 'pc']].forEach(function (x) {
       var c = COST[x[0]], e = EARLY && k === 1, p = e ? c[2] : c[k]; $(x[1]).textContent = '$' + p; $(x[1] + 'o').textContent = e ? '$' + c[1] : ''; $(x[1] + 'u').textContent = e ? 'first year' : k ? 'a year' : 'a month';
       $(x[1] + 'n').innerHTML = e ? '<b class="sv">Save $' + (c[1] - c[2]) + '</b>Later it\u2019s $' + c[1] + ' a year.' : k ? 'That\u2019s $' + +(c[1] / 12).toFixed(2) + ' a month. You save $' + (c[0] * 12 - c[1]) + '.' : 'Billed every month.';
@@ -293,13 +294,55 @@ wood();
   if (!calm) lc.addEventListener('pointermove', function (e) { var r = lc.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; li.style.setProperty('--rx', (x - 0.5) * 22); li.style.setProperty('--ry', (0.5 - y) * 16); li.style.setProperty('--sh', 130 - x * 190); });
   lc.addEventListener('pointerleave', function () { li.style.setProperty('--rx', 0); li.style.setProperty('--ry', 0); });
 
+  // ---------- the menu on small screens ----------
+  (function () {
+    var b = $('burger'), n = $('nav'); function set(v) { n.classList.toggle('open', v); b.setAttribute('aria-expanded', String(v)); b.setAttribute('aria-label', v ? 'Close the menu' : 'Menu'); }
+    b.addEventListener('click', function () { set(!n.classList.contains('open')); });
+    n.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.top')) set(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && n.classList.contains('open')) { set(false); b.focus(); } });
+  })();
+
+  // ---------- "Tell me when it opens": the email goes to the waiting list (Admin > Email list) ----------
+  // OPEN = false turns every button that leads to the customizer into this box (use it when the page is public and the customizer isn't)
+  var OPEN = true, MAIL = /^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$/, asked = '', askd = $('ask1');
+  function sendMail(mail, from) {
+    var F = window.BOXEDABLES_FIREBASE; if (!F) return Promise.reject();
+    return fetch('https://firestore.googleapis.com/v1/projects/' + F.projectId + '/databases/(default)/documents/waitlist?key=' + F.apiKey, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: { email: { stringValue: mail }, t: { integerValue: String(Date.now()) }, from: { stringValue: from }, plan: { stringValue: asked } } }) }).then(function (x) { if (!x.ok) throw x.status; });
+  }
+  [].forEach.call(document.querySelectorAll('form.mail'), function (f) {
+    f.innerHTML = '<div class="ln"><input type="email" name="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="Your email" aria-label="Your email" required><button class="btn" type="submit">Tell me!</button></div><input class="no2" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true"><small class="er" role="alert"></small><small>A few emails about the opening, nothing else. You can stop them any time. <a href="/privacy">Privacy</a></small>';
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); var i = f.elements.email, b = f.querySelector('button'), er = f.querySelector('.er'), v = i.value.trim(); er.textContent = '';
+      if (!MAIL.test(v) || v.length > 120) { er.textContent = 'Please check your email address.'; i.focus(); return; }
+      function done() { f.classList.add('ok'); f.innerHTML = '<b role="status">You\u2019re on the list!</b><small>We\u2019ll email you when Boxedables opens.</small>'; click(); }
+      if (f.elements.site.value) return done();   // filled in by a robot
+      b.disabled = true; b.textContent = 'Sending\u2026';
+      sendMail(v.toLowerCase(), f.dataset.from).then(done, function () { b.disabled = false; b.textContent = 'Tell me!'; er.textContent = 'That didn\u2019t work. Please try again in a moment.'; });
+    });
+  });
+  function ask(p) {
+    asked = p || ''; $('askp').textContent = asked ? 'You picked ' + asked + '. Leave your email and we\u2019ll tell you the moment it opens' + (EARLY ? ', while the early bird price is still there.' : '.') : 'The customizer isn\u2019t open yet. Leave your email and we\u2019ll tell you the moment it is.';
+    if (askd.showModal) askd.showModal(); else askd.setAttribute('open', ''); var i = askd.querySelector('input'); if (i) i.focus({ preventScroll: true });
+  }
+  function unask() { if (askd.close) askd.close(); else askd.removeAttribute('open'); }
+  $('askx').addEventListener('click', unask); askd.addEventListener('click', function (e) { if (e.target === askd) unask(); });
+  [].forEach.call(document.querySelectorAll('[data-ask]'), function (b) { b.addEventListener('click', function () { ask(b.dataset.ask); }); });
+  if (!OPEN) [].forEach.call(document.querySelectorAll('a.btn[href$="/customize"]'), function (a) { a.textContent = a.classList.contains('sm') ? 'Tell me' : 'Tell me when it opens'; a.setAttribute('role', 'button'); a.addEventListener('click', function (e) { e.preventDefault(); ask(''); }); });
+
   // questions
   [['Do I get a printed toy or files?', 'Files. You design your Boxedable on the website, download it, and print it on your own 3D printer.'],
    ['Which switch do I need?', 'Any MX-style keyboard switch. The switch isn\u2019t included, so pick the click you like best.'],
    ['Do I need a multi-color printer?', 'That\u2019s the easiest way. The files come with the colors already set. Every character uses up to 4 filaments in its standard colors, and the box adds the colors you choose.'],
-   ['Which slicer can I use?', 'Bambu Studio, OrcaSlicer, Creality Print and Snapmaker Orca open the files with their colors. You also get STL files for other slicers.'],
+   ['How big is one?', 'About 42 mm wide and 48 mm tall, or 1.7 by 1.9 inches. It fits in your hand.'],
+   ['Which slicer can I use?', 'Bambu Studio and OrcaSlicer open the files with their colors. Creality Print and Snapmaker Orca use the same kind of file. You also get STL files for other slicers.'],
+   ['Does it work on my phone?', 'Yes, you can design on your phone. To print, open the files in your slicer, usually on a computer.'],
    ['Can I sell what I print?', 'Yes, with a Commercial plan. You can sell the toys you print at markets, in your shop or online. The files can\u2019t be shared or sold.'],
-   ['When does it launch?', 'Soon. We\u2019re finishing the last characters now.']].forEach(function (x, i) {
+   ['What is the early bird price?', 'A lower price for your first year. The first ' + SEATS + ' people on each plan get it. After the first year, it\u2019s the normal price.'],
+   ['What happens when my plan ends?', 'You keep every file you downloaded. To download new ones, you renew. Selling prints needs an active Commercial plan.'],
+   ['Can I get a refund?', 'Yes, within 14 days, as long as you haven\u2019t downloaded anything yet. After your first download we can\u2019t give a refund.'],
+   ['When does it launch?', 'Soon. We\u2019re finishing the last characters now. Leave your email and we\u2019ll tell you.']].forEach(function (x, i) {
     var d = document.createElement('div'), b = document.createElement('button'), a = document.createElement('div'); d.className = 'qa rv'; b.type = 'button'; b.textContent = x[0]; b.setAttribute('aria-expanded', String(!i)); a.innerHTML = '<p><span></span></p>'; a.firstChild.firstChild.textContent = x[1];
     b.addEventListener('click', function () { b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true')); }); d.appendChild(b); d.appendChild(a); $('qas').appendChild(d); d.style.setProperty('--d', i); seen(d, function () { d.classList.add('in'); }, 0.1);
   });
@@ -330,6 +373,6 @@ wood();
     d.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:99;margin:0;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.82);color:#fff;font:14px/1.5 monospace;white-space:pre-wrap;max-width:90vw;pointer-events:none'; document.body.appendChild(d);
     (function f() { var t = performance.now(); n++; worst = Math.max(worst, t - l); l = t; if (t - t0 > 1000) { d.textContent = Math.round(n * 1000 / (t - t0)) + ' pictures a second, longest wait ' + Math.round(worst) + ' ms\nplayer: ' + (STAT.mode || 'still pictures') + ', decoded ' + STAT.frames + ', late ' + STAT.late + '\n' + innerWidth + ' x ' + innerHeight + ' @' + devicePixelRatio + '\n' + chip; n = 0; worst = 0; STAT.frames = STAT.late = 0; t0 = t; } requestAnimationFrame(f); })();
   })();
-  addEventListener('resize', function () { size(); lastY = -1; }); size(); cur = goal = clamp((scrollY - T) / beat, 0, B.end); requestAnimationFrame(tick);
+  addEventListener('resize', function () { size(); lastY = -1; }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(size); size(); cur = goal = clamp((scrollY - T) / beat, 0, B.end); requestAnimationFrame(tick);
   window.__show = { go: function (b) { window.scrollTo(0, T + b * beat); cur = b; dirty = true; }, B: B };
 })();

@@ -133,14 +133,36 @@ if part=='V2':
         for i in range(36):
             t=i/35; c=dict(CAM,el=24+13*e(t),y=48+2*e(t),d=462+70*e(t)); g.evaluate("v=>__K.setLift(v)",31*e(t)); g.evaluate("()=>{const m=__K.sw();m.opacity=1;m.transparent=false;m.color.set('#9BF3EA').convertSRGBToLinear();m.depthWrite=true;m.needsUpdate=true}"); sv(g,f'l{i:03d}',c); sv(g,f'b{i:03d}',c,on=True)
     run('Quack','Quack',Q,f)
+LOW=dict(CAM,el=9,y=46)   # the display box is seen from lower down, or the lid hides the eyes
+mixc=lambda a,b,t:{k:a[k]+(b[k]-a[k])*t for k in a}
 if part=='V3':
     def f(g):
         stl(g,'Quack',name='Quack'); dbon(g,'#FF8A3D','#F7E3BF')
-        for i in range(56): t=i/55; g.evaluate(DBX,dict(duck=62*(1-e(cl(t/.42))),sheet=78*(1-e(cl((t-.34)/.34))),lid=100*(1-e(cl((t-.64)/.34))))); sv(g,f'd{i:03d}')
+        for i in range(56): t=i/55; c=mixc(CAM,LOW,e(cl(t/.34))); g.evaluate(DBX,dict(duck=62*(1-e(cl(t/.42))),sheet=78*(1-e(cl((t-.34)/.34))),lid=100*(1-e(cl((t-.64)/.34))))); sv(g,f'd{i:03d}',c); sv(g,f'bd{i:03d}',c,on=True)
+        shot(g,'d33',LOW); shot(g,'boardlow',LOW,on=True)
+        for i,(a,b) in enumerate([('#12908A','#F9C22B'),('#7A4CC9','#FF7E9E'),('#F4F4F2','#2F62DB')]): dbon(g,a,b); g.evaluate(DBX,dict(duck=0,lid=0,sheet=0)); shot(g,f'dv{i}',LOW)
         g.evaluate("()=>{__X.DB.on=false;__X.dbRender()}")
         for w in('Mochi','Finn','Bluebell'): lib(g,w)
         stset(g,dict(count=4,tpl='rounded',tex='none',color='#6EC6FF',slots=['c-duck','c-mouse','c-shark','c-cat']))
+        g.evaluate("()=>__X.chars.forEach(c=>c.visible=false)")
+        for i in range(12): c=mixc(LOW,CAM,e(i/11)); sv(g,f't{i:03d}',c); sv(g,f'bt{i:03d}',c,on=True)   # the camera comes back up over the empty tray
         for n,k in enumerate((2,3,0,1)):
             for q in range(11):
-                g.evaluate("([k,h,o])=>{const X=__X;X.chars.forEach((c,i)=>{if(c._z===undefined)c._z=c.position.z;const at=o.indexOf(i),me=o.indexOf(k);c.visible=at<=me;c.position.z=c._z+(i===k?h:0)});X.st.updateMatrixWorld(true)}",[k,78*(1-e(q/10)),[2,3,0,1]]); sv(g,f't{n*11+q:03d}')
+                g.evaluate("([k,h,o])=>{const X=__X;X.chars.forEach((c,i)=>{if(c._z===undefined)c._z=c.position.z;const at=o.indexOf(i),me=o.indexOf(k);c.visible=at<=me;c.position.z=c._z+(i===k?h:0)});X.st.updateMatrixWorld(true)}",[k,78*(1-e(q/10)),[2,3,0,1]]); sv(g,f't{12+n*11+q:03d}')
     run('Quack','Quack',Q,f)
+CW='/mnt/user-data/outputs/'
+FILES['Domino']=('c-cow','Cow',CW+'Cow_Boxedables.3mf'); BX['Domino']=('#E5484D','planks',0,LT)
+if part=='DOM':
+    import time
+    def f(g):
+        t=time.time(); stl(g,'Domino',name='Domino'); print('set',time.time()-t); t=time.time(); shot(g,'cDomino'); print('shot',time.time()-t); g.evaluate("()=>__K.press(1)"); shot(g,'pDomino')
+    run('Domino','Domino',None,f)
+    run('DominoZ','Domino','/home/claude/land/faces/Cow Asleep.3mf',lambda g:(stl(g,'DominoZ',name='Domino'),shot(g,'zDomino')))
+if part=='DT':
+    def f(g):
+        stl(g,'Quack',name='Quack'); dbon(g,'#FF8A3D','#F7E3BF'); g.evaluate(DBX,dict(duck=0,lid=0,sheet=0))
+        for i,(el,az,y,d) in enumerate([(24,-24,48,462),(14,-24,46,462),(9,-24,46,462),(5,-22,46,462)]):
+            c=dict(CAM,el=el,az=az,y=y,d=d); shot(g,f'zzt{i}',c,on=True); shot(g,f'zzu{i}',c)
+    run('Quack','Quack',Q,f)
+if part=='SZ':
+    run('Quack','Quack',Q,lambda g:(st(g,'Quack',tex=None,name='Quack'),print('box',g.evaluate("()=>__K.box()"))))
